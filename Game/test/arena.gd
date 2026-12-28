@@ -2,257 +2,158 @@ extends SceneTree
 
 const Catalog = preload("res://content/catalog.gd")
 const Show = preload("res://core/show.gd")
-const Song = preload("res://core/song.gd")
-const Strategy = preload("res://core/strategy.gd")
-
+const Dealer = Show.Dealer
+const Reference = preload("res://test/reference.gd")
 var db
-var trials := 0
-var record := false
-var results := {}
+var rng := RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	var policy := args[0] if args.size() else "mirror"
-	var n := int(args[1]) if args.size()>1 else 120
-	trials = int(args[2]) if args.size()>2 else 0
-	var first := int(args[3]) if args.size()>3 else 1200
-	var left := args[4] if args.size()>4 else "ace"
-	var right := args[5] if args.size()>5 else left
-	record = args.size()>6 and args[6]=="trace"
-	db = Catalog.new(args[7] if args.size()>7 else "")
-	if db.issues.size()>0:
+	var count := int(args[0]) if args.size()>0 else 6
+	var start := int(args[1]) if args.size()>1 else 146
+	var left:String = args[2] if args.size()>2 else "groove"
+	var right:String = args[3] if args.size()>3 else left
+	var mode:String = args[4] if args.size()>4 else "base"
+	db = Catalog.new()
+	if args.size()>6:
+		var overrides = Catalog.normalize(JSON.parse_string(args[6]))
+		for id in overrides.get("stats",{}):
+			var c:Dictionary=db.cards[id] if db.cards.has(id) else db.rules.leads[id]
+			var p:Dictionary=overrides.stats[id]
+			for field in p:
+				if field=="n": c.effects[0].n=p.n
+				else: c[field]=p[field]
+		for id in overrides.get("lists",{}):
+			db.sets[id].cards=Array(overrides.lists[id].split(" "))
+		for key in overrides:
+			if key in db.rules: db.rules[key]=overrides[key]
+	var out := FileAccess.open(args[5],FileAccess.WRITE) if args.size()>5 else null
+	if args.size()>5 and not out:
+		printerr("Cannot open output ",args[5])
 		quit(1)
 		return
-	print(JSON.stringify(study(policy,n,first,left,right)))
-	quit()
+	var begin := Time.get_ticks_msec()
+	var pools:Array = db.sets.keys()
+	var levels:Array = db.rules.leads.keys()
+	for j in range(start,start+count):
+		var v := j%pools.size()
+		var w := floori(j/float(pools.size()))%pools.size()
+		var seed_value := j*17+961
+		var a:Dictionary = db.starter(pools[v])
+		var b:Dictionary = db.starter(pools[w])
+		if mode=="mirror": b = a.duplicate(true)
+		if mode=="leads":
+			a.lead=levels[(j/36 as int)%levels.size()]
+			b.lead=levels[(j/144 as int)%levels.size()]
+		if mode.begins_with("lead_"):
+			a.lead=mode.trim_prefix("lead_")
+			b.lead=levels[floori(j/float(pools.size()*pools.size()))%levels.size()]
+		if mode=="curve":
+			a.cards=recompose(a.cards,seed_value)
+		if mode=="mix":
+			rng.seed = seed_value
+			var list:Array = []
+			for i in db.rules.copies: list.append_array(db.pools.all)
+			Dealer.shuffle(list,rng)
+			a.cards = list.slice(0,db.rules.deck_size)
+		for first in 2:
+			var h := Show.pairing(db,seed_value,a,db.rules.default_rival,pools[w],first)
+			h.bands[1] = b
+			var result := run_one(h,left,right)
+			if result.is_empty(): quit(1); return
+			if out: out.store_line(JSON.stringify(result))
+			else: print(result)
+	if out: out.close()
+	print("ARENA ",count*2," games ",mode," ",Time.get_ticks_msec()-begin,"ms")
+	quit(0)
 
 
-func choose(band, t: Dictionary, policy: String) -> Array:
-	var dice := RandomNumberGenerator.new()
-	var hand: Array = t.hands[t.side]
-	dice.seed = hash([t.stage,t.hearts,hand,t.turn,"test"])
-	var best := -INF
-	var move := []
-	var public := Strategy.public_view(t)
-	var kept := 0
-	for key in hand:
-		if db.supports.has(key):
-			kept += 1
-	var rolls: int = trials if trials>0 else band.style.trials
-	for h in hand.size():
-		for j in t.stage.size():
-			var v := 0.0
-			for q in rolls:
-				var song = Song.new(db,public,h,j,dice.randi())
-				while not song.done:
-					song.choose(band.choose(song))
-				var gain: int = song.hearts[t.side] - song.hearts[1-t.side] - song.margin
-				if policy=="crowd":
-					v += song.voices
+# Keep every position, beat cost and card type, replace only identities.
+func recompose(source:Array,seed_value:int) -> Array:
+	rng.seed=seed_value
+	var out:=[]
+	for id in source:
+		var kind:="singer" if db.cards[id].has("value") else "record"
+		var choices:=[]
+		for key in db.subset(kind,db.cards[id].cost):
+			for copy in db.rules.copies-out.count(key): choices.append(key)
+		out.append(choices[rng.randi_range(0,choices.size()-1)])
+	return out
+
+
+func run_one(h:Dictionary,l:String,r:String) -> Dictionary:
+	var duel := Show.new(db,h,false,l,r)
+	for a in 2:
+		var style:String=[l,r][a]
+		if style in ["random","rush_now","efficient","planner"]: duel.bots[a]=Reference.new(db,style)
+	var stats := {"seed":h.seed,"l":h.bands[0].preset,"r":h.bands[1].preset,"leads":[h.bands[0].lead,h.bands[1].lead],"first":h.first,"p":[0,0],"s":[0,0],"b":[0,0],"d":[0,0],"skill":[0,0],"best":[0,0],"reply":[0,0],"draw":[0,0],"many":[0,0],"max":0,"refills":0,"limit":0,"frequent":{},"other":[0,0],"stale":[0,0],"plays":[],"neutral":[0,0],"borrowed":[0,0],"behind":[0,0],"forecast":[0,0]}
+	var t:Dictionary = duel.table
+	var stage := []
+	var sources := {}
+	var before := [0,0]
+	while t.winner<0 and duel.moves.size()<200:
+		var m := duel.plan()
+		var who:int = t.side
+		var name := ""
+		var slot := ""
+		var from_stage := false
+		if m[0]=="play":
+			if m[1]==0:
+				stats.skill[who]+=1
+				name = t.leads[who]
+				slot="h"
+			else:
+				var c := Dealer.card(t,m[1])
+				name = c.id
+				stats.p[who]+=1
+				from_stage=t.stage.has(c)
+				if from_stage:
+					slot="s"
+					stats.s[who]+=1
+					if m[1] in stage: stats.reply[who]+=1
+					if sources.get(m[1],-1)==1-who: stats.borrowed[who]+=1
+					if sources.get(m[1],-1)==-1: stats.neutral[who]+=1
 				else:
-					v += gain
-			# Simple habits. Draft at most one or two hand powers early and
-			# keep them until the last song. Otherwise take the best immediate swing.
-			if t.played[t.side]<db.rules.rounds-1 and policy not in ["now","crowd"]:
-				if db.supports.has(hand[h]): v -= 1200*rolls
-				var target: String = t.stage[j]
-				if db.supports.has(target):
-					if policy in ["one","two"] and kept<(1 if policy=="one" else 2):
-						v += 500*rolls
-					if policy.begins_with("rush_"):
-						if kept<1: v += 500*rolls
-						if target==policy.trim_prefix("rush_"): v += 600*rolls
-			v += dice.randf()*.0001
-			if v>best:
-				best = v
-				move = [h,j]
-	return move
-
-
-static func labels(db_ref, ids: Array) -> String:
-	var a := []
-	for id in ids: a.append(db_ref.name_of(id))
-	return " ".join(a)
-
-
-func study(policy: String, n: int, first: int, left: String, right: String) -> Dictionary:
-	var s := {"policy":policy,"left":left,"right":right,"n":0,"first":first,"trials":trials,"wins":[0,0,0],"starts":[0,0,0],"turns":0,"casts":[0,0],"sweeps":[0,0],"points":[0,0],"gaps":[],"maxima":[],"complete":[],"steps":[],"few":0,"fewbig":0,"big":0,"reversals":0,"leads":{},"peaks":{},"recruits":{},"duets":0,"boosts":{},"draft":{},"builds":{},"alone":0,"repeat":0,"sticky":0,"drought":0,"choices":0,"endpoints":[],"start_power":{},"locked":[0,0],"wins_from_10":0,"down_10":0,"flip":0,"stale":0,"prior_pair":0,"runs":{},"first_role":{},"choices_per_show":[],"biggest":[],"both":{},"played_cards":{},"pressure":[],"lost_same":0,"locked_behind_25":0,"no_play":0,"late_flips":0,"offered":{},"held":{},"turns_with_lead":{},"openings":{},"biggest_lead":{},"collected":{}}
-	for i in n:
-		for seat in (1 if policy in ["mirror","debut"] else 2):
-			db.rules.autoplay = left if seat==0 else right
-			var g = Show.new(db,first+i,right if seat==0 else left,policy=="debut")
-			# Hold sampling, dice and playing style fixed for paired comparisons.
-			if policy in ["ignore_band","ignore_reply"]:
-				var band = g.bands[seat]
-				band.style = band.style.duplicate(true)
-				band.scout.style = band.style
-				if policy=="ignore_band":
-					band.style.build = 0
-				else:
-					band.style.leave = 0
-					band.style.forecasts = 0
-			var owned := [{},{}]
-			var best := [0,0]
-			var loud := ["",""]
-			var count := 0
-			var formation := []
-			for id in g.table.stage:
-				if id in db.supports:
-					count+=1
-					formation.append(id)
-			formation.sort()
-			var role := ["",""]
-			var activations := [[],[]]
-			var invites := 0
-			var big_moment := [0,0]
-			var previous := ""
-			var high_run := [0,0]
-			var run := [0,0]
-			var last_used := ["",""]
-			var last_taken := ["",""]
-			var still := 0
-			s.n += 1
-			if record: print("--- ",i+first," ",db.rules.autoplay," / ",g.table.rival)
-			while g.table.winner < 0:
-				var side: int = g.table.side
-				var j := 0 if side==seat else 1
-				if j==0 and policy not in ["pair","mirror","debut","ignore_band","ignore_reply"]:
-					var pair: Array = choose(g.bands[side],g.table,policy)
-					g.begin(pair[0],pair[1])
-				g.autoplay(trials)
-				var song = g.song
-				var gain: int = song.hearts[side]-g.table.hearts[side]
-				var k: String = song.prize
-				var powers: Array = song.triggered.duplicate()
-				for id in g.table.stage:
-					s.offered[id]=s.offered.get(id,0)+1
-				for id in g.table.hands[side]:
-					s.held[id]=s.held.get(id,0)+1
-				var hand_cores := 0
-				for id in song.supports: hand_cores += song.supports[id].size()
-				var ss := str(hand_cores)
-				if not s.collected.has(ss): s.collected[ss]=[0,0]
-				s.collected[ss][0]+=1
-				s.collected[ss][1]+=gain
-				var includes_mochi: bool = song.lead=="mochi" or "mochi"==k
-				if song.before.stage.has("mochi") and not includes_mochi: includes_mochi = song.before.stage.find("mochi") in song.called
-				var includes := "hand" if includes_mochi else "other"
-				if not s.turns_with_lead.has(includes): s.turns_with_lead[includes]=[0,0,0,0]
-				var line: Array = s.turns_with_lead[includes]
-				line[0]+=1
-				line[1]+=gain
-				if gain>=15: line[2]+=1
-				if gain>=24: line[3]+=1
-				invites+=song.choices.size()
-				for id in powers:
-					if db.supports.has(id) and id not in activations[side]:
-						activations[side].append(id)
-				if k in db.supports and role[side]=="":
-					role[side] = k
-				if gain>=big_moment[side]:
-					big_moment[side] = gain
-				for id in [song.lead]+[k]+song.guests+song.backup:
-					s.played_cards[id] = s.played_cards.get(id,0)+1
-				if song.lead in db.savers: powers.append(song.lead)
-				if record:
-					print("%2d  %s  %s  |  %s   %s + %s    +%d (%d)  %s %s   %s" % [g.table.turn+1,song.hearts,labels(db,g.table.stage),labels(db,g.table.hands[side]),db.name_of(song.lead),db.name_of(k),gain,song.voices,labels(db,powers),labels(db,song.guests),g.table.bank])
-				if last_used[side]==k:
-					s.stale+=1
-					if last_taken[side]==song.lead: s.prior_pair+=1
-					run[side]+=1
-					high_run[side]=maxi(high_run[side],run[side])
-				else:
-					run[side] = 0
-				last_taken[side] = k
-				last_used[side] = song.lead
-				if previous==k: s.repeat+=1
-				previous = song.lead
-				s.leads[song.lead] = s.leads.get(song.lead,0)+1
-				s.recruits[k] = s.recruits.get(k,0)+1
-				if k in db.supports or k in db.savers:
-					if not owned[side].has(k):
-						owned[side][k]=0
-				if g.table.played[side]==0: s.draft[k]=s.draft.get(k,0)+1
-				for h in powers:
-					if owned[side].has(h): owned[side][h]+=1
-					s.boosts[h]=s.boosts.get(h,0)+1
-				if gain>best[side]:
-					best[side]=gain
-					loud[side] = "+".join(powers) if powers else "-"
-				s.turns += 1
-				s.choices += song.choices.size()
-				s.points[j] += gain
-				s.casts[j] += song.voices
-				if song.full(): s.sweeps[j] += 1
-				if gain >= 9: s.big+=1
-				if song.voices<=3:
-					s.few+=1
-					if gain>=9: s.fewbig+=1
-				if song.voices==2: s.duets += 1
-				if song.called.size()==1:
-					still+=1
-					s.alone+=1
-					if still>=4: s.sticky+=1
-				else:
-					still=0
-				g.commit()
-			var t: Dictionary = g.table
-			var match_key := "+".join(formation)
-			if not s.openings.has(match_key): s.openings[match_key]=[0,0,0]
-			s.openings[match_key][t.winner]+=1
-			for id in t.spot: s.biggest_lead[id]=s.biggest_lead.get(id,0)+1
-			s.choices_per_show.append(invites)
-			s.biggest.append_array(big_moment)
-			for j in 2:
-				var who: String = role[j]
-				if not s.first_role.has(who): s.first_role[who] = [0,0,0]
-				s.first_role[who][0]+=1
-				s.first_role[who][1]+=int(t.winner==j)
-				s.first_role[who][2]+=int(t.winner==2)
-				activations[j].sort()
-				var path := "+".join(activations[j])
-				if path=="": s.no_play+=1
-				s.both[path] = s.both.get(path,0)+1
-			var shape := str(count)
-			if not s.start_power.has(shape): s.start_power[shape] = [0,0,0]
-			s.start_power[shape][t.winner]+=1
-			var length := str(high_run.max())
-			s.runs[length] = s.runs.get(length,0)+1
-			if t.winner<2:
-				var prev: Array = g.snapshots[t.turn-2].hearts
-				if prev[t.winner]<prev[1-t.winner]: s.reversals+=1
-				var earlier: Array = g.snapshots[maxi(0,t.turn-4)].hearts
-				if absi(earlier[0]-earlier[1])>=20: s.locked[0]+=1
-				if absi(prev[0]-prev[1])>=20: s.locked[1]+=1
-				if absi(prev[0]-prev[1])>=25: s.locked_behind_25+=1
-				var last: Array = g.snapshots[t.turn-1].hearts
-				if last[1]<last[0] and t.winner==1: s.late_flips+=1
-				s.pressure.append(absi(prev[0]-prev[1]))
-				if earlier[t.winner]<earlier[1-t.winner]: s.flip+=1
-				if absi(earlier[0]-earlier[1])>=10: s.down_10+=1
-				if earlier[t.winner]+10<=earlier[1-t.winner]: s.wins_from_10+=1
-			for side in 2:
-				var id: String = loud[side]
-				s.peaks[id] = s.peaks.get(id,0)+1
-				if owned[side].is_empty(): s.drought+=1
-				for key in owned[side]:
-					if not s.builds.has(key): s.builds[key] = [0,0,0,0]
-					var row: Array = s.builds[key]
-					row[0]+=1
-					row[1]+=int(t.winner==side)
-					row[2]+=int(t.winner==2)
-					row[3]+=owned[side][key]
-			s.wins[2 if t.winner==2 else 0 if seat==t.winner else 1]+=1
-			s.starts[t.winner]+=1
-			s.gaps.append(absi(t.hearts[0]-t.hearts[1]))
-			s.steps.append(t.turn)
-			s.maxima.append(t.peak.max())
-			s.complete.append(t.hearts.max())
-			s.endpoints.append(t.hearts.min())
-	for k in ["gaps","steps","maxima","complete","endpoints","biggest","choices_per_show","pressure"]:
-		var a: Array = s[k]
-		if a.is_empty(): continue
-		a.sort()
-		s[k]=[a[0],a[a.size()/10],a[a.size()/2],a[a.size()*9/10],a[-1],float(a.reduce(func(x,y):return x+y))/a.size()]
-	return s
+					slot="m" if db.cards[c.id].has("value") else "r"
+					if name not in t.lists[who]: stats.other[who]+=1
+					if slot=="r": stats.d[who]+=1
+				if name not in stats.frequent: stats.frequent[name]=0
+				stats.frequent[name]+=1
+			stats.many[who]=maxi(stats.many[who],t.played+int(m[1]!=0))
+		if m[0]=="pass":
+			stats.b[who]+=t.beats
+			if t.played==0 and not t.used: stats.stale[who]+=1
+			stats.behind[1-who]=maxi(stats.behind[1-who],t.hearts[who]-t.hearts[1-who])
+		before = t.hearts.duplicate()
+		if not duel.act(m):
+			printerr("Illegal ",m,h.seed)
+			return {}
+		if duel.solver.steps>=db.rules.effects_limit: stats.limit+=1
+		if m[0]=="play":
+			var delta:int = t.hearts[who]-before[who]+before[1-who]-t.hearts[1-who]
+			stats.max = maxi(stats.max,delta)
+			stats.plays.append([t.turn,slot,name,delta])
+			for artist in t.stage:
+				if not sources.has(artist.uid): sources[artist.uid]=who
+		if m[0] in ["pass","open"]:
+			stage=t.stage.map(func(b): return b.uid)
+			# Opening performers and refills belong to neither player.
+			for uid in stage:
+				if not sources.has(uid):
+					if m[0]=="pass" and uid==stage.front(): stats.refills+=1
+					sources[uid]=-1
+		if m[0]=="pick": stats.draw[who]+=1
+		if t.beats<0 or t.stage.size()>db.rules.stage_size or t.hands[0].size()>db.rules.hand_limit or t.hands[1].size()>db.rules.hand_limit:
+			printerr("Bad state ",h.seed," ",m)
+			return {}
+	if t.winner<0:
+		printerr("Endless show ",h.seed)
+		return {}
+	stats.forecast=[duel.bots[0].calls,duel.bots[1].calls]
+	stats.best = t.peak
+	stats.score = t.hearts
+	stats.w = t.winner
+	stats.turns = t.turn+1
+	stats.actions = duel.moves.size()
+	return stats

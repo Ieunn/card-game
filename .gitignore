@@ -5,7 +5,6 @@
 *.zip
 /Game/.godot/
 /Game/test/pilot.gd*
-/Report/old/.godot/
 /Tools/sound.py
 __pycache__/
 *.pyc

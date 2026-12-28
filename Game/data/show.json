@@ -1,104 +1,134 @@
 {
-  "schema": 2,
-  "hand": 4,
-  "seats": 4,
-  "applause": 1,
+  "schema": 4,
+  "deck_size": 18,
+  "copies": 2,
+  "stage_size": 4,
+  "start_stage": 2,
+  "opening": 4,
+  "hand_limit": 8,
+  "draw": 2,
+  "goal": 70,
+  "maximum": 5,
   "starting_player": 0,
-  "first_show": {
-    "stage": [
-      "twin",
-      "star",
-      "host",
-      "frog"
-    ],
-    "hands": [
-      [
-        "shark",
-        "mix",
-        "fox",
-        "punk"
-      ],
-      [
-        "bandit",
-        "dots",
-        "howl",
-        "mochi"
-      ]
-    ],
-    "enabled": false
-  },
-  "rivals": {
-    "jam": {
-      "portrait": "flame",
-      "trials": 2,
-      "noise": 1.65,
-      "leave": 0.12,
-      "build": 0.64,
-      "style": "guest",
-      "favor": 2.25,
-      "flair": 1.35,
-      "forecasts": 0
-    },
-    "groove": {
-      "portrait": "tofu",
-      "trials": 6,
-      "noise": 0.52,
-      "leave": 0.29,
-      "build": 1.01,
-      "style": "coin",
-      "favor": 1.8,
-      "flair": 1.12,
-      "forecasts": 0
-    },
-    "ace": {
-      "portrait": "nova",
-      "trials": 10,
-      "noise": 0.1,
-      "leave": 0.45,
-      "build": 1.12,
-      "style": "duet",
-      "favor": 0.8,
-      "flair": 0.32,
-      "forecasts": 3,
-      "candidates": 3,
-      "responses": 2,
-      "read": 0.49
-    }
-  },
-  "default_rival": "groove",
-  "autoplay": "ace",
   "speeds": [
     1,
     1.6,
-    2.6
+    2.5
   ],
-  "ai": {
-    "value": {
-      "bonus": 1,
-      "steal": 1.85,
-      "join": 1.5,
-      "guest": 2.8,
-      "hand": 2.35,
-      "echo": 1.95,
-      "support": 0.1,
-      "bank": 1
+  "default_rival": "groove",
+  "default_set": "rush",
+  "set_limit": 16,
+  "leads": {
+    "summer": {
+      "portrait": "player",
+      "cost": 1,
+      "sound": "keys",
+      "effects": [
+        {
+          "op": "choose",
+          "pool": "singer",
+          "n": 2,
+          "less": 1
+        }
+      ]
     },
-    "wobble": 0.12,
-    "opening": 1.8,
-    "hold": 1.2,
-    "store": 1.35,
-    "closing": 1.9,
-    "win": 20,
-    "appeal": {
-      "duet": 0.52,
-      "guest": 0.16,
-      "crowd": 0.35,
-      "coin": 0.37
+    "sun": {
+      "portrait": "flame",
+      "cost": 2,
+      "sound": "guitar",
+      "effects": [
+        {
+          "op": "gain",
+          "n": 4
+        },
+        {
+          "op": "draw",
+          "n": 1
+        }
+      ]
+    },
+    "dj": {
+      "portrait": "tofu",
+      "cost": 1,
+      "sound": "vinyl",
+      "target": "stage",
+      "effects": [
+        {
+          "op": "bounce",
+          "to": "pick",
+          "n": 1
+        }
+      ]
+    },
+    "snow": {
+      "portrait": "nova",
+      "cost": 2,
+      "sound": "brass",
+      "target": "opposing",
+      "effects": [
+        {
+          "op": "steal",
+          "n": 2
+        }
+      ]
     }
   },
-  "rounds": 7,
-  "opening_supports": 2,
-  "second_supports": 0,
-  "alternate": true,
-  "retry_songs": 2
+  "rivals": {
+    "chill": {
+      "portrait": "flame",
+      "sets": [
+        "late",
+        "coinclub",
+        "curtain",
+        "rush",
+        "radio",
+        "session"
+      ],
+      "trials": 1,
+      "depth": 1,
+      "noise": 1.7
+    },
+    "groove": {
+      "portrait": "tofu",
+      "sets": [
+        "session",
+        "curtain",
+        "radio",
+        "rush",
+        "late",
+        "coinclub"
+      ],
+      "trials": 2,
+      "depth": 2,
+      "noise": 0.42
+    },
+    "ace": {
+      "portrait": "nova",
+      "sets": [
+        "radio",
+        "rush",
+        "session",
+        "coinclub",
+        "late",
+        "curtain"
+      ],
+      "trials": 3,
+      "depth": 3,
+      "noise": 0.08
+    }
+  },
+  "autoplay": "groove",
+  "effects_limit": 64,
+  "start_beats": [
+    2,
+    3
+  ],
+  "gifts": [
+    [],
+    []
+  ],
+  "bonus_draw": [
+    0,
+    0
+  ]
 }

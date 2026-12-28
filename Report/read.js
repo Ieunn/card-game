@@ -1,154 +1,381 @@
-'use strict';
-const byId = id => document.getElementById(id);
-const data = JSON.parse(byId('data').textContent);
-const {names, images, after, before, fork, sets} = data;
-const img = (id, alt='') => `<img src="${images[id]}" alt="${alt}" draggable="false">`;
-const namesOf = ids => ids.map(id=>names[id]).join('、');
-const digits = ['零','一','二','三','四','五','六','七'];
-const rating = (v,side=0) => 100*(v.wins[side]+.5*(v.wins[2]||0))/v.n;
-const pct = n => (Math.round((n+1e-9)*10)/10).toFixed(1)+'%';
-const pressed = (group, key) => {
-  for (const b of byId(group).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === String(key)));
-};
-const delegated = (group, handler) => byId(group).addEventListener('click',e=>{
-  const b=e.target.closest('button');
-  if (b) handler(b.dataset.id);
-});
-
-const copy = {
-  lion:'火山留在台上，帮不了阿酷请嘉宾。他让闪闪和樱桃合唱，靠双双翻倍，只追回 8 颗心。',
-  dots:'你的硬币落了反面。阿酷接过滚滚，下一枚却是正面。他手里还有双双，这首就拿了 14 颗心。',
-  otter:'你没请来嘉宾。阿酷用大声接走拿铁，卷毛和虹姐都来了。八个人唱完，闪闪又多送了 6 颗心。'
-};
-const lines = {lion:'留在手里请嘉宾',dots:'正面多收五颗心',otter:'正面请两位嘉宾'};
-const forks = fork.branches.slice(0,3);
-byId('pick').innerHTML = forks.map(([a]) => `<button aria-pressed="false" data-id="${a.lead}">
-  ${img(a.lead)}<b>${names[a.lead]}</b><small>${lines[a.lead]}</small>
-  </button>`).join('');
-function choose(id) {
-  pressed('pick',id);
-  const line = forks.find(v=>v[0].lead===id);
-  if(!line) {
-    byId('answer').innerHTML = `<div class="rest"><div>${img('fox')}<b>小焰等谁来唱？</b></div>
-      <p>点一位主唱，看看阿酷怎么接。他手里有${namesOf(fork.known)}。</p></div>`;
-    return;
+(() => {
+'use strict'
+const data = JSON.parse(document.getElementById('data').textContent)
+const {cards, names, sets, leads, turns, evidence, goal} = data
+const $ = id => document.getElementById(id)
+const el = (tag, cls, text) => {
+  const view = document.createElement(tag)
+  if (cls) view.className = cls
+  if (text !== undefined) view.textContent = text
+  return view
+}
+const btn = (cls, text, fn) => {
+  const b = el('button',cls,text)
+  b.type = 'button'
+  b.addEventListener('click',fn)
+  return b
+}
+function art(id){
+  const im = el('img')
+  im.src = data.images[id]
+  im.alt = ''
+  im.draggable = false
+  return im
+}
+const fmt = v => v.toLocaleString('zh-CN')
+const percent = (v,n) => (100*v/n).toFixed(1)+'%'
+const board = $('board')
+const trail = [turns.root]
+const current = () => turns.states[trail.at(-1)]
+const table = () => current().end ? turns.states[trail.at(-2)] : current()
+const last = document.createElement('div')
+let selected = null
+let timer
+function tell(text){
+  $('status').textContent = text
+}
+function missed(elm,text) {
+  clearTimeout(timer)
+  last.remove()
+  last.className='callout'
+  last.textContent=text
+  elm.append(last)
+  tell(text)
+  timer=setTimeout(()=>last.remove(),1100)
+}
+function stamp(id,cost,value){
+  const a = [names[id],cost+'拍']
+  if (value) a.push(value+'颗心')
+  return a.concat(cards[id].text.replace(/\n/g,'')).join('，')
+}
+function face(arr, zone, play, off=false) {
+  const [uid,id,cost,value] = arr
+  const d = cards[id]
+  const card = play ? btn('card','',play) : el('div','card')
+  card.dataset.id=id
+  card.dataset.uid=String(uid)
+  card.classList.add(value ? 'person' : 'single', zone)
+  card.setAttribute('aria-label',stamp(id,cost,value))
+  card.style.setProperty('--a',d.color)
+  if (off) card.classList.add('unpaid')
+  const print=el('span','print')
+  print.append(art(id))
+  const c=el('span','chip numbers',cost)
+  if (cost<d.cost) c.classList.add('deal')
+  card.append(print,c,el('span','label',names[id]),el('span','copy',d.text))
+  if (value) {
+    const badge=el('span','badge numbers')
+    badge.append(el('b','',value))
+    card.append(badge)
   }
-  const [a,b] = line;
-  byId('answer').innerHTML = `<div class="ticket">
-    <div class="reply"><div class="pair">${img(b.lead)}${img(b.partner)}</div>
-    <span>阿酷选了<br><strong>${names[b.lead]}和${names[b.partner]}</strong></span>
-    <b class="nums" aria-label="比分 ${b.hearts.join(' 比 ')}">${b.hearts[0]} <i>–</i> ${b.hearts[1]}</b></div>
-    <p>${copy[a.lead]}</p></div>`;
+  return card
 }
-delegated('pick', choose);
-choose('');
-byId('players').innerHTML = [
-  ['twin','别再叫人了。','双双留在手里时，两个人唱就能翻倍。再拉一位，反倒少赚。'],
-  ['host','后台还有谁？','闪闪给每位嘉宾加三颗心。多来一位，连锁反应就可能多走一步。'],
-  ['koi','再抛一次。','锦鲤会把这一首的第一个反面翻过来。现在我敢带拿铁出门了。'],
-  ['lion','把最后一位也叫上。','火山等全场都唱了才请两位嘉宾。要是闪闪也在手里，就更热闹了。']
-].map(([id,h,t])=>`<article>${img(id)}<h3>${h}</h3><p>${t}</p></article>`).join('');
-const portraits = {jam:'flame',ace:'nova',groove:'tofu'};
-const notes = [
-  ['我把闪闪送走了。','开头我抢了锦鲤，没想到阿酷一曲就把比分打成 0 比 19。后来我看见他手里的樱桃、泡泡和滚滚，先拿走双双。倒数第二首，卷毛来挑人，我舍得换掉闪闪了。小焰和泡泡留到最后，两个人刚好够。',7,'opening','回看开局'],
-  ['攒了六首，还是晚了。','我一直把慢慢捏在手里。等到第七首，他已经攒了 12 颗心。和樱桃唱，再由双双翻倍，一次拿到 32 颗。可霜姐已经有 96 颗。下一把，我决定让慢慢早两首上台。',7],
-  ['最后来了七位嘉宾。','我很早就拿到了锦鲤，却把拿铁留到最后。等闪闪也在手里，才等到台上的啾啾。啾啾学拿铁，乌龙又学一遍。卷毛让我从手里挑人，我挑了磁带。七位嘉宾来齐，光是闪闪就送了 21 颗心。',7,'peak','看拿到 47 颗心的那一刻'],
-  ['领先到最后一首。','小满一早就拿下双双。小焰和泡泡唱完，比分变成 21 比 5。轮到最后一轮，小满把大牙留给了毛豆。大声和阿鸽带着全场一起唱，毛豆反超了两颗心。',7],
-  ['从 8 比 34 追上来。','小满先让泡泡和锦鲤唱二人曲。下一首慢慢配刺头，双双帮这一对拿了 22 颗心。轮到刺头当主唱时，他找了八拍。接下来三首，全都触发了锦鲤和火山。',4],
-  ['两个人唱出 24 颗心。','第三轮，小满落后 11 颗。啾啾跟滚滚学抛硬币，锦鲤救回一次反面。两次都拿了奖励，双双再翻倍。霜姐后来也让慢慢和小焰合唱，可没能把这 24 颗心追回去。',3],
-  ['提前两首，还差七颗。','前四手跟上次一样。打到 21 比 71，我把慢慢交给泡泡，两个人唱出 26 颗心。最后又请乌龙模仿米粒，叫来暴龙。分差从 50 颗缩到 7 颗，还是没追上。',5],
-  ['拿走八拍，丢了开场。','这次我先抢八拍，打算下一轮拿锦鲤。轮到霜姐，她把年糕、拿铁和滚滚都叫上了台。第二次轮到我时，已经是 4 比 41。后来我用慢慢和啾啾拿了 14 颗，没能补上开头那个大坑。',2],
-  ['最后一枚硬币。','大牙站在最右边，右边没人。正好让小焰唱二人曲。下一首小焰和啾啾又拿了 10 颗心。最后我还差 13 颗，米粒请来叮当。手里留着锦鲤，我敢选这枚硬币。大声叫来泡泡和火山，这首正好拿到 14 颗。',7,'win','看最后一次请嘉宾']
-];
-const order = [2,0,1,4,3,5];
-byId('shows').innerHTML = order.map(i=>{
-  const g=sets[i];
-  return `<button data-id="${i}">${img(portraits[g.rival])}<span>${g.watch?'小满':'我'}对${names[g.rival]}</span></button>`;
-}).join('');
-const runs=[...sets,...data.redos];
-byId('redos').innerHTML=['第一次','慢慢提前唱','先抢八拍','先找小焰'].map((txt,k)=>`<button data-id="${[1,6,7,8][k]}">${txt}</button>`).join('');
-delegated('redos',showAt);
-let current;
-let points;
-function drawGraph(round) {
-  const high = Math.max(...points.flat(),1);
-  const x = i => 46+i*76;
-  const y = value => 153-value/high*132;
-  const grid=[0,1,2].map(i=>`<line x1="22" x2="526" y1="${21+66*i}" y2="${21+66*i}" stroke="#fff1db29" stroke-dasharray="3 6"/>`).join('');
-  const series = [0,1].map(side=>{
-    const color=side?'#59f0d4':'#ff497f';
-    return `<polyline fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${points.map((p,i)=>x(i)+','+y(p[side])).join(' ')}"/>`
-      +points.map((p,i)=>`<circle stroke="${color}" stroke-width="3" fill="${i===round-1?color:'#211433'}" cx="${x(i)}" cy="${y(p[side])}" r="${i===round-1?7:4}"/>`).join('');
-  });
-  const focus = `<rect x="${x(round-1)-21}" width="42" y="6" height="164" rx="13" fill="#fff4df15"/>`;
-  const hot=points.map((p,i)=>`<rect x="${x(i)-36}" y="0" height="175" width="72" fill="transparent" data-round="${i+1}"><title>第${digits[i+1]}轮 ${p.join(' 比 ')}</title></rect>`).join('');
-  const desc=points.map((p,i)=>digits[i+1]+'轮 '+p.join(' 比 ')).join('，');
-  byId('graph').innerHTML=`<svg role="img" aria-label="${desc}" viewBox="8 0 532 176">${focus}${grid}${series.join('')}${hot}</svg>`;
+function fresh(){
+  trail.length=1
+  paint()
 }
-function roundAt(number) {
-  const n=Number(number);
-  const g=runs[current];
-  const segment=g.steps.slice(2*n-2,2*n);
-  const who=segment.findIndex(t=>t.who===0);
-  const p=segment[who];
-  const rival=segment[1-who];
-  const prior=g.steps[2*n-3+who]?.score||[0,0];
-  const delta=p.score[0]-prior[0];
-  const pair=points[n-1];
-  byId('left').innerHTML=`${g.watch?'小满':'我'} <b>${pair[0]}</b>`;
-  byId('right').innerHTML=`<b>${pair[1]}</b> ${names[g.rival]}`;
-  const band=p.held.map(id=>`<div class="person ${id===p.lead?'chosen':''}">${img(id)}<span>${names[id]}</span></div>`).join('');
-  byId('song').innerHTML=`<div class="hand">${band}</div>
-    <div class="pairing"><div>第${digits[n]}首<span>${g.watch?'小满':'我'}的手牌</span></div>
-    <strong>${names[p.lead]}和${names[p.partner]} <i>+${delta}</i></strong>
-    <p>${names[g.rival]}选了${names[rival.lead]}和${names[rival.partner]}</p></div>`;
-  pressed('rounds',n);
-  drawGraph(n);
+function previous(){
+  if (selected===null && trail.length>1) trail.pop()
+  paint()
 }
-function showAt(index) {
-  current = Number(index);
-  const g=runs[current], [title,copy,focus,pic,label]=notes[current];
-  pressed('shows',current>=6?1:current);
-  byId('redos').hidden=current!==1 && current<6;
-  pressed('redos',current);
-  points=g.steps.filter((s,i)=>i%2===1).map(s=>s.score);
-  byId('match').innerHTML=`<span>终场</span> <b>${g.end[0]} <i>–</i> ${g.end[1]}</b>`;
-  byId('moment').textContent=title;
-  byId('recap').textContent=copy;
-  byId('photo').hidden = !pic;
-  byId('photo').dataset.frame=pic||'';
-  byId('photo').textContent=(label||'')+' ↗';
-  byId('rounds').innerHTML=points.map((_,i)=>`<button data-id="${i+1}" aria-label="第${digits[i+1]}轮">${i+1}</button>`).join('');
-  roundAt(focus);
+function step(action){
+  if (!action) return
+  trail.push(action[1])
+  paint(true)
 }
-delegated('shows',showAt);
-delegated('rounds',roundAt);
-byId('graph').addEventListener('click',e=>{if(e.target.dataset.round) roundAt(e.target.dataset.round)});
-showAt(order[0]);
-const op = data.options;
-const firstMove=sets[0].steps[0];
-byId('moves').innerHTML=[
-  ['flame','毛豆',op.jam],['tofu','阿酷',op.groove],['nova','霜姐',op.ace],['player','我',[firstMove.lead,firstMove.partner]]
-].map(([id,label,p])=>`<div class="move">${img(id)}<b>${label}</b><span>${names[p[0]]}找</span>${img(p[1])}<b>${names[p[1]]}</b></div>`).join('');
-byId('compare').innerHTML=[['crowd','找最多人合唱'],['now','只看这一首能拉开多少分']].map(([id,label])=>`<div class="meter"><h4>${label}</h4>${[before,after].map((d,k)=>`<div class="bar" aria-label="${k?'新版':'旧版'}"><span style="width:${rating(d[id])*1.58}%"></span>${pct(rating(d[id]))}</div>`).join('')}</div>`).join('');
-const a=before.mirror,b=after.mirror;
-byId('metrics').innerHTML=[
-  ['每局最高的单曲得分，中位数',a.maxima[2],b.maxima[2]],
-  ['拿到至少 9 颗心的歌里，两三个人唱的占比',pct(100*a.fewbig/a.big),pct(100*b.fewbig/b.big)],
-  ['终场分差，中位数',a.gaps[2],b.gaps[2]],
-  ['歌还没唱完就结束的局数',a.unresolved,0]
-].map(v=>`<tr><th scope="row">${v[0]}</th><td>${v[1]}</td><td>${v[2]}</td></tr>`).join('');
-for(const [id,k,side] of [['ignore','band',0],['reply','reply',0],['two','two',0],['jg','jg',1],['ag','ag',1],['ja','ja',1]]) {
-  byId(id).textContent=pct(rating(after[k],side));
+function playOptions(uid){
+  const t=current()
+  const choices=n=>t.actions.filter(([[op,v]])=>op==='play'&&v===n)
+  let out=choices(uid)
+  if (!out.length && uid){
+    // The resolver merges equivalent copies in hand.
+    const card=t.hand.find(c=>c[0]===uid)
+    if (card){
+      for(const [key,id,cost,value] of t.hand){
+        if(id===card[1] && cost===card[2] && value===card[3] && key!==uid){
+          out=choices(key)
+          if (out.length) break
+        }
+      }
+    }
+  }
+  return out
 }
-byId('first').textContent=pct(['jam','flow','expert'].reduce((n,k)=>n+rating(after[k]),0)/3);
-const dialog = byId('photoView');
+function focusTargets(uid){
+  selected=uid
+  const on=uid!==null
+  const targets=on?playOptions(uid).map(([[,,v]])=>v):[]
+  for(const card of board.querySelectorAll('.stage .card,.hand .card')){
+    const key=Number(card.dataset.uid)
+    card.classList.toggle('selected',key===uid)
+    card.classList.toggle('target',targets.includes(key))
+  }
+  board.classList.toggle('aiming',on)
+  $('undo').disabled=!on && trail.length===1
+}
+function play(uid, b, cost){
+  const t=current()
+  if(t.end||t.offers.length) return
+  last.remove()
+  if(selected!==null) {
+    const target=playOptions(selected).find(([[,,v]])=>v===uid)
+    if(target) return step(target)
+    if(uid===selected) return focusTargets(null)
+    if(t.stage.some(c=>c[0]===uid)) return missed(b,'右边还少一位')
+    focusTargets(null)
+  }
+  const actions=playOptions(uid)
+  if(actions.length) {
+    if(actions[0][0][2]===0) return step(actions[0])
+    return focusTargets(uid)
+  }
+  if(uid===0 && t.used) return missed(b,'唱过了')
+  if(cost>t.beats) return missed(b,'还差'+(cost-t.beats)+'拍')
+  return missed(b,uid===0?'手里拿不下了':'台上还差一位')
+}
+function score(pair){
+  const bar=el('div','score')
+  for(const [i,id] of ['summer','dj'].entries()){
+    const side=el('div','side '+(i?'right':'left'))
+    const portrait=el('span','portrait')
+    portrait.append(art(id))
+    const meter=el('span','meter')
+    meter.style.setProperty('--v',Math.min(100,100*pair[i]/goal)+'%')
+    side.append(portrait,el('span','who',names[id]),el('span','heart','♥'),el('b','numbers',pair[i]),el('small','numbers','/ '+goal),meter)
+    bar.append(side)
+  }
+  return bar
+}
+function row(t,zone){
+  const arr=t[zone], n=arr.length
+  const r=el('div','row '+zone+(n>5?' packed':''))
+  r.setAttribute('role','group')
+  r.setAttribute('aria-label',zone==='stage'?'舞台':'手牌')
+  if(zone==='hand'){
+    r.style.setProperty('--w',Math.min(13.74,83.5/n-1.1)+'cqw')
+    r.style.setProperty('--gap',Math.min(1.57,84/n-parseFloat(r.style.getPropertyValue('--w')))+'cqw')
+  }
+  for(const [i,a] of arr.entries()){
+    const dist=i-(n-1)/2
+    const onTable=zone==='stage'
+    const card=face(a,onTable?'up':'down', e=>play(a[0],e.currentTarget,a[2]),a[2]>t.beats)
+    card.style.setProperty('--rot',(onTable?0:dist*8/Math.max(4,n-1))+'deg')
+    card.style.setProperty('--drop',(onTable?0:(dist*dist)*5/Math.max(16,(n-1)*(n-1)))+'cqw')
+    r.append(card)
+  }
+  return r
+}
+function controls(t){
+  const back=btn('undo','↶',previous)
+  back.id='undo'
+  back.title='撤回上一步'
+  back.setAttribute('aria-label',back.title)
+  back.disabled=trail.length===1
+  const hero=btn('hero','',e=>play(0,e.currentTarget,cards.summer.cost))
+  hero.classList.toggle('unpaid',t.used || t.beats<cards.summer.cost)
+  hero.setAttribute('aria-label',stamp('summer',cards.summer.cost,0))
+  hero.append(art('summer'),el('span','chip numbers',cards.summer.cost),el('span','label',t.used?'唱过了':leads.summer.title),
+    el('span','tip',cards.summer.text))
+  const actions=el('div','actions')
+  const beats=el('div','beats')
+  beats.append(el('span','numbers',t.beats),document.createTextNode('拍'))
+  const bars=el('span','bars')
+  for(let n=0;n<5;n++) bars.append(el('i',n<t.beats?'lit':''))
+  beats.append(bars)
+  const pass=btn('ticket pass','交麦',()=>{
+    if(selected!==null) focusTargets(null)
+    else step(current().actions.find(([[op]])=>op==='pass'))
+  })
+  actions.append(beats,pass)
+  const track=el('div','track')
+  if(t.last){
+    track.title='上一张唱片'
+    track.append(art(t.last),el('span','label',names[t.last]))
+  }
+  return [hero,actions,back,track]
+}
+function sheet(){
+  const veil=el('div','veil')
+  const box=el('div','sheet')
+  box.setAttribute('role','dialog')
+  box.setAttribute('aria-modal','true')
+  veil.append(box)
+  return [veil,box]
+}
+function choose(t) {
+  const [veil,box]=sheet()
+  box.setAttribute('aria-label','挑一张')
+  box.append(el('h2','','挑一张'))
+  const picks=el('div','offers')
+  for(const [id,cost] of t.offers){
+    const card=face([id,id,cost,cards[id].value],'offer',()=>step(t.actions.find(([[op,key]])=>op==='pick'&&key===id)))
+    picks.append(card)
+  }
+  box.append(picks,btn('link','退一步',previous))
+  return veil
+}
+function outcome(t){
+  const [veil,box]=sheet()
+  const ok=t.score[1]<goal
+  const title=ok?'麦克风回来了！':'阿酷先到'+goal+'颗心'
+  box.classList.add('ending')
+  box.setAttribute('aria-label',title)
+  const reply=el('div','reply')
+  for(const id of t.answer) {
+    const item=el('figure')
+    item.append(art(id),el('figcaption','',leads[id]?.title || names[id]))
+    reply.append(item)
+  }
+  const end=el('div','end numbers')
+  end.append(el('span','pink',t.score[0]),document.createTextNode(' – '),el('span','mint',t.score[1]))
+  const nav=el('div','reprise')
+  nav.append(btn('link','退一步',previous),btn('ticket','再试一次',fresh))
+  box.append(el('h2','',title),end,reply,nav)
+  tell(title+'。'+t.score.join('比'))
+  return veil
+}
+function paint(changed=false){
+  selected=null
+  board.classList.remove('aiming')
+  const t=current(), base=table(), body=el('div','scene')
+  body.append(score(base.score),row(base,'stage'),...controls(base),row(base,'hand'))
+  if(t.offers.length||t.end) body.inert=true
+  board.replaceChildren(body)
+  if(t.end) board.append(outcome(t))
+  else{
+    if(t.offers.length) board.append(choose(t))
+    tell(t.score.join('比')+'，还剩'+t.beats+'拍')
+  }
+  if(changed && !t.end && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const before=turns.states[trail.at(-2)]
+    if(before.score[0]!==t.score[0]){
+      const b=el('b','gain numbers','+'+(t.score[0]-before.score[0]))
+      board.append(b)
+      b.animate([{opacity:1,transform:'translate(-50%,0) scale(.8)'},{opacity:1,transform:'translate(-50%,-15%) scale(1.05)',offset:.55},{opacity:0,transform:'translate(-50%,-75%)'}],{duration:810}).onfinish=()=>b.remove()
+    }
+    for(const zone of ['hand','stage']){
+      for(const c of body.querySelectorAll('.'+zone+' .card')){
+        if(!before[zone].some(([uid])=>uid===Number(c.dataset.uid))){
+          c.animate([{opacity:.15,scale:.8,translate:'0 10%'},{opacity:1,scale:1.04,translate:'0 -3%',offset:.68},{scale:1}],{duration:230})
+        }
+      }
+    }
+  }
+  const modal=board.querySelector('.sheet')
+  if(modal) modal.querySelector('button')?.focus({preventScroll:true})
+}
+let album='session'
+const members=Object.fromEntries(Object.entries(sets).map(([k,d])=>[k,d.lead]))
+function lineup(){
+  const rack=$('albums')
+  rack.replaceChildren()
+  for(const [id,d] of Object.entries(sets)){
+    const b=btn('album','',()=>{album=id;lineup()})
+    b.setAttribute('aria-pressed',id===album)
+    b.append(art(d.cover),el('span','',d.title))
+    rack.append(b)
+  }
+  const deck=sets[album]
+  const role=members[album]
+  const seat=el('div','seat')
+  const people=el('div','people')
+  for(const [id,v] of Object.entries(leads)){
+    const b=btn('member','',()=>{members[album]=id;lineup()})
+    b.setAttribute('aria-pressed',role===id)
+    b.setAttribute('aria-label',names[id])
+    b.title=names[id]
+    b.append(art(id))
+    people.append(b)
+  }
+  const skill=el('div','about')
+  const head=el('h2','',names[role]+'的'+leads[role].title)
+  head.append(el('span','numbers',cards[role].cost+'拍'))
+  skill.append(head, el('p','',cards[role].text.replace(/\n/g,'')))
+  seat.append(people,skill)
+  const listing=el('div','listing')
+  for(const id of [...new Set(deck.cards)].sort((a,b)=>cards[a].cost-cards[b].cost)){
+    const count=deck.cards.filter(v=>v===id).length
+    const card=face([id,id,cards[id].cost,cards[id].value],'library')
+    if (count>1) card.append(el('div','copies numbers','×'+count))
+    listing.append(card)
+  }
+  $('liner').replaceChildren(seat,listing)
+}
+function evidenceView(){
+  const e=evidence.studies
+  const s=e.live
+  const details=$('methods')
+  const p=v=>el('p','',v)
+  const compare=$('comparison')
+  for(const [title,v] of [['原有牌组',e.stock],['同费换牌',e.curve]]){
+    const r=el('div','bar')
+    const fill=el('i')
+    const v1=percent(v.left,v.n)
+    fill.style.setProperty('--v',v1)
+    r.append(el('span','',title),fill,el('b','numbers',v1))
+    compare.append(r)
+  }
+  compare.append(p('每组各打 '+fmt(e.stock.n)+' 局。换过牌的一侧少赢了 '+(e.stock.left-e.curve.left)+' 局。单牌强弱也跟着变了，这个差距里既有单张牌的影响，也有搭配的影响。'))
+  const cells=$('facts')
+  for(const [a,b] of [
+    [percent(s.stage,s.plays),'的出牌直接点了台上的乐手'],
+    [percent(s.other,s.stage),'的点唱用的是对方送上台的乐手'],
+    [percent(s.behind15,s.n),'的胜者曾在接麦时落后至少十五颗心']
+  ]){
+    const item=el('article')
+    item.append(el('b','numbers',a),p(b))
+    cells.append(item)
+  }
+  cells.after(p('双方都由老练的电脑出牌，互换先后手，共打 '+fmt(s.n)+' 局。先唱一方赢了 '+percent(s.first,s.n)+'，后唱仍然稍占优势。'))
+  const grid=(titles,rows)=>{
+    const t=el('table')
+    const line=(tag,cols)=>{
+      const r=el('tr')
+      for(const v of cols) r.append(el(tag,'',v))
+      t.append(r)
+    }
+    line('th',titles)
+    for(const a of rows) line('td',a)
+    details.append(t)
+  }
+  details.append(p('六套牌两两相遇，每一场都让四位主唱轮流上阵。点唱次数只算直接点台上的乐手，不含唱片带来的重唱。开场已经在台上的乐手不属于任何一方。'))
+  grid(['牌组','出场','场均唱片','场均点唱','胜率'],Object.entries(evidence.decks).map(([id,v])=>[sets[id].title,fmt(v.n),v.d,v.s,percent(v.wins,v.n)]))
+  grid(['主唱','出场','场均技能','胜率'],Object.entries(evidence.leads).map(([id,v])=>[names[id],fmt(v.n),v.skill,percent(v.wins,v.n)]))
+  const ids=Object.keys(leads)
+  const swap=evidence.swaps
+  details.append(p('另外取 '+fmt(swap.positions)+' 个开局，固定双方牌组、发牌、先后手和对手，只换左边的主唱。换过四位主唱，有 '+swap.changed+' 组出现不同胜者。每格各打 '+swap.leads.summer.decks.rush[1]+' 局。'))
+  grid(['牌组',...ids.map(k=>names[k])],Object.keys(sets).map(id=>[sets[id].title,...ids.map(k=>percent(...swap.leads[k].decks[id]))]))
+  details.append(p('另外几组使用乐队原配的主唱。下表给出左边一方的胜率。单步对手每次只挑当前最赚的一张牌，一种按净分差，另一种还要除以拍数。'))
+  const rows=[['casual','老练','随性'],['expert','高手','老练'],['point','老练','单步分差'],['speed','老练','单步效率']]
+  if(e.planner){
+    rows.push(['planner','高手','三步分差'])
+    details.append(p('三步分差和高手的试算设置相同。它只看这几步能拉开多少分，不考虑打完手里还剩什么、会给对方留下谁。'))
+  }
+  grid(['左边','右边','局数','左边胜率'],rows.map(([id,l,r])=>[l,r,fmt(e[id].n),percent(e[id].left,e[id].n)]))
+  details.append(p('这些结果来自电脑对局。每组都让同一副起手分别先唱和后唱，组与组之间会用到相同的种子。测试内容不包括真人偏好和自由组牌的强度上限。'))
+}
+function view(name){
+  for(const child of document.querySelectorAll('main>section')) child.hidden=child.id!==name
+  for(const b of document.querySelectorAll('nav button')) {
+    b.classList.toggle('active',b.dataset.view===name)
+    if(b.dataset.view===name) b.setAttribute('aria-current','page')
+    else b.removeAttribute('aria-current')
+  }
+  window.scrollTo(0,0)
+}
 document.addEventListener('click',e=>{
-  const trigger=e.target.closest('button[data-frame]');
-  if(!trigger) return;
-  byId('board').src=data.frames[trigger.dataset.frame];
-  byId('board').alt=trigger.textContent.replace('↗','')+'，游戏实机截图';
-  dialog.showModal();
-});
-byId('dismiss').onclick=()=>dialog.close();
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  const link=e.target.closest('[data-view]')
+  if(link) view(link.dataset.view)
+  if(selected!==null && (e.target===board || e.target.classList.contains('scene'))) focusTargets(null)
+})
+document.addEventListener('keydown',e=>{
+  if($('desk').hidden || $('guide').open) return
+  if(e.key==='Escape' && (selected!==null||current().offers.length||current().end)) previous()
+})
+$('reset').onclick=fresh
+$('how').onclick=()=>$('guide').showModal()
+lineup()
+evidenceView()
+paint()
+view('desk')
+})()

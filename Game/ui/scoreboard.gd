@@ -1,132 +1,115 @@
 extends "res://ui/ink.gd"
 
 var desk
-var clock := 0.0
-var scores := [0,0]
-var shake := [0.0,0.0]
-var remaining := [0,0]
-var colors := [PINK,MINT]
-var actor := 0
-var reaction := ["",""]
-var lifetime := 0.0
-var baseline := 0
-var count := 0
-var finale := false
-var record := false
+var scores:=[0,0]
+var colors:=[PINK,MINT]
+var shake:=[0.0,0.0]
+var actor:=0
+var clock:=0.0
+var reaction:=["",""]
+var lifetime:=0.0
+var baseline:=0
+var count:=0
+var finale:=false
+var turn:=-1
 
 
 func setup(board) -> void:
-	size = FULL.size
-	desk = board
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	desk=board
+	size=FULL.size
+	mouse_filter=MOUSE_FILTER_IGNORE
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
-func reset() -> void:
-	scores = desk.show.table.hearts.duplicate()
-	actor = desk.show.table.side
-	baseline = scores[actor]
-	count = 0
-	finale = false
-	record = false
-	for i in 2:
-		remaining[i] = maxi(0,desk.db.rules.rounds-desk.show.table.played[i])
-		shake[i] = 0.0
+func reset(t:Dictionary) -> void:
+	scores=t.hearts.duplicate()
+	baseline=t.base[t.side]
+	actor=t.side
+	count=scores[actor]-baseline
+	turn=t.turn
+	shake=[0.0,0.0]
+	finale=count>=desk.db.tempo.climax
+	lifetime=0.0
 	queue_redraw()
 
 
-func react(who:int, length:float) -> void:
-	reaction[who] = "_cheer"
-	reaction[1-who] = "_whoa"
-	lifetime = length
-	queue_redraw()
-
-
-func land(points: Array) -> void:
+func land(points:Array) -> void:
 	for i in 2:
-		if points[i] != scores[i]:
-			shake[i] = 1.0
-	count = points[actor]-baseline
-	if count >= desk.db.tempo.encore and not finale:
-		finale = true
+		if points[i]!=scores[i]: shake[i]=1.0
+	count=points[actor]-baseline
+	if count>=desk.db.tempo.climax and not finale:
+		finale=true
 		react(actor,2.3)
 		desk.celebrate()
-	elif points[actor] - scores[actor] >= 5:
-		react(actor, 1.5)
-	elif scores[1-actor]>points[1-actor]:
-		react(actor,1.15)
-	scores = points.duplicate()
+	elif points[actor]-scores[actor]>=5 or scores[1-actor]>points[1-actor]:
+		react(actor,1.24)
+	scores=points.duplicate()
+
+
+func react(who:int,length:float) -> void:
+	reaction[who]="_cheer"
+	reaction[1-who]="_whoa"
+	lifetime=length
 
 
 func tick(dt:float) -> void:
-	lifetime = maxf(lifetime-dt,0.0)
-	for i in 2:
-		shake[i] = maxf(shake[i]-dt*4,0)
-	if not desk.app.profile.reduced:
-		clock += dt
+	if not desk.app.profile.reduced: clock+=dt
+	for i in 2: shake[i]=maxf(0,shake[i]-dt*4.7)
+	lifetime=maxf(0,lifetime-dt)
 	queue_redraw()
 
 
 func target(i:int) -> Vector2:
-	return Vector2(519 if i==0 else 894,61)
+	return Vector2(538 if i==0 else 926,59)
+
+
+func face(i:int) -> Vector2:
+	return Vector2(365 if i==0 else 1235,76)
 
 
 func _draw() -> void:
-	var db = desk.db
-	var names := [db.say("you" if desk.gig.personal else "double"), db.say(desk.show.table.rival)]
-	var pics := ["player", db.rules.rivals[desk.show.table.rival].portrait]
-	var beat: float = desk.pulse
+	if not desk or desk.state.is_empty() or desk.opening(): return
+	var db=desk.db
+	var t:Dictionary=desk.state
+	var goal:int=db.rules.goal
 	for i in 2:
-		var left := i == 0
-		var dir := 1 if left else -1
-		var active := actor == i
-		var color: Color = colors[i]
-		var side := 355 if left else 1245
-		var c := Vector2(side,79)
-		var panel := Rect2(side if left else 802,32,443,92)
-		var border := color if active else Color("#78647f")
-		round_box(Rect2(panel.position+Vector2(0,5),panel.size),BLACK,21,3,BLACK)
-		round_box(panel,Color("#1d102c"),21,4,border)
-		var identity := Rect2(415 if left else 1081,36,84 if left else 104,57)
-		line_text(names[i],identity,33,PAPER if active else FAINT)
-		var gauge := Rect2(420 if left else 884,94,296,16)
-		var gap := 4.0 if db.rules.rounds<12 else 2.0
-		var step: float = (gauge.size.x+gap)/db.rules.rounds
-		var tilt := minf(step*.2,4.0)
-		for j in db.rules.rounds:
-			var x: float = gauge.position.x + (j if left else db.rules.rounds-1-j)*step
-			var shade := color if j<remaining[i] else Color("#513c5c")
-			slash(Rect2(x,94,step-gap,16),shade,tilt)
-		var hit := float(shake[i]) if not desk.app.profile.reduced else 0.0
-		var icon_c := target(i)+Vector2(0,1)
-		heart(icon_c,33+hit*8,color)
-		line_text(str(scores[i]),Rect2(icon_c.x+18,29-4*hit,76,61),53+roundi(8*hit),PAPER,NUM)
-		var caption: String = db.say("over" if remaining[i]==0 else "last" if remaining[i]==1 else "left",{"n":remaining[i]})
-		line_text(caption,Rect2(618 if left else 986,40,99 if left else 95,42),22,GOLD if remaining[i]==1 else FAINT,bold())
+		var active:=actor==i
+		var left:=i==0
+		var tone:Color=colors[i]
+		var panel:=Rect2(365 if left else 790,30,445,88)
+		var edge:Color=tone if active else Color("#846484")
+		round_box(Rect2(panel.position+Vector2(0,5),panel.size),BLACK,21)
+		round_box(panel,Color("#1d102c"),21,4,edge)
+		var base:=Rect2(431 if left else 880,93,286,11)
+		slash(base,Color("#503657"),4)
+		var extent:=base.size.x*clampf(float(scores[i])/goal,0,1)
+		if extent>0:
+			slash(Rect2(base.position.x if left else base.end.x-extent,93,extent,11),tone,minf(extent*.3,4))
+		var hero:String=t.leads[i]
+		var name_rect:=Rect2(428 if left else 1077,36,82 if left else 93,54)
+		line_text(db.say(hero),name_rect,32,PAPER if active else FAINT)
+		var hit:float=0.0 if desk.app.profile.reduced else shake[i]
+		var c:=target(i)
+		heart(c+Vector2(0,3),33+hit*7,tone)
+		line_text(str(scores[i]),Rect2(c.x+21,27-hit*4,68,62),54+int(8*hit),PAPER,NUM)
+		line_text("/ "+str(goal),Rect2(c.x+93,42,64,44),31,FAINT,NUM,HORIZONTAL_ALIGNMENT_LEFT)
+		var pic:String=db.rules.leads[hero].portrait
+		if lifetime>0 and _art.has(pic+reaction[i]): pic+=reaction[i]
+		var pos:=face(i)
 		if active:
-			draw_circle(c,60+beat*3,Color(color,.32),true,-1,true)
-		var id:String = pics[i]
-		if lifetime > 0 and _art.has(id + reaction[i]):
-			id += reaction[i]
-		var r := (49.0 if active else 45.0)+(5.0 if lifetime>0.1 else 0.0)
-		portrait(id,c,r,color if active else FAINT)
+			draw_circle(pos,60+desk.pulse*3,Color(tone,.32),true,-1,true)
+		portrait(pic,pos,49+hit*4 if active else 45,tone if active else FAINT)
 		if active:
-			var px := c.x-dir*76
-			polygon([px-dir*6,60,px+dir*12,78,px-dir*6,96],GOLD,3,DARK)
-			sparkle(c+Vector2(-35*dir,-36),10+beat*3,GOLD)
-	draw_circle(Vector2(800,80),64,BLACK,true,-1,true)
-	draw_circle(Vector2(800,78),60,GOLD if record else PAPER,true,-1,true)
-	disc(Vector2(800,78),56,clock*.81,colors[actor])
-	if count<=0:
-		sparkle(Vector2(800,78),14,PAPER,.46,clock*.5,5)
+			var dir:=1 if left else -1
+			var x:=pos.x-dir*76
+			polygon([x-dir*6,61,x+dir*11,77,x-dir*6,93],GOLD,3,DARK)
+	var center:=Vector2(800,75)
+	draw_circle(center+Vector2(0,4),62,BLACK,true,-1,true)
+	draw_circle(center,58,GOLD if finale else PAPER,true,-1,true)
+	disc(center,54,clock*.86,colors[actor])
+	if count>0:
+		draw_circle(center,36,DARK,true,-1,true)
+		draw_arc(center,42,-PI*.5,TAU*minf(1.0,float(count)/desk.db.tempo.climax)-PI*.5,50,GOLD if finale else colors[actor],4,true)
+		line_text("+"+str(count),Rect2(767,38,66,68),46,GOLD if finale else PAPER,NUM)
 	else:
-		var hit := 0.0 if desk.app.profile.reduced else float(shake[actor])
-		var dye: Color = GOLD if finale else colors[actor]
-		draw_circle(Vector2(800,78),38+hit*3,DARK,true,-1,true)
-		draw_arc(Vector2(800,78),43,-PI/2,TAU*minf(1,float(count)/db.tempo.encore)-PI/2,45,dye,4.0,true)
-		if record:
-			sparkle(Vector2(757,38),13+beat*3,GOLD)
-			sparkle(Vector2(843,118),16+beat*3,GOLD)
-			line_text("+"+str(count),Rect2(758,40,84,72),57,GOLD,NUM,HORIZONTAL_ALIGNMENT_CENTER,4)
-		else:
-			line_text("+"+str(count),Rect2(763,42-hit*3,74,69),47+roundi(7*hit),dye,NUM)
+		pict("mic",center,17,PAPER)

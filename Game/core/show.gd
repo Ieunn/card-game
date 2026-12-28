@@ -1,120 +1,120 @@
 extends RefCounted
 
 const Dealer = preload("res://core/dealer.gd")
-const Song = preload("res://core/song.gd")
+const Resolve = preload("res://core/resolve.gd")
 const Strategy = preload("res://core/strategy.gd")
-
 var db
-var table: Dictionary
-var logbook: Array = []
-var snapshots: Array = []
-var song
-var bands := []
+var header:Dictionary
+var table:Dictionary
+var history := []
+var moves := []
+var solver
+var bots := []
+var clips := []
+var tracking := true
 
 
-func _init(catalog, seed_value: int, rival: String, opening := false, deal: Dictionary = {}) -> void:
+static func pairing(db,seed_value:int,band:Dictionary,level:String,preference:Variant,first:int,rival_lead:="") -> Dictionary:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed_value ^ 3482371
+	var items:Array = db.rules.rivals[level].sets
+	var rival:Dictionary
+	if preference is Dictionary and db.valid_set(preference):
+		rival=preference.duplicate(true)
+	else:
+		var pick:String = preference if db.sets.has(preference) else items[dice.randi_range(0,items.size()-1)]
+		rival=db.starter(pick)
+	if db.rules.leads.has(rival_lead):
+		rival.lead=rival_lead
+	else:
+		var roles:Array=db.rules.leads.keys()
+		if roles.size()>1: roles.erase(band.lead)
+		rival.lead=roles[dice.randi_range(0,roles.size()-1)]
+	return {"signature":db.signature,"seed":seed_value,"bands":[band.duplicate(true),rival],"level":level,"first":first}
+
+
+static func valid_header(db,t:Variant) -> bool:
+	if not t is Dictionary or t.get("signature")!=db.signature: return false
+	if not t.get("seed") is int or t.seed<0 or t.seed>2147483647 or t.get("first") not in [0,1]: return false
+	if not db.rules.rivals.has(t.get("level")) or not t.get("bands") is Array or t.bands.size()!=2: return false
+	for band in t.bands:
+		if not db.valid_set(band): return false
+	return true
+
+
+func _init(catalog,ticket:Dictionary,store_history:=true,left:="",right:="") -> void:
 	db = catalog
-	table = Dealer.start(db, seed_value, rival, opening,deal)
-	bands = [Strategy.new(db, db.rules.autoplay), Strategy.new(db, rival)]
-	snapshots.append(table)
-
-
-func begin(index: int, slot: int) -> bool:
-	if song != null or table.winner >= 0 or index < 0 or index >= table.hands[table.side].size() or slot < 0 or slot >= table.stage.size():
-		return false
-	song = Song.new(db, table, index, slot)
-	return true
-
-
-func commit() -> bool:
-	if song == null or not song.done:
-		return false
-	logbook.append(song.record())
-	table = song.after
-	snapshots.append(table)
-	song = null
-	return true
-
-
-func perform(record: Dictionary) -> bool:
-	if not record.has_all(["index", "seat", "choices"]) or not record.index is int or not record.seat is int or not record.choices is Array or not begin(record.index, record.seat):
-		return false
-	for option in record.choices:
-		if not option is String or not song.choose(option):
-			song = null
-			return false
-	if not song.done:
-		song = null
-		return false
-	return true
-
-
-func autoplay(trials := 0) -> void:
-	var band = bands[table.side]
-	if song == null:
-		var pair: Array = band.plan(table, trials)
-		begin(pair[0], pair[1])
-	while not song.done:
-		song.choose(band.choose(song))
-
-
-func rewind(at: int) -> bool:
-	if at < 0 or at >= snapshots.size():
-		return false
-	song = null
-	snapshots.resize(at + 1)
-	logbook.resize(at)
-	table = snapshots[at]
-	return true
-
-
-func last_player_turn(count := 1) -> int:
-	var cut := -1
-	for i in range(logbook.size()-1,-1,-1):
-		if snapshots[i].side==0:
-			cut = i
-			count -= 1
-			if count<=0: break
-	return cut
-
-
-func highlight(side: int) -> Dictionary:
-	for i in logbook.size():
-		var start: Dictionary = snapshots[i]
-		if start.side!=side: continue
-		var gain: int = snapshots[i+1].hearts[side]-start.hearts[side]
-		if gain==table.peak[side]:
-			var lead: String = start.hands[side][logbook[i].index]
-			return {"turn":i,"lead":lead,"partner":start.stage[logbook[i].seat],"n":gain}
-	return {}
+	header = {}
+	for k in ["signature","seed","bands","level","first"]:
+		header[k] = ticket[k]
+	table = Dealer.fresh(db,header.seed,header.bands,header.first)
+	solver = Resolve.new(db)
+	tracking = store_history
+	bots = [Strategy.new(db,left if left!="" else db.rules.autoplay),Strategy.new(db,right if right!="" else header.level)]
 
 
 func ticket() -> Dictionary:
-	return {
-		"signature": db.signature, "seed": table.seed, "rival": table.rival,
-		"opening":table.opening, "first":snapshots[0].side, "reserve":table.reserve,
-		"songs":logbook.duplicate(true)
-	}
+	var t := header.duplicate(true)
+	t.moves = moves.duplicate(true)
+	return t
 
 
-static func valid_ticket(db_ref, t: Dictionary) -> bool:
-	return (
-		t.has_all(["signature","seed","rival","opening","first","reserve","songs"])
-		and t.signature is String and t.signature == db_ref.signature
-		and t.seed is int and t.seed>=0 and t.first is int and t.first in [0,1]
-		and t.reserve is int and t.reserve>=0 and t.reserve<=5
-		and t.rival is String and db_ref.rules.rivals.has(t.rival)
-		and t.opening is bool and t.songs is Array
-		and t.songs.size()<=2*db_ref.rules.rounds
-	)
+func plan() -> Array:
+	if table.opening: return ["open",bots[0].mulligan(table,0),bots[1].mulligan(table,1)]
+	return bots[table.side].choose(table)
 
 
-func restore(t: Dictionary) -> bool:
-	if not valid_ticket(db, t) or t.seed != table.seed or t.rival != table.rival or t.opening != table.opening or t.first!=snapshots[0].side or t.reserve!=table.reserve:
-		return false
-	rewind(0)
-	for record in t.songs:
-		if not record is Dictionary or not perform(record) or not commit():
-			rewind(0)
-			return false
+func act(move:Variant,animate:=false) -> bool:
+	if not Dealer.legal(db,table,move): return false
+	if tracking: history.append(table.duplicate(true))
+	moves.append(move.duplicate())
+	solver.apply(table,move,animate)
+	clips = solver.timeline
 	return true
+
+
+func restore(ticket_data:Dictionary,limit:=-1) -> bool:
+	if not valid_header(db,ticket_data) or not ticket_data.get("moves") is Array or ticket_data.moves.size()>1024: return false
+	if not moves.is_empty(): return false
+	var n:int = ticket_data.moves.size() if limit<0 else limit
+	if n>ticket_data.moves.size(): return false
+	for i in n:
+		if not act(ticket_data.moves[i]): return false
+	return true
+
+
+func rewind(k:int) -> void:
+	if k<0 or k>=history.size(): return
+	table = history[k]
+	history.resize(k)
+	moves.resize(k)
+	clips.clear()
+
+
+func last_play(a:int=0,whole_turn:=false) -> int:
+	var i := history.size()-1
+	while i>0 and history[i].side!=a: i-=1
+	if i<=0: return -1
+	if whole_turn:
+		while i>1 and history[i-1].side==a: i-=1
+	return i
+
+
+func best(who:int) -> Dictionary:
+	var hit := {"start":1,"end":1,"n":-1,"id":"","who":who}
+	var start := 1
+	var last := ""
+	for i in range(1,moves.size()):
+		var before:Dictionary = history[i]
+		var after:Dictionary = table if i+1==history.size() else history[i+1]
+		if before.side==who:
+			if moves[i][0]=="play" and moves[i][1]!=0:
+				last = Dealer.card(before,moves[i][1]).id
+			var points:int = after.hearts[who]-history[start].hearts[who]
+			if points>hit.n:
+				hit={"start":start,"end":i+1,"n":points,"id":last,"who":who}
+		if moves[i][0]=="pass":
+			start=i+1
+			last=""
+	hit.n = maxi(0,hit.n)
+	return hit

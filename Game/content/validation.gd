@@ -1,175 +1,124 @@
 extends RefCounted
 
-const OPS := ["join", "guest", "hand", "echo", "bonus", "steal", "support", "bank"]
-const FAMILIES := ["duet","guest","crowd","coin"]
-const TARGETS := ["left", "right", "both", "far", "random", "pick", "all"]
-const CONDITIONS := ["always", "behind", "edge", "middle", "ahead", "tied", "duet", "alone", "full"]
+const TRIGGERS := ["sing","arrival","exit","farewell","record","coin","tails","encore","held","wait_exit"]
+const OPS := ["gain","draw","steal","beats","discount","return","exit","choose","spin","summon","echo","chorus","revive","lucky","grow","cash","repeat","bounce","copy","finals","boost","cut"]
+const SELECTORS := ["","pick","duo","all","others","oldest","neighbors","left"]
+const TARGETS := ["","stage","pair","history","opposing","stage_any","played"]
 
 
-static func check(spec: Dictionary, cards: Dictionary, words: Dictionary) -> Array:
-	var errors := []
-	if not spec.has_all(["seats", "hand", "rounds", "first_show", "applause", "rivals", "starting_player", "alternate", "retry_songs", "opening_supports", "second_supports", "default_rival", "autoplay", "speeds", "schema","ai"]):
-		return ["show.json: required key missing"]
-	for k in ["rounds", "applause", "hand", "seats"]:
-		if not spec[k] is int or spec[k] < 1:
-			return ["show.json: " + k]
-	if not spec.alternate is bool or not spec.retry_songs is int or spec.retry_songs<1:
-		return ["show.json: alternate or retry_songs"]
-	if spec.schema != 2 or spec.rounds>32:
-		return ["show.json: schema or rounds"]
-	for key in ["opening_supports","second_supports"]:
-		if not spec[key] is int or spec[key]<0 or spec[key]>5:
-			return ["show.json: "+key]
-	if not spec.speeds is Array or spec.speeds.is_empty():
-		return ["show.json: speeds"]
-	for speed in spec.speeds:
-		if not _numeric(speed) or speed<=0 or speed>8:
-			return ["show.json: speeds"]
-	if not spec.ai is Dictionary or not spec.ai.get("value") is Dictionary:
-		return ["show.json: ai"]
-	for k in ["win","hold","opening","closing","store","wobble"]:
-		if not _numeric(spec.ai.get(k)):
-			return ["show.json: ai." + k]
-	if not spec.ai.get("appeal",{}) is Dictionary:
-		return ["show.json: ai.appeal"]
-	for family in spec.ai.get("appeal",{}):
-		if family not in FAMILIES or not _numeric(spec.ai.appeal[family]):
-			return ["show.json: ai.appeal." + family]
-	for op in OPS:
-		if not _numeric(spec.ai.value.get(op)):
-			return ["show.json: ai.value." + op]
-	if spec.hand not in [3, 4, 5] or spec.seats not in [3, 4, 5] or spec.starting_player not in [0, 1]:
-		return ["show.json: hand, seats or starting_player"]
-	if not spec.rivals is Dictionary or spec.rivals.size()>5 or not spec.default_rival is String or not spec.autoplay is String or not spec.rivals.has_all([spec.default_rival, spec.autoplay]):
-		return ["show.json: rivals"]
-	for k in spec.rivals:
-		var r = spec.rivals[k]
-		if not r is Dictionary or not r.has_all(["portrait","trials","noise","leave","build","style","favor"]):
-			return ["show.json: rivals." + k]
-		if not r.trials is int or r.trials < 1 or r.trials > 100:
-			return ["show.json: trials"]
-		if not _asset_key(r.portrait) or r.style not in FAMILIES:
-			return ["show.json: rivals." + k + " portrait or taste"]
-		for lang in words:
-			if not words[lang].has_all([k,"mood."+k,"motto."+k]):
-				return [lang+".json: " + k]
-		if not r.get("forecasts",0) is int or r.get("forecasts",0)<0 or r.get("forecasts",0)>24 or not _numeric(r.get("flair",0)):
-			return ["show.json: rivals." + k + " forecasts or flair"]
-		if r.get("forecasts",0)>0:
-			for key in ["candidates","responses"]:
-				if not r.get(key) is int or r[key]<1 or r[key]>25:
-					return ["show.json: rivals." + k + "." + key]
-			if not _numeric(r.get("read")):
-				return ["show.json: rivals."+k+".read"]
-		for field in ["noise","leave","build","favor"]:
-			if not _numeric(r[field]):
-				return ["show.json: " + field]
+static func valid_set(b:Variant,cards:Dictionary,rules:Dictionary) -> bool:
+	if not b is Dictionary or not rules.leads.has(b.get("lead")): return false
+	if not b.get("cards") is Array or b.cards.size()!=rules.deck_size: return false
+	if b.has("name") and (not b.name is String or b.name.strip_edges()=="" or b.name.length()>24): return false
+	if b.has("preset") and not b.preset is String: return false
+	if b.has("cover") and not cards.has(b.cover): return false
+	if b.has("remix_of") and not b.remix_of is String: return false
 	var counts := {}
-	for key in cards:
-		var c = cards[key]
-		if not c is Dictionary or not c.has_all(["pool", "effects", "art", "sound", "accent"]):
-			return ["cards.json: " + key]
-		if not c.effects is Array or not _asset_key(c.pool) or key.is_empty() or c.effects.is_empty() or c.effects.size() > 10:
-			return ["cards.json: effects or pool " + key]
-		for field in ["art","sound","accent"]:
-			if not c[field] is String or c[field].is_empty():
-				return ["cards.json: " + field + " " + key]
-		if not _asset_key(c.sound) or not _asset_key(c.art):
-			return ["cards.json: art/sound " + key]
-		if not Color.html_is_valid(c.accent):
-			errors.append("cards.json: accent " + key)
-		counts[c.pool] = counts.get(c.pool, 0) + 1
-		for lang in words:
-			if not words[lang].has_all(["card." + key, "act." + key]):
-				errors.append(lang + ".json: " + key)
-	for lang in words:
-		for key in words[lang]:
-			if not words[lang][key] is String:
-				errors.append(lang + ".json: " + key)
-	if counts.get("house", 0) < spec.hand * 2 + spec.seats:
-		errors.append("cards.json: not enough musicians")
-	for key in cards:
-		for effect in cards[key].effects:
-			if not _valid_effect(effect, counts):
-				errors.append("cards.json: %s %s" % [key, effect])
-			elif effect.op in ["support","bank"]:
-				if cards[key].pool != "house" or cards[key].effects.size()!=1:
-					errors.append("cards.json: "+key+" needs its own house card")
-				if effect.op=="bank":
-					for lang in words:
-						if not words[lang].has_all(["act."+key+".live","act."+key+".held"]):
-							errors.append(lang+".json: "+key+" held/live")
-	var first = spec.first_show
-	if not first is Dictionary or not first.get("enabled") is bool or not first.has_all(["hands","stage"]) or not first.stage is Array or not first.hands is Array or first.hands.size() != 2 or not first.hands[0] is Array or not first.hands[1] is Array:
-		errors.append("show.json: first_show")
-	else:
-		var seen := {}
-		for group in [first.stage, first.hands[0], first.hands[1]]:
-			for key in group:
-				if not key is String or not cards.has(key) or cards[key].pool!="house" or seen.has(key):
-					errors.append("show.json: invalid or duplicate opening card " + str(key))
-				seen[key] = true
-	return errors
-
-
-static func _valid_effect(effect: Variant, counts: Dictionary) -> bool:
-	if not effect is Dictionary or effect.get("op") not in OPS or effect.get("when", "always") not in CONDITIONS:
-		return false
-	var chance = effect.get("chance", 1)
-	if not (chance is float or chance is int) or not _numeric(chance) or chance < 0 or chance > 1:
-		return false
-	var n = effect.get("n", 1)
-	if not n is int or n <= 0 or n > 99:
-		return false
-	if effect.op in ["support","bank"] and (effect.has("chance") or effect.has("when")):
-		return false
-	if effect.get("when") in ["duet","alone","full"] and effect.op!="bonus":
-		return false
-	match effect.op:
-		"join": return effect.get("who") in TARGETS
-		"hand": return effect.get("who") in ["random", "pick", "all"] and effect.get("exchange",false) is bool
-		"support":
-			if effect.get("kind") not in FAMILIES:
-				return false
-			if effect.kind=="crowd":
-				return counts.has(effect.get("pool")) and effect.pool!="house" and effect.has("n")
-			return effect.has("n") and (effect.kind!="duet" or n>=2)
-		"guest": return counts.has(effect.get("pool")) and effect.pool!="house" and effect.get("offer") is int and effect.offer > 0 and effect.offer <= 5
-		"bonus", "steal", "bank": return effect.has("n")
+	for id in b.cards:
+		if not cards.has(id): return false
+		counts[id] = counts.get(id,0)+1
+		if counts[id]>rules.copies: return false
 	return true
 
 
-static func _asset_key(value:Variant) -> bool:
-	return value is String and not value.is_empty() and value.is_valid_filename() and not value.begins_with(".")
+static func num(d:Dictionary,key:String,lo:int,hi:int) -> bool:
+	return d.get(key) is int and d[key]>=lo and d[key]<=hi
 
 
-static func _numeric(value:Variant) -> bool:
-	return (value is float or value is int) and is_finite(float(value))
+static func effect(f:Variant) -> bool:
+	if not f is Dictionary or not f.get("op") in OPS: return false
+	if f.get("on","sing") not in TRIGGERS or f.get("to","") not in SELECTORS: return false
+	if not f.get("when","") in ["","third","first","behind","pair","solo","full"]: return false
+	if not f.get("per","") in ["","stage","played"]: return false
+	if not f.get("pool","all") in ["singer","record","all"]: return false
+	for k in ["flip","price","less","n"]:
+		if f.has(k) and not num(f,k,0,20): return false
+	if f.op in ["draw","gain","steal","beats","discount","choose","summon","spin","grow","bounce","boost","cut","lucky"] and not num(f,"n",1,20): return false
+	if f.has("flip") and f.flip<1: return false
+	if f.op=="choose" and (f.n>4 or not f.has("pool")): return false
+	if f.op=="summon" and (f.get("pool","singer")!="singer" or f.get("from","") not in ["","deck"]): return false
+	if f.op=="lucky" and f.get("on")!="tails": return false
+	if f.get("on")=="tails" and f.op!="lucky": return false
+	if f.op=="cut" and f.get("on")!="wait_exit": return false
+	if f.op=="grow" and f.get("on")!="held": return false
+	if f.op=="return" and f.get("on")!="exit": return false
+	if f.op=="discount" and not f.get("pool") in ["singer","record"]: return false
+	return true
 
 
-static func presentation(tempo:Dictionary, mix:Dictionary, cards:Dictionary) -> Array:
-	if not tempo.has_all(["intro","think","think_watch","duet","voice","coin","echo","extra","choice","decide","finale","close","anticipate","backing","encore","opening","bow"]):
-		return ["tempo.json: required key missing"]
-	for k in tempo:
-		if not _numeric(tempo[k]) or tempo[k]<0 or tempo[k]>60:
-			return ["tempo.json: " + k]
-	if not tempo.encore is int or tempo.encore<1:
-		return ["tempo.json: encore"]
-	if not mix.has_all(["clips","menu","shows","bed"]) or not mix.clips is Dictionary or not mix.shows is Array or mix.shows.is_empty() or not _numeric(mix.bed):
-		return ["mix.json: clips, menu, shows or bed"]
-	for k in mix.clips:
-		if not _asset_key(k) or not _numeric(mix.clips[k]):
-			return ["mix.json: clips." + k]
-	if mix.has("bpm"):
-		if not mix.bpm is Dictionary:
-			return ["mix.json: bpm"]
-		for k in mix.bpm:
-			if not _numeric(mix.bpm[k]) or mix.bpm[k]<=0:
-				return ["mix.json: bpm." + k]
-	for track in mix.shows + [mix.menu]:
-		if not track is String or not mix.clips.has(track):
-			return ["mix.json: unknown track " + str(track)]
-	for key in cards:
-		if cards[key] is Dictionary and not mix.clips.has(cards[key].get("sound")):
-			return ["cards.json: sound " + key]
-	return []
+static func check(db) -> Array:
+	var r:Dictionary = db.rules
+	var issues := []
+	for k in ["schema","deck_size","copies","stage_size","start_stage","opening","hand_limit","draw","goal","maximum","effects_limit","starting_player","set_limit"]:
+		if not num(r,k,0,200): return ["show."+k]
+	if not (r.stage_size in [3,4,5] and r.start_stage<=r.stage_size and r.opening in [3,4,5] and r.deck_size>=2*r.opening and r.deck_size<=20 and r.hand_limit>=r.opening and r.hand_limit<=9 and r.copies>0 and r.maximum>0 and r.maximum<=8 and r.draw>0 and r.goal>0 and r.starting_player<=1 and r.effects_limit>0): return ["show: invalid table dimensions"]
+	for k in ["start_beats","bonus_draw","gifts"]:
+		if not r.get(k) is Array or r[k].size()!=2: return ["show."+k]
+	for i in 2:
+		if not r.start_beats[i] is int or r.start_beats[i]<1 or r.start_beats[i]>r.maximum: return ["show.start_beats"]
+		if not r.gifts[i] is Array or not r.bonus_draw[i] is int or r.bonus_draw[i]<0: return ["show.gifts"]
+		if r.opening+r.gifts[i].size()+r.bonus_draw[i]>r.hand_limit: return ["show.hand_limit"]
+		for id in r.gifts[i]:
+			if not db.cards.has(id): return ["show.gifts"]
+	if not r.get("leads") is Dictionary or r.leads.is_empty() or r.leads.size()>5: return ["show.leads"]
+	if not r.get("rivals") is Dictionary or r.rivals.size()>5 or not r.rivals.has(r.get("default_rival")) or not r.rivals.has(r.get("autoplay")): return ["show.rivals"]
+	if not r.get("speeds") is Array or r.speeds.is_empty(): return ["show.speeds"]
+	for v in r.speeds:
+		if typeof(v) not in [TYPE_FLOAT,TYPE_INT] or v<=0 or v>8: return ["show.speeds"]
+	if not db.sets.has(r.get("default_set")) or r.set_limit < db.sets.size(): return ["show.default_set"]
+	for id in db.cards.keys()+r.leads.keys()+db.sets.keys()+r.rivals.keys():
+		if not id is String or not id.is_valid_identifier(): return ["id "+str(id)]
+	for key in db.sets:
+		for lang in db.words:
+			if not db.words[lang].get("set."+key) is String: return [lang+".set."+key]
+		if not valid_set(db.sets[key],db.cards,r): issues.append("sets."+key)
+	for key in r.leads:
+		if db.cards.has(key) or not r.leads[key] is Dictionary: return ["lead "+key]
+		for lang in db.words:
+			if not db.words[lang].get("skill."+key) is String: return [lang+".skill."+key]
+	for key in r.rivals:
+		for lang in db.words:
+			if not db.words[lang].get(key) is String: return [lang+"."+key]
+		var bot = r.rivals[key]
+		if not bot is Dictionary or not bot.get("sets") is Array or bot.sets.is_empty() or not num(bot,"trials",1,12) or not num(bot,"depth",1,3) or not typeof(bot.get("noise")) in [TYPE_FLOAT,TYPE_INT]: return ["rivals."+key]
+		for item in bot.sets:
+			if not db.sets.has(item): issues.append("rivals."+key+"/"+str(item))
+	var mixer:Dictionary = db.mix
+	if not mixer.get("clips") is Dictionary or not mixer.get("shows") is Array or mixer.shows.is_empty() or not mixer.clips.has(mixer.get("menu")) or not typeof(mixer.get("bed")) in [TYPE_INT,TYPE_FLOAT]: return ["mix"]
+	for name in mixer.shows:
+		if not mixer.clips.has(name): return ["mix."+str(name)]
+	if not mixer.get("bpm",{}) is Dictionary: return ["mix.bpm"]
+	for key in mixer.get("bpm",{}):
+		if typeof(mixer.bpm[key]) not in [TYPE_FLOAT,TYPE_INT] or mixer.bpm[key]<=0: return ["mix.bpm."+key]
+	for key in mixer.clips:
+		if not key.is_valid_filename() or key.begins_with("."): return ["mix."+key]
+		if not typeof(mixer.clips[key]) in [TYPE_FLOAT,TYPE_INT]: return ["mix."+key]
+	for k in ["start","deal","enter","play","present","encore","exit","score","spin","skill","swap","heads","choice","think","change","finale","beat","climax","peek"]:
+		if typeof(db.tempo.get(k)) not in [TYPE_FLOAT,TYPE_INT] or db.tempo[k]<=0: issues.append("tempo."+k)
+	var units := 0
+	var tracks := 0
+	for key in db.cards.keys()+r.leads.keys():
+		var is_card:bool = db.cards.has(key)
+		var c = db.cards[key] if is_card else r.leads[key]
+		if not is_card and c.has("value"): return ["lead."+key+".value"]
+		if not c is Dictionary or not num(c,"cost",0,r.maximum) or not c.get("target","") in TARGETS or not c.get("effects") is Array or not mixer.clips.has(c.get("sound")): return ["cards."+key]
+		var art = c.get("art" if is_card else "portrait")
+		if not art is String or not art.is_valid_filename() or art.begins_with("."): return ["art."+key]
+		if is_card:
+			if not c.get("accent") is String or not Color.html_is_valid(c.accent): return ["accent."+key]
+			if c.has("value"):
+				if not num(c,"value",1,99): return ["value."+key]
+				units+=1
+			else: tracks+=1
+		for fx in c.effects:
+			if not effect(fx): return ["effects."+key]
+			if fx.get("to","") in ["pick","duo"] and c.get("target","") not in ["stage","pair"]: return ["target."+key]
+			if fx.op=="repeat" and c.get("target")!="history": return ["history."+key]
+		for lang in db.words:
+			for k in ["act."+key, "card."+key if is_card else key]:
+				if not db.words[lang].get(k) is String: issues.append(lang+"."+k)
+	if units<maxi(2,r.start_stage) or tracks<1: issues.append("pool size")
+	for lang in db.words:
+		for k in db.words[lang]:
+			if not db.words[lang][k] is String: return [lang+"."+k]
+	return issues

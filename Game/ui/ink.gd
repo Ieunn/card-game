@@ -51,8 +51,8 @@ static func warm(db) -> void:
 	for id in ["stage", "cover", "logo", "player"]:
 		art(id)
 	var faces := ["player"]
-	for key in db.rules.rivals:
-		faces.append(db.rules.rivals[key].portrait)
+	for key in db.rules.leads:
+		faces.append(db.rules.leads[key].portrait)
 	for face in faces:
 		art(face)
 		for suffix in ["_whoa","_cheer"]:
@@ -182,6 +182,20 @@ func portrait(id:String,c:Vector2,r:float, rim: Color) -> void:
 	draw_arc(c,r,0,TAU,64,DARK,2.5,true)
 
 
+func beat_badge(mid:Vector2,cost:int,col:=GOLD,radius:=29.0) -> void:
+	var unit := radius/29
+	draw_circle(mid+Vector2(0,2),radius+4,DARK,true,-1,true)
+	draw_circle(mid,radius,col,true,-1,true)
+	draw_arc(mid,radius-3.4*unit,3.39,5.10,22,Color(PAPER,.64),2.9*unit,true)
+	line_text(str(cost),Rect2(mid-Vector2(radius,radius*1.13),Vector2(radius*2,radius*2.13)),roundi(radius*1.55),DARK,NUM)
+
+
+func heart_badge(mid:Vector2,amount:int,bonus:=false) -> void:
+	heart(mid+Vector2(0,3),68,DARK,4,DARK)
+	heart(mid,62,MINT if bonus else PINK,3,DARK)
+	line_text(str(amount),Rect2(mid-Vector2(26,29),Vector2(52,61)),37 if amount>9 else 42,PAPER,NUM,HORIZONTAL_ALIGNMENT_CENTER,6)
+
+
 func pict(kind:String, p:Vector2, radius:float, col:=PAPER) -> void:
 	var x := p.x
 	var y := p.y
@@ -234,6 +248,19 @@ func pict(kind:String, p:Vector2, radius:float, col:=PAPER) -> void:
 			draw_line(p+Vector2.UP*t*.91,p,col,weight,true)
 		"heart":
 			heart(p,t*1.58,col)
+		"mic":
+			var tip:=p+Vector2(t*.28,-t*.28)
+			draw_circle(tip,t*.56,col,true,-1,true)
+			polygon([x-t*.71,y+t*.56,x-t*.55,y+t*.73,x+t*.35,y+t*.36,x-t*.34,y-t*.31],col)
+			draw_line(tip-Vector2(.39,.39)*t,tip+Vector2(.39,.39)*t,GOLD if col==DARK else DARK,weight*.8,true)
+		"edit":
+			draw_line(p+Vector2(-.57,.50)*t,p+Vector2(.49,-.56)*t,col,weight*1.93,true)
+			draw_line(p+Vector2(.61,-.68)*t,p+Vector2(.78,-.85)*t,col,weight*1.93,true)
+		"swap":
+			for i in [1,-1]:
+				var cy:float = y+i*t*.36
+				draw_line(Vector2(x-i*t*.80,cy),Vector2(x+i*t*.60,cy),col,weight,true)
+				polygon([x+i*t*.89,cy,x+i*t*.28,cy-t*.4,x+i*t*.28,cy+t*.4],col)
 		"guide":
 			line_text("?",Rect2(x-t,y-t*1.06,2*t,2*t),int(t*1.85),col,NUM)
 		"check":
@@ -247,3 +274,24 @@ func pict(kind:String, p:Vector2, radius:float, col:=PAPER) -> void:
 			pict("play",p,t*.57,col)
 		_:
 			sparkle(p,t*.87,col,.48,.20,5)
+
+
+func card_row(catalog,k:String,p:Rect2,base:Color,active:bool,copies:int,editing:=false,swapping:=false) -> void:
+	var data:Dictionary=catalog.cards[k]
+	round_box(p,base,7)
+	var cy:=p.get_center().y
+	var height:=p.size.y
+	var photo:=art(data.art)
+	var rect:=Rect2(p.end.x-152,p.position.y,83,height)
+	var source:=Rect2(0,photo.get_height()*.23,photo.get_width(),photo.get_width()*height/83.0)
+	draw_texture_rect_region(photo,rect,source)
+	slash(Rect2(rect.position.x-15,p.position.y,23,height),base,8)
+	slash(Rect2(rect.end.x-7,p.position.y,21,height),base,8)
+	slash(Rect2(p.position.x+6,p.position.y,41,height),GOLD if not active else DARK,7)
+	line_text(str(data.cost),Rect2(p.position.x+7,p.position.y-1,38,height),mini(29,int(height)),DARK if not active else PAPER,NUM)
+	line_text(catalog.name_of(k),Rect2(p.position.x+60,p.position.y,161,height),mini(26,int(height*.81)),DARK if active else PAPER,FACE,HORIZONTAL_ALIGNMENT_LEFT)
+	if active and editing:
+		if swapping: pict("swap",Vector2(p.end.x-30,cy),mini(14,int(height*.4)),DARK)
+		else: draw_line(Vector2(p.end.x-41,cy),Vector2(p.end.x-19,cy),DARK,4,true)
+	elif copies>1:
+		line_text("×"+str(copies),Rect2(p.end.x-58,p.position.y,51,height),mini(26,int(height)),DARK if active else GOLD,NUM)

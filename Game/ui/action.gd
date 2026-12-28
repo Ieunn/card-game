@@ -117,8 +117,8 @@ func _draw() -> void:
 		sh.position += Vector2(1,7)
 		slash(sh,BLACK,18,5)
 		slash(r,bg,18,5)
-		for k in range(3):
-			var x := size.x-28-k*9
+		for k in (range(3) if size.x>280 else []):
+			var x:float = size.x-28-k*9
 			polygon([x,c.y-size.y*.25,x+4,c.y-size.y*.25,x-6,c.y+size.y*.25,x-10,c.y+size.y*.25],Color(ink,.24))
 	elif skin == "profile":
 		round_box(Rect2(2,6,size.x,size.y),BLACK,17)
@@ -140,7 +140,7 @@ func _draw() -> void:
 			return
 		var iw := minf(fs*.61,size.y*.33)
 		var tw := minf(size.x-iw*2-26,FACE.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x)
-		var center_x := c.x - tw*.5 - 5
+		var center_x := c.x - tw*.5 - 5 - (9 if skin=="parade" and size.x>280 else 0)
 		pict(icon,Vector2(center_x,c.y),iw,front)
 		r = Rect2(center_x+iw+9,0,tw+4,size.y)
 	else:

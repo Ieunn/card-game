@@ -64,5 +64,29 @@
     "raven",
     "ham",
     "seal"
+  ],
+  "singleA": [
+    "riff",
+    "loop",
+    "duo",
+    "blast"
+  ],
+  "singleB": [
+    "ticket",
+    "coin",
+    "vinyl",
+    "disco"
+  ],
+  "singleC": [
+    "soda",
+    "curtain",
+    "break",
+    "keys"
+  ],
+  "singleD": [
+    "drum",
+    "headset",
+    "photo",
+    "call"
   ]
 }

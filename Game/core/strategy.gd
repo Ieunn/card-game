@@ -1,143 +1,166 @@
 extends RefCounted
 
-const Song = preload("res://core/song.gd")
-const Targets = preload("res://core/targets.gd")
-const Forecast = preload("res://core/forecast.gd")
-const Arrangement = preload("res://core/arrangement.gd")
-
+const Dealer = preload("res://core/dealer.gd")
+const Resolve = preload("res://core/resolve.gd")
 var db
-var style: Dictionary
-var cfg: Dictionary
-var dice := RandomNumberGenerator.new()
-var scout
+var spec:Dictionary
+var search
+var noise := RandomNumberGenerator.new()
+var calls := 0
+var side := 0
 
 
-func _init(catalog, name: String) -> void:
+func _init(catalog,level:String) -> void:
 	db = catalog
-	style = db.rules.rivals[name]
-	cfg = db.rules.ai
-	scout = Arrangement.new(db,style)
+	spec = db.rules.rivals.get(level,db.rules.rivals[db.rules.autoplay])
+	search = Resolve.new(db)
 
 
-# A strategy sees the open stage, its own band and trades that have been
-# played in public. It makes independent sample rolls, never live rolls.
-static func public_view(t: Dictionary) -> Dictionary:
-	var v := {
-		"side":t.side,"turn":t.turn,"played":t.played,"hearts":t.hearts,
-		"stage":t.stage,"known":t.known,"hands":[[],[]],"bank":{},
-		"resting":t.resting,"headliner":t.headliner,"reserve":t.reserve,
-		"peak":t.peak,"sweeps":t.sweeps,"spot":t.spot,"winner":-1
-	}
-	v.hands[t.side] = t.hands[t.side]
-	for id in t.bank:
-		if id in v.hands[t.side] or id in t.known[1-t.side]:
-			v.bank[id] = t.bank[id]
+func mulligan(t:Dictionary,a:int) -> Array:
+	var keep := {}
+	var redraw := []
+	for i in t.hands[a].size():
+		var id:String = t.hands[a][i].id
+		var d:Dictionary = db.cards[id]
+		var high:bool = d.cost>db.rules.start_beats[0]+1 and not db.tags[id].has("cut")
+		if high or (keep.has(id) and d.cost>1) or d.get("target","") in ["history","opposing","played"]:
+			redraw.append(i)
+		keep[id]=true
+	return redraw
+
+
+# Only the public table and the player's own unordered draw pile go into a trial.
+func perspective(t:Dictionary,player:int) -> Dictionary:
+	var view := t.duplicate(true)
+	view.hands[1-player] = []
+	view.decks[1-player] = []
+	view.lists[1-player] = []
+	view.decks[player].sort()
+	view.rng = 0
+	return view
+
+
+func margin(t:Dictionary) -> float:
+	if t.winner==side: return db.rules.goal+105.0
+	return t.hearts[side]-t.hearts[1-side]*(1.08 if db.rules.goal-t.hearts[1-side]<13 else .85)
+
+
+func estimate(t:Dictionary,ending:=false) -> float:
+	var v := margin(t)
+	if t.winner>=0: return v
+	var beats:int = 0 if ending else t.beats
+	v += beats*1.73
+	var gifted := 0.0
+	var best := 0.0
+	# A generous shared stage is a liability when handing over the mic.
+	for c in t.stage:
+		var d:Dictionary = db.cards[c.id]
+		var extra:float = d.value+c.bonus-d.cost*1.62
+		var fx:Dictionary=db.triggers[c.id]
+		if fx.has("exit"): extra+=2.2
+		if fx.has("record") or fx.has("arrival") or fx.has("farewell"): extra+=1.2
+		if db.tags[c.id].has("echo") and t.stage.size()>1: extra+=3.0
+		gifted+=maxf(0,extra)
+		best=maxf(best,extra)
+	v -= (.16*gifted+.28*best) * (.38 if beats>1 else .78 if beats==1 else 1.0)
+	var cards:Array=t.hands[side]
+	v += .34*mini(5,cards.size())
+	for c in cards:
+		v += c.less*.7+c.bonus*.44
+		if db.tags[c.id].has("beats") and db.cards[c.id].cost==0: v+=1.48
+		if db.tags[c.id].has("grow"): v+=.55
+	v += 1.09*(t.rebate.singer+t.rebate.record)
 	return v
 
 
-func plan(table: Dictionary, trials := 0) -> Array:
-	var v := public_view(table)
-	var hand: Array = v.hands[v.side]
-	dice.seed = hash([v.stage,v.hearts,hand,v.turn,style.portrait])
-	var n: int = style.trials if trials<=0 else trials
-	var best := -INF
-	var move := [0,0]
-	var inspect: bool = style.get("forecasts",0)>0 and v.turn+1<2*db.rules.rounds
-	var ranked := []
-	for idx in hand.size():
-		for slot in v.stage.size():
-			var value := 0.0
-			for sample in n:
-				var song = roll(v,idx,slot,dice.randi())
-				var margin: int = song.hearts[v.side]-song.hearts[1-v.side]
-				var delta := float(margin-song.margin)
-				if v.turn+1 == 2*db.rules.rounds:
-					delta += signi(margin)*cfg.win
-				elif style.get("flair",0)>0:
-					var feature := 0
-					match style.style:
-						"guest": feature = song.guests.size()
-						"coin": feature = song.coin_count
-						"duet": feature = int(song.voices==2)
-						"crowd": feature = int(song.full())
-					delta += style.flair*mini(2,feature)
-				for id in song.departing:
-					if db.supports.has(id):
-						delta -= style.build * minf(4,db.rules.rounds-v.played[v.side]-1)
-				value += delta
-			value = value/n + scout.trade(v,idx,slot) + dice.randf_range(-style.noise,style.noise)
-			if inspect: ranked.append([value,[idx,slot]])
-			if value>best:
-				best = value
-				move = [idx,slot]
-	return Forecast.pick(self,v,ranked) if inspect else move
+func choose(t:Dictionary) -> Array:
+	side = t.side
+	var moves := Dealer.choices(db,t)
+	if moves.size()<=1: return moves[0] if not moves.is_empty() else []
+	if not t.offers.is_empty(): return discover(t)
+	var base := perspective(t,side)
+	noise.seed=hash([base.turn,base.stage,base.hearts,base.beats,base.hands[side],base.played,base.used])+109
+	var best := ["pass"]
+	var score := estimate(base,true)
+	for m in moves:
+		if m[0]=="pass": continue
+		var value := _search(base,m)
+		value += noise.randf_range(-spec.noise,spec.noise)
+		if value>score:
+			score = value
+			best = m
+	return best
 
 
-func roll(v: Dictionary, idx: int, slot: int, code: int):
-	var song = Song.new(db,v,idx,slot,code)
-	while not song.done:
-		song.choose(_select(song))
-	return song
+func _play(t:Dictionary,action:Array) -> void:
+	t.rng = noise.state
+	noise.randi()
+	search.apply(t,action)
+	calls+=1
+	while not t.offers.is_empty():
+		search.apply(t,discover(t))
 
 
-func choose(song) -> String:
-	dice.seed = hash([song.lead,song.seat,song.before.turn,song.prompt,song.choices])
-	return _select(song)
-
-
-func _select(song) -> String:
-	var p: Dictionary = song.prompt
-	var stage: Array = song.before.stage
-	var best := -INF
-	var chosen := ""
-	for option in p.options:
-		var slot: int = stage.find(option) if p.kind=="join" else p.slot
-		var value: float = _weight(song,option,slot)
-		if p.kind=="hand" and song.replace_helper and db.supports.has(option):
-			value -= style.build*minf(5,db.rules.rounds-song.before.played[song.side]-1)
-		value += dice.randf_range(-cfg.wobble,cfg.wobble)
-		if value > best:
-			best = value
-			chosen = option
-	return chosen
-
-
-func _weight(song, id: String, slot: int) -> float:
+func _search(base:Dictionary,action:Array) -> float:
 	var total := 0.0
-	var size: int = song.before.stage.size()
-	for act in db.cards[id].effects:
-		if not Targets.applies(act.get("when","always"),slot,size,song.margin) or act.get("when")=="duet":
-			continue
-		var value: float = cfg.value[act.op]
-		match act.op:
-			"join":
-				var available := Targets.open(act.who,slot,size,song.called)
-				var count := available.size()
-				if act.who in ["random","pick"]:
-					count = mini(act.get("n",1),count)
-				value *= count
-				if count>0 and song.supports.has("crowd") and count+song.called.size()>=size:
-					value += cfg.value.guest
-			"bonus":
-				value *= float(act.n)
-				if act.get("when")=="alone" and song.guests.size()>0:
-					value = 0.0
-				if act.get("when")=="full":
-					value *= 1 if song.full() else .2
-			"echo":
-				if db.cards[song.lead].effects[0].op in ["echo","support"]:
-					value = 0.0
-				elif "guest" in db.families[song.lead] and song.supports.has("guest"):
-					value += cfg.value.guest
-			"steal": value *= mini(act.n,song.hearts[1-song.side])
-			"bank": value *= song.before.bank.get(id,0)
-			"hand":
-				var available: int = song.hand.size()
-				value *= available if act.who=="all" else mini(available,act.get("n",1))
-			"guest":
-				value *= act.get("n",1)
-				if song.supports.has("guest"): value *= 2.0
-		var odds: float = act.get("chance",1.0)
-		if act.has("chance") and not song.lifeline().is_empty(): odds = 1.0
-		total += value * odds
-	return total
+	var count:int = spec.trials
+	for j in count:
+		var state := base.duplicate(true)
+		Dealer.shuffle(state.decks[side],noise)
+		_play(state,action)
+		var value := estimate(state)
+		if state.winner<0:
+			var more := Dealer.choices(db,state)
+			if more.size()==1:
+				value=estimate(state,true)
+				if state.beats>base.beats and state.hearts==base.hearts:
+					return -INF
+			elif spec.depth>=2:
+				var next := _reply(state,more,spec.depth-1)
+				value=lerpf(value,next,.69 if spec.depth==2 else .86)
+		total+=value
+	return total/count
+
+
+func _reply(t:Dictionary,moves:Array,depth:int) -> float:
+	var best := estimate(t,true)
+	var shortlist := []
+	for m in moves:
+		if m[0]=="pass": continue
+		var state := t.duplicate(true)
+		_play(state,m)
+		var v := estimate(state)
+		if state.winner>=0: return v
+		if depth==1:
+			if state.beats>t.beats and Dealer.choices(db,state).size()==1:
+				v=estimate(state,true)
+			best=maxf(best,v)
+		else:
+			shortlist.append([v,state])
+	if shortlist.is_empty(): return best
+	shortlist.sort_custom(func(x,y): return x[0]>y[0])
+	for i in mini(2,shortlist.size()):
+		var state:Dictionary = shortlist[i][1]
+		var next := Dealer.choices(db,state)
+		var future := _reply(state,next,depth-1) if next.size()>1 else estimate(state,true)
+		best=maxf(best,lerpf(shortlist[i][0],future,.8))
+	return best
+
+
+func discover(t:Dictionary) -> Array:
+	var chosen := ""
+	var best := -INF
+	for id in t.offers[0].ids:
+		var card:Dictionary = db.cards[id]
+		var cost:int = maxi(0,card.cost-t.offer_less)
+		var val:float = card.get("value",1)-cost*1.32
+		if cost<=t.beats: val+=1.02
+		if db.tags[id].has("echo") and not t.stage.is_empty(): val+=2
+		if db.tags[id].has("beats"): val+=1.5
+		if db.tags[id].has("gain") or db.tags[id].has("steal"): val+=1.35
+		if db.tags[id].has("grow") or db.tags[id].has("cut"): val+=2.0
+		if db.tags[id].has("cash") and not t.stage.is_empty(): val+=2.4
+		if val>best:
+			best = val
+			chosen = id
+	return ["pick",chosen]

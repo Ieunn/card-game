@@ -1,1 +1,773 @@
-{"rules":"2002182854","before":{"mirror":{"big":3151,"casts":[17090,15305],"complete":[44,44,44,46,47,44.565],"few":634,"fewbig":58,"first":1200,"gaps":[1,3,7,14,23,8.01166666666667],"maxima":[10,11,13,16,19,13.415],"n":600,"peak":0,"points":[25665,24453],"policy":"mirror","starts":[346,254,0],"steps":[6,8,9,11,13,9.27333333333333],"sweeps":[1591,1387],"ties":0,"trials":7,"turns":5564,"unresolved":398,"wins":[346,254]},"crowd":{"big":6241,"casts":[34078,33777],"complete":[44,44,44,46,47,44.4566666666667],"few":798,"fewbig":38,"first":1200,"gaps":[1,2,7,14,25,7.69916666666667],"maxima":[10,12,13,16,20,13.5325],"n":1200,"peak":0,"points":[49352,50769],"policy":"crowd","starts":[735,465,0],"steps":[7,8,9,11,13,9.2925],"sweeps":[3448,3178],"ties":0,"trials":7,"turns":11151,"unresolved":900,"wins":[541,659]},"now":{"big":6435,"casts":[32029,32463],"complete":[44,44,44,46,47,44.6866666666667],"few":1329,"fewbig":122,"first":1200,"gaps":[1,3,7,15,31,7.9175],"maxima":[10,12,13,16,18,13.5791666666667],"n":1200,"peak":0,"points":[50135,50578],"policy":"now","starts":[724,476,0],"steps":[6,8,9,11,12,9.23833333333333],"sweeps":[2943,2935],"ties":0,"trials":7,"turns":11086,"unresolved":766,"wins":[570,630]}},"after":{"jam":{"alone":4194,"big":7386,"biggest":[9,15,20,29,50,21.11],"biggest_lead":{"bandit":137,"bat":27,"bird":116,"bubble":40,"cherry":38,"dots":69,"duck":82,"eight":74,"fox":88,"frog":64,"host":5,"howl":64,"jazz":53,"koi":2,"lion":2,"mix":147,"mochi":122,"nap":106,"otter":217,"peach":31,"punk":32,"shark":41,"star":38,"twin":5},"boosts":{"bird":141,"fox":628,"host":1861,"koi":1033,"lion":993,"nap":265,"prism":973,"seal":713,"twin":941},"both":{"":247,"host":289,"host+koi":107,"host+koi+lion":18,"host+koi+lion+twin":1,"host+koi+twin":12,"host+lion":73,"host+lion+twin":8,"host+twin":89,"koi":156,"koi+lion":57,"koi+lion+twin":5,"koi+twin":44,"lion":211,"lion+twin":53,"twin":230},"builds":{"host":[654,368,12,1861],"koi":[460,269,6,1033],"lion":[517,294,10,993],"nap":[242,105,3,93],"twin":[544,245,9,941]},"casts":[30202,30662],"choices":6116,"choices_per_show":[0,4,8,12,17,7.645],"collected":{"0":[3779,34917],"1":[5456,67481],"2":[1845,27480],"3":[120,2136]},"complete":[51,68,84,103,148,85.30875],"down_10":443,"draft":{"bandit":103,"bat":4,"bird":25,"bubble":8,"cherry":8,"dots":19,"duck":23,"eight":28,"fox":14,"frog":16,"host":321,"howl":34,"jazz":15,"koi":174,"lion":198,"mix":96,"mochi":70,"nap":37,"otter":129,"peach":6,"punk":5,"shark":14,"star":15,"twin":238},"drought":143,"duets":1930,"endpoints":[33,53,68,83,111,68.34625],"few":3273,"fewbig":1306,"first":2201,"first_role":{"":[173,47,3],"host":[449,245,11],"koi":[284,165,1],"lion":[325,168,8],"twin":[369,162,3]},"flip":171,"gaps":[0,3,14,36,84,16.9625],"held":{"bandit":1790,"bat":1810,"bird":1785,"bubble":1750,"cherry":1732,"dots":1551,"duck":1658,"eight":1750,"fox":2277,"frog":1873,"host":3026,"howl":1436,"jazz":1632,"koi":1988,"lion":2214,"mix":1756,"mochi":1164,"nap":2490,"otter":1782,"peach":1726,"punk":1646,"shark":1815,"star":1734,"twin":2415},"late_flips":201,"leads":{"bandit":1065,"bat":371,"bird":584,"bubble":336,"cherry":321,"dots":484,"duck":597,"eight":641,"fox":412,"frog":415,"host":28,"howl":584,"jazz":522,"koi":17,"lion":22,"mix":1035,"mochi":838,"nap":265,"otter":1225,"peach":302,"punk":339,"shark":361,"star":366,"twin":70},"left":"jam","locked":[204,244],"locked_behind_25":158,"lost_same":0,"maxima":[14,18,23,32,50,24.41625],"n":800,"no_play":247,"offered":{"bandit":1997,"bat":1831,"bird":1856,"bubble":1886,"cherry":1806,"dots":1884,"duck":1932,"eight":1910,"fox":1647,"frog":1819,"host":1300,"howl":1833,"jazz":1879,"koi":2085,"lion":1938,"mix":1986,"mochi":1966,"nap":1579,"otter":2122,"peach":1950,"punk":1932,"shark":1925,"star":2030,"twin":1707},"openings":{"host+koi":[78,54,0],"host+lion":[65,74,7],"host+twin":[56,61,2],"koi+lion":[70,69,0],"koi+twin":[67,75,0],"lion+twin":[68,50,4]},"peaks":{"-":327,"bird+fox+twin":19,"fox+bird+twin":34,"fox+twin":64,"fox+twin+nap":11,"host":277,"host+nap":6,"koi":76,"koi+fox+twin":4,"koi+host":48,"koi+host+nap":3,"koi+lion":7,"koi+lion+host":2,"koi+lion+prism":21,"koi+lion+prism+host":4,"koi+nap":5,"koi+prism":36,"koi+prism+host":18,"koi+prism+host+nap":1,"koi+seal":1,"koi+seal+host":1,"koi+twin":4,"koi+twin+nap":2,"lion":86,"lion+host":29,"lion+koi":3,"lion+koi+nap":2,"lion+koi+prism":6,"lion+nap":2,"lion+prism":144,"lion+prism+host":42,"lion+prism+host+nap":1,"lion+prism+nap":5,"nap":25,"prism":83,"prism+host":59,"prism+host+nap":3,"prism+nap":2,"seal":25,"seal+host":8,"seal+host+nap":1,"seal+nap":1,"twin":66,"twin+nap":36},"played_cards":{"bandit":2250,"bat":1034,"bird":1427,"bubble":993,"cherry":933,"dots":1226,"duck":1370,"eight":1486,"fox":1239,"frog":1117,"fuzz":1406,"ham":2245,"host":1308,"howl":1397,"jazz":1216,"koi":877,"lion":1011,"mix":2259,"mochi":1541,"nap":1131,"otter":2644,"peach":866,"prism":1801,"puff":1388,"punk":851,"queen":2108,"raven":1532,"rex":1770,"seal":1343,"shark":928,"star":937,"twin":956},"points":[67303,64711],"policy":"mirror","pressure":[0,2,13,32,74,15.5336721728081],"prior_pair":0,"recruits":{"bandit":886,"bat":275,"bird":470,"bubble":259,"cherry":225,"dots":393,"duck":478,"eight":544,"fox":383,"frog":350,"host":654,"howl":513,"jazz":413,"koi":460,"lion":517,"mix":886,"mochi":642,"nap":244,"otter":1117,"peach":214,"punk":209,"shark":264,"star":259,"twin":545},"repeat":3251,"reversals":106,"right":"jam","runs":{"0":800},"stale":0,"start_power":{"2":[404,383,13]},"starts":[404,383,13],"steps":[14,14,14,14,14,14],"sticky":268,"sweeps":[1805,1863],"trials":0,"turns":11200,"turns_with_lead":{"hand":[2380,34238,1018,158],"other":[8820,97776,2175,367]},"wins":[404,383,13],"wins_from_10":44},"flow":{"alone":4283,"big":7730,"biggest":[10,16,21,29,60,21.98125],"biggest_lead":{"bandit":90,"bat":35,"bird":107,"bubble":52,"cherry":37,"dots":107,"duck":73,"eight":105,"fox":90,"frog":52,"host":1,"howl":43,"jazz":36,"mix":89,"mochi":125,"nap":142,"otter":254,"peach":27,"punk":41,"shark":44,"star":39,"twin":11},"boosts":{"bird":160,"fox":775,"host":1278,"koi":2060,"lion":1486,"nap":288,"prism":1269,"seal":534,"twin":1595},"both":{"":90,"host":127,"host+koi":113,"host+koi+lion":12,"host+koi+lion+twin":1,"host+koi+twin":14,"host+lion":75,"host+lion+twin":7,"host+twin":88,"koi":235,"koi+lion":146,"koi+lion+twin":18,"koi+twin":135,"lion":209,"lion+twin":84,"twin":246},"builds":{"host":[495,272,4,1278],"koi":[710,368,7,2060],"lion":[620,362,8,1486],"nap":[288,115,3,113],"twin":[663,320,5,1595]},"casts":[30741,30202],"choices":4989,"choices_per_show":[0,3,6,10,15,6.23625],"collected":{"0":[2540,22059],"1":[5581,69862],"2":[2913,44278],"3":[166,2891]},"complete":[48,73,89,107,148,89.64625],"down_10":476,"draft":{"bandit":11,"bat":10,"bird":6,"bubble":3,"cherry":2,"dots":18,"duck":18,"eight":45,"fox":7,"frog":11,"host":189,"howl":8,"jazz":14,"koi":419,"lion":307,"mix":12,"mochi":66,"nap":36,"otter":71,"peach":2,"punk":2,"shark":4,"star":8,"twin":331},"drought":43,"duets":2742,"endpoints":[39,56,72,87,113,71.93],"few":3570,"fewbig":1738,"first":2201,"first_role":{"":[65,11,1],"host":[248,130,2],"koi":[504,255,5],"lion":[371,207,5],"twin":[412,189,3]},"flip":187,"gaps":[0,3,15,37,92,17.71625],"held":{"bandit":1479,"bat":1944,"bird":1683,"bubble":1560,"cherry":1535,"dots":1752,"duck":1412,"eight":2008,"fox":2358,"frog":1537,"host":2208,"howl":1186,"jazz":1304,"koi":3604,"lion":3008,"mix":1354,"mochi":1063,"nap":2678,"otter":1877,"peach":1516,"punk":1538,"shark":1521,"star":1499,"twin":3176},"late_flips":216,"leads":{"bandit":550,"bat":667,"bird":582,"bubble":317,"cherry":328,"dots":873,"duck":603,"eight":972,"fox":450,"frog":453,"host":16,"howl":563,"jazz":486,"koi":16,"lion":10,"mix":592,"mochi":824,"nap":288,"otter":1184,"peach":277,"punk":353,"shark":372,"star":375,"twin":49},"left":"groove","locked":[210,263],"locked_behind_25":182,"lost_same":0,"maxima":[14,19,24,32,60,25.12125],"n":800,"no_play":90,"offered":{"bandit":1842,"bat":1858,"bird":1901,"bubble":2031,"cherry":1951,"dots":1982,"duck":2050,"eight":1884,"fox":1627,"frog":2059,"host":1954,"howl":1960,"jazz":2009,"koi":1003,"lion":1531,"mix":1840,"mochi":2021,"nap":1566,"otter":2102,"peach":2074,"punk":2012,"shark":2150,"star":2137,"twin":1256},"openings":{"host+koi":[70,61,1],"host+lion":[73,71,2],"host+twin":[55,64,0],"koi+lion":[60,77,2],"koi+twin":[80,60,2],"lion+twin":[55,66,1]},"peaks":{"-":209,"bird+fox":1,"bird+fox+twin":15,"fox+bird+twin":35,"fox+nap":1,"fox+twin":72,"fox+twin+nap":13,"host":161,"host+nap":5,"koi":116,"koi+fox+twin":11,"koi+host":49,"koi+host+nap":7,"koi+lion":20,"koi+lion+nap":1,"koi+lion+prism":58,"koi+lion+prism+host":3,"koi+lion+prism+nap":1,"koi+nap":4,"koi+prism":62,"koi+prism+host":13,"koi+prism+nap":1,"koi+seal":5,"koi+seal+host":2,"koi+twin":22,"koi+twin+nap":6,"lion":96,"lion+host":27,"lion+koi":11,"lion+koi+host":1,"lion+koi+prism":8,"lion+koi+prism+host":1,"lion+koi+prism+nap":1,"lion+nap":3,"lion+prism":193,"lion+prism+host":44,"lion+prism+nap":11,"nap":20,"prism":77,"prism+host":37,"prism+host+nap":1,"prism+nap":3,"seal":21,"seal+host":3,"seal+host+nap":2,"seal+nap":2,"twin":85,"twin+nap":60},"played_cards":{"bandit":1231,"bat":1661,"bird":1385,"bubble":870,"cherry":835,"dots":2019,"duck":1258,"eight":2228,"fox":1380,"frog":1035,"fuzz":1408,"ham":2141,"host":935,"howl":1262,"jazz":1074,"koi":1454,"lion":1289,"mix":1280,"mochi":1478,"nap":1244,"otter":2579,"peach":779,"prism":1948,"puff":1170,"punk":820,"queen":2010,"raven":1583,"rex":1650,"seal":1114,"shark":888,"star":906,"twin":1177},"points":[70408,68682],"policy":"mirror","pressure":[0,3,14,35,80,16.2373737373737],"prior_pair":0,"recruits":{"bandit":348,"bat":580,"bird":463,"bubble":200,"cherry":170,"dots":798,"duck":436,"eight":936,"fox":454,"frog":309,"host":495,"howl":465,"jazz":354,"koi":710,"lion":620,"mix":388,"mochi":611,"nap":289,"otter":1075,"peach":167,"punk":185,"shark":241,"star":243,"twin":663},"repeat":2978,"reversals":107,"right":"groove","runs":{"0":800},"stale":0,"start_power":{"2":[393,399,8]},"starts":[393,399,8],"steps":[14,14,14,14,14,14],"sticky":344,"sweeps":[2166,2029],"trials":0,"turns":11200,"turns_with_lead":{"hand":[2412,35571,1093,202],"other":[8788,103519,2618,453]},"wins":[393,399,8],"wins_from_10":59},"expert":{"alone":4918,"big":7407,"biggest":[8,15,20,29,50,21.134375],"biggest_lead":{"bandit":82,"bat":34,"bird":129,"bubble":52,"cherry":46,"dots":92,"duck":77,"eight":70,"fox":104,"frog":46,"host":1,"howl":51,"jazz":41,"koi":2,"lion":1,"mix":122,"mochi":127,"nap":169,"otter":180,"peach":32,"punk":56,"shark":30,"star":43,"twin":13},"boosts":{"bird":225,"fox":1208,"host":1395,"koi":1502,"lion":1332,"nap":450,"prism":1047,"seal":465,"twin":1943},"both":{"":90,"host":158,"host+koi":93,"host+koi+lion":22,"host+koi+lion+twin":2,"host+koi+twin":21,"host+lion":89,"host+lion+twin":11,"host+twin":108,"koi":201,"koi+lion":94,"koi+lion+twin":15,"koi+twin":119,"lion":208,"lion+twin":89,"twin":280},"builds":{"host":[572,315,11,1395],"koi":[614,297,13,1502],"lion":[646,338,15,1332],"nap":[428,160,7,228],"twin":[713,362,14,1943]},"casts":[26881,28981],"choices":4703,"choices_per_show":[0,2,6,10,16,5.87875],"collected":{"0":[2332,18606],"1":[5810,70341],"2":[2846,41064],"3":[212,3500]},"complete":[42,68,84,104,160,85.74375],"down_10":458,"draft":{"bandit":14,"bat":5,"bird":9,"bubble":7,"cherry":5,"dots":11,"duck":10,"eight":10,"fox":26,"frog":7,"host":253,"howl":8,"jazz":9,"koi":325,"lion":353,"mix":12,"mochi":43,"nap":55,"otter":18,"peach":4,"punk":9,"shark":3,"star":5,"twin":399},"drought":24,"duets":3504,"endpoints":[28,54,71,86,106,70.20625],"few":4465,"fewbig":2172,"first":2201,"first_role":{"":[48,11,2],"host":[306,153,6],"koi":[391,179,9],"lion":[413,208,8],"twin":[442,232,9]},"flip":164,"gaps":[0,2,13,32,71,15.5375],"held":{"bandit":1678,"bat":1909,"bird":1903,"bubble":1511,"cherry":1400,"dots":1729,"duck":1271,"eight":1854,"fox":2477,"frog":1261,"host":2635,"howl":1213,"jazz":1165,"koi":3025,"lion":3169,"mix":1650,"mochi":1347,"nap":2968,"otter":1966,"peach":1345,"punk":1403,"shark":1176,"star":1259,"twin":3486},"late_flips":213,"leads":{"bandit":540,"bat":534,"bird":638,"bubble":497,"cherry":517,"dots":650,"duck":620,"eight":564,"fox":679,"frog":482,"host":44,"howl":543,"jazz":515,"koi":28,"lion":33,"mix":592,"mochi":764,"nap":450,"otter":681,"peach":472,"punk":495,"shark":387,"star":403,"twin":72},"left":"ace","locked":[183,211],"locked_behind_25":144,"lost_same":0,"maxima":[12,18,23,32,50,24.15125],"n":800,"no_play":90,"offered":{"bandit":1654,"bat":1852,"bird":1854,"bubble":1958,"cherry":2021,"dots":1798,"duck":2295,"eight":1756,"fox":1742,"frog":2275,"host":1779,"howl":1832,"jazz":2240,"koi":1511,"lion":1360,"mix":1565,"mochi":1782,"nap":1429,"otter":1552,"peach":2191,"punk":2289,"shark":2536,"star":2525,"twin":1004},"openings":{"host+koi":[57,73,2],"host+lion":[66,77,3],"host+twin":[66,51,2],"koi+lion":[69,67,3],"koi+twin":[81,58,3],"lion+twin":[53,65,4]},"peaks":{"-":217,"bird+fox":1,"bird+fox+twin":35,"fox":1,"fox+bird":2,"fox+bird+twin":43,"fox+nap":5,"fox+twin":83,"fox+twin+nap":16,"host":184,"host+nap":10,"koi":93,"koi+fox":2,"koi+fox+twin":8,"koi+host":28,"koi+lion":8,"koi+lion+host":7,"koi+lion+host+nap":1,"koi+lion+nap":2,"koi+lion+prism":31,"koi+lion+prism+host":3,"koi+lion+prism+nap":2,"koi+nap":11,"koi+prism":53,"koi+prism+host":16,"koi+prism+host+nap":2,"koi+prism+nap":3,"koi+seal":5,"koi+twin":26,"koi+twin+nap":2,"lion":91,"lion+host":33,"lion+host+nap":4,"lion+koi":6,"lion+koi+host":1,"lion+koi+nap":1,"lion+koi+prism":4,"lion+koi+prism+host":1,"lion+nap":9,"lion+prism":188,"lion+prism+host":47,"lion+prism+host+nap":1,"lion+prism+nap":3,"nap":26,"prism":55,"prism+host":46,"prism+host+nap":2,"seal":16,"seal+host":13,"seal+nap":1,"twin":84,"twin+nap":68},"played_cards":{"bandit":1268,"bat":1326,"bird":1512,"bubble":1113,"cherry":1091,"dots":1544,"duck":1228,"eight":1476,"fox":1836,"frog":957,"fuzz":1089,"ham":1828,"host":1083,"howl":1169,"jazz":1044,"koi":1256,"lion":1330,"mix":1367,"mochi":1411,"nap":1486,"otter":1695,"peach":995,"prism":1569,"puff":1023,"punk":1018,"queen":1718,"raven":1343,"rex":1437,"seal":995,"shark":783,"star":784,"twin":1261},"points":[67528,65983],"policy":"mirror","pressure":[0,2,12,30,64,14.7701149425287],"prior_pair":0,"recruits":{"bandit":392,"bat":454,"bird":568,"bubble":361,"cherry":343,"dots":586,"duck":450,"eight":536,"fox":712,"frog":290,"host":572,"howl":418,"jazz":366,"koi":614,"lion":646,"mix":433,"mochi":594,"nap":433,"otter":620,"peach":323,"punk":324,"shark":222,"star":230,"twin":713},"repeat":2686,"reversals":120,"right":"ace","runs":{"0":800},"stale":0,"start_power":{"2":[392,391,17]},"starts":[392,391,17],"steps":[14,14,14,14,14,14],"sticky":659,"sweeps":[1611,1905],"trials":0,"turns":11200,"turns_with_lead":{"hand":[2156,31187,917,184],"other":[9044,102324,2412,367]},"wins":[392,391,17],"wins_from_10":53},"ja":{"alone":3678,"big":6012,"biggest":[7,15,20,28,50,21.10078125],"biggest_lead":{"bandit":93,"bat":23,"bird":94,"bubble":43,"cherry":28,"dots":77,"duck":54,"eight":68,"fox":82,"frog":45,"howl":47,"jazz":49,"koi":4,"lion":1,"mix":109,"mochi":101,"nap":104,"otter":129,"peach":19,"punk":28,"shark":30,"star":41,"twin":11},"boosts":{"bird":169,"fox":770,"host":1281,"koi":1029,"lion":1038,"nap":288,"prism":856,"seal":486,"twin":1301},"both":{"":109,"host":171,"host+koi":72,"host+koi+lion":21,"host+koi+lion+twin":1,"host+koi+twin":13,"host+lion":79,"host+lion+twin":12,"host+twin":85,"koi":114,"koi+lion":87,"koi+lion+twin":10,"koi+twin":84,"lion":147,"lion+twin":73,"twin":202},"builds":{"host":[511,220,8,1281],"koi":[454,253,8,1029],"lion":[483,285,8,1038],"nap":[255,138,7,127],"twin":[533,299,9,1301]},"casts":[23446,23142],"choices":4207,"choices_per_show":[0,3,6,11,15,6.5734375],"collected":{"0":[2259,19722],"1":[4429,53594],"2":[2143,32092],"3":[129,2181]},"complete":[47,70,86,107,155,87.5609375],"down_10":369,"draft":{"bandit":25,"bat":5,"bird":9,"bubble":9,"cherry":8,"dots":11,"duck":23,"eight":11,"fox":8,"frog":11,"host":222,"howl":22,"jazz":14,"koi":199,"lion":234,"mix":34,"mochi":60,"nap":31,"otter":38,"peach":5,"punk":6,"shark":7,"star":9,"twin":279},"drought":51,"duets":2287,"endpoints":[31,55,70,85,107,69.7046875],"few":3173,"fewbig":1567,"first":8001,"first_role":{"":[65,14,0],"host":[315,122,5],"koi":[270,146,6],"lion":[292,159,3],"twin":[338,189,6]},"flip":131,"gaps":[0,3,15,37,75,17.85625],"held":{"bandit":1310,"bat":1412,"bird":1401,"bubble":1224,"cherry":1161,"dots":1378,"duck":1242,"eight":1392,"fox":1724,"frog":1139,"host":2298,"howl":1009,"jazz":1140,"koi":2107,"lion":2288,"mix":1394,"mochi":1014,"nap":1988,"otter":1425,"peach":1390,"punk":1221,"shark":1370,"star":1262,"twin":2551},"late_flips":141,"leads":{"bandit":597,"bat":364,"bird":471,"bubble":346,"cherry":349,"dots":493,"duck":478,"eight":484,"fox":451,"frog":357,"host":38,"howl":450,"jazz":437,"koi":26,"lion":27,"mix":615,"mochi":655,"nap":288,"otter":642,"peach":330,"punk":354,"shark":337,"star":320,"twin":51},"left":"jam","locked":[157,212],"locked_behind_25":133,"lost_same":0,"maxima":[13,18,23,32,50,24.11875],"n":640,"no_play":109,"offered":{"bandit":1477,"bat":1542,"bird":1564,"bubble":1610,"cherry":1673,"dots":1458,"duck":1720,"eight":1456,"fox":1353,"frog":1685,"host":1203,"howl":1442,"jazz":1580,"koi":1402,"lion":1300,"mix":1411,"mochi":1558,"nap":1278,"otter":1380,"peach":1497,"punk":1770,"shark":1718,"star":1799,"twin":964},"openings":{"host+koi":[44,56,2],"host+lion":[54,60,2],"host+twin":[43,41,0],"koi+lion":[60,60,2],"koi+twin":[54,51,3],"lion+twin":[57,50,1]},"peaks":{"-":203,"bird+fox+twin":20,"fox+bird+twin":39,"fox+nap":1,"fox+twin":64,"fox+twin+nap":12,"host":180,"host+nap":6,"koi":56,"koi+fox+twin":4,"koi+host":34,"koi+host+nap":1,"koi+lion":9,"koi+lion+host":2,"koi+lion+prism":36,"koi+lion+prism+host":4,"koi+lion+prism+nap":1,"koi+nap":4,"koi+prism":25,"koi+prism+host":6,"koi+seal":4,"koi+twin":18,"koi+twin+nap":1,"lion":64,"lion+host":40,"lion+host+nap":2,"lion+koi":5,"lion+koi+prism":4,"lion+koi+prism+nap":1,"lion+nap":7,"lion+prism":139,"lion+prism+host":43,"lion+prism+host+nap":1,"lion+prism+nap":2,"nap":17,"prism":63,"prism+host":27,"prism+nap":1,"seal":17,"seal+host":17,"seal+host+nap":1,"twin":53,"twin+nap":46},"played_cards":{"bandit":1337,"bat":959,"bird":1199,"bubble":810,"cherry":806,"dots":1199,"duck":1076,"eight":1161,"fox":1208,"frog":821,"fuzz":941,"ham":1654,"host":997,"howl":1008,"jazz":919,"koi":926,"lion":984,"mix":1415,"mochi":1188,"nap":976,"otter":1492,"peach":797,"prism":1327,"puff":945,"punk":800,"queen":1404,"raven":1150,"rex":1194,"seal":919,"shark":771,"star":742,"twin":968},"points":[50994,56595],"policy":"pair","pressure":[0,2,14,32,69,15.9031746031746],"prior_pair":0,"recruits":{"bandit":482,"bat":304,"bird":455,"bubble":246,"cherry":242,"dots":415,"duck":396,"eight":416,"fox":447,"frog":268,"host":512,"howl":367,"jazz":298,"koi":454,"lion":484,"mix":507,"mochi":486,"nap":255,"otter":575,"peach":186,"punk":224,"shark":200,"star":208,"twin":533},"repeat":2071,"reversals":72,"right":"ace","runs":{"0":640},"stale":0,"start_power":{"2":[312,318,10]},"starts":[312,318,10],"steps":[14,14,14,14,14,14],"sticky":377,"sweeps":[1480,1447],"trials":0,"turns":8960,"turns_with_lead":{"hand":[1884,27214,808,149],"other":[7076,80375,1889,282]},"wins":[191,439,10],"wins_from_10":32},"jg":{"alone":3351,"big":6173,"biggest":[9,15,21,29,52,21.5046875],"biggest_lead":{"bandit":93,"bat":28,"bird":79,"bubble":49,"cherry":35,"dots":73,"duck":51,"eight":64,"fox":68,"frog":44,"host":2,"howl":45,"jazz":37,"koi":1,"mix":104,"mochi":92,"nap":93,"otter":179,"peach":20,"punk":39,"shark":42,"star":27,"twin":15},"boosts":{"bird":130,"fox":632,"host":1251,"koi":1390,"lion":961,"nap":230,"prism":922,"seal":500,"twin":1051},"both":{"":125,"host":186,"host+koi":76,"host+koi+lion":9,"host+koi+lion+twin":1,"host+koi+twin":9,"host+lion":56,"host+lion+twin":6,"host+twin":69,"koi":162,"koi+lion":103,"koi+lion+twin":14,"koi+twin":112,"lion":145,"lion+twin":45,"twin":162},"builds":{"host":[456,215,6,1251],"koi":[508,314,9,1390],"lion":[437,238,9,961],"nap":[215,96,7,89],"twin":[504,267,7,1051]},"casts":[24170,24768],"choices":4505,"choices_per_show":[0,3,7,11,19,7.0390625],"collected":{"0":[2438,22135],"1":[4405,54955],"2":[2016,30809],"3":[101,1699]},"complete":[46,72,88,106,163,88.546875],"down_10":343,"draft":{"bandit":32,"bat":12,"bird":8,"bubble":4,"cherry":6,"dots":15,"duck":22,"eight":23,"fox":4,"frog":7,"host":183,"howl":22,"jazz":17,"koi":259,"lion":209,"mix":42,"mochi":70,"nap":26,"otter":61,"peach":4,"punk":3,"shark":4,"star":12,"twin":235},"drought":56,"duets":1882,"endpoints":[35,56,71,87,110,70.91875],"few":2747,"fewbig":1295,"first":8001,"first_role":{"":[78,19,2],"host":[280,118,3],"koi":[329,197,5],"lion":[269,134,5],"twin":[324,162,5]},"flip":151,"gaps":[0,3,15,37,108,17.628125],"held":{"bandit":1304,"bat":1421,"bird":1332,"bubble":1208,"cherry":1286,"dots":1347,"duck":1196,"eight":1510,"fox":1790,"frog":1241,"host":2055,"howl":1026,"jazz":1252,"koi":2465,"lion":2029,"mix":1294,"mochi":910,"nap":1917,"otter":1385,"peach":1514,"punk":1359,"shark":1428,"star":1286,"twin":2285},"late_flips":164,"leads":{"bandit":626,"bat":390,"bird":443,"bubble":290,"cherry":271,"dots":509,"duck":452,"eight":638,"fox":379,"frog":342,"host":24,"howl":446,"jazz":413,"koi":10,"lion":10,"mix":656,"mochi":711,"nap":230,"otter":922,"peach":254,"punk":263,"shark":321,"star":310,"twin":50},"left":"jam","locked":[157,201],"locked_behind_25":137,"lost_same":0,"maxima":[13,19,24,31,52,24.584375],"n":640,"no_play":125,"offered":{"bandit":1504,"bat":1562,"bird":1592,"bubble":1625,"cherry":1622,"dots":1422,"duck":1636,"eight":1540,"fox":1375,"frog":1634,"host":1235,"howl":1427,"jazz":1550,"koi":1106,"lion":1385,"mix":1546,"mochi":1668,"nap":1314,"otter":1669,"peach":1368,"punk":1625,"shark":1567,"star":1692,"twin":1176},"openings":{"host+koi":[51,50,1],"host+lion":[58,57,1],"host+twin":[46,36,2],"koi+lion":[55,65,2],"koi+twin":[59,48,1],"lion+twin":[48,57,3]},"peaks":{"-":206,"bird+fox":1,"bird+fox+twin":18,"fox+bird+twin":26,"fox+nap":1,"fox+twin":59,"fox+twin+nap":15,"host":165,"host+nap":5,"koi":67,"koi+fox+twin":17,"koi+host":35,"koi+host+nap":1,"koi+lion":13,"koi+lion+host":1,"koi+lion+nap":2,"koi+lion+prism":42,"koi+lion+prism+host":2,"koi+lion+prism+nap":2,"koi+nap":1,"koi+prism":40,"koi+prism+host":15,"koi+prism+host+nap":1,"koi+seal":4,"koi+twin":16,"koi+twin+nap":3,"lion":64,"lion+host":22,"lion+host+nap":1,"lion+koi":3,"lion+koi+prism":5,"lion+nap":4,"lion+prism":132,"lion+prism+host":30,"lion+prism+host+nap":2,"lion+prism+nap":3,"nap":17,"prism":76,"prism+host":43,"prism+host+nap":1,"prism+nap":3,"seal":22,"seal+host":8,"seal+host+nap":3,"twin":55,"twin+nap":28},"played_cards":{"bandit":1402,"bat":1052,"bird":1149,"bubble":727,"cherry":724,"dots":1259,"duck":1000,"eight":1529,"fox":1142,"frog":845,"fuzz":1061,"ham":1807,"host":856,"howl":1015,"jazz":989,"koi":1035,"lion":924,"mix":1443,"mochi":1259,"nap":923,"otter":1972,"peach":743,"prism":1466,"puff":1042,"punk":685,"queen":1640,"raven":1202,"rex":1353,"seal":992,"shark":807,"star":711,"twin":883},"points":[52580,57018],"policy":"pair","pressure":[0,2,13,34,84,16.1031746031746],"prior_pair":0,"recruits":{"bandit":494,"bat":335,"bird":406,"bubble":188,"cherry":177,"dots":422,"duck":354,"eight":593,"fox":385,"frog":283,"host":456,"howl":367,"jazz":328,"koi":508,"lion":437,"mix":509,"mochi":510,"nap":216,"otter":820,"peach":141,"punk":145,"shark":209,"star":173,"twin":504},"repeat":2317,"reversals":87,"right":"groove","runs":{"0":640},"stale":0,"start_power":{"2":[317,313,10]},"starts":[317,313,10],"steps":[14,14,14,14,14,14],"sticky":229,"sweeps":[1477,1661],"trials":0,"turns":8960,"turns_with_lead":{"hand":[2024,29349,890,155],"other":[6936,80249,1948,323]},"wins":[232,398,10],"wins_from_10":45},"ag":{"alone":3762,"big":6198,"biggest":[10,15,20,29,56,21.5859375],"biggest_lead":{"bandit":92,"bat":34,"bird":91,"bubble":53,"cherry":18,"dots":96,"duck":62,"eight":49,"fox":90,"frog":38,"host":1,"howl":41,"jazz":40,"koi":1,"mix":71,"mochi":118,"nap":102,"otter":144,"peach":24,"punk":33,"shark":40,"star":33,"twin":9},"boosts":{"bird":155,"fox":839,"host":1102,"koi":1422,"lion":1106,"nap":274,"prism":885,"seal":421,"twin":1520},"both":{"":71,"host":112,"host+koi":79,"host+koi+lion":18,"host+koi+twin":12,"host+lion":74,"host+lion+twin":10,"host+twin":81,"koi":174,"koi+lion":91,"koi+lion+twin":10,"koi+twin":112,"lion":155,"lion+twin":65,"twin":216},"builds":{"host":[443,220,8,1102],"koi":[538,243,11,1422],"lion":[492,277,12,1106],"nap":[263,114,6,126],"twin":[556,285,13,1520]},"casts":[23714,22909],"choices":3837,"choices_per_show":[0,3,6,10,14,5.9953125],"collected":{"0":[1865,15848],"1":[4599,56686],"2":[2333,35099],"3":[163,2710]},"complete":[57,71,87,110,153,88.9828125],"down_10":360,"draft":{"bandit":5,"bat":8,"bird":1,"bubble":3,"cherry":4,"dots":12,"duck":21,"eight":14,"fox":6,"frog":7,"host":167,"howl":15,"jazz":9,"koi":301,"lion":268,"mix":11,"mochi":58,"nap":38,"otter":20,"peach":1,"punk":2,"shark":6,"star":7,"twin":296},"drought":24,"duets":2530,"endpoints":[35,57,72,87,109,71.965625],"few":3236,"fewbig":1661,"first":8001,"first_role":{"":[33,18,1],"host":[227,98,5],"koi":[359,153,7],"lion":[315,177,8],"twin":[346,180,7]},"flip":125,"gaps":[0,3,14,34,67,17.0171875],"held":{"bandit":1191,"bat":1449,"bird":1288,"bubble":1136,"cherry":1140,"dots":1484,"duck":1052,"eight":1495,"fox":1830,"frog":1076,"host":2029,"howl":960,"jazz":987,"koi":2685,"lion":2394,"mix":1259,"mochi":985,"nap":2105,"otter":1575,"peach":1364,"punk":1183,"shark":1249,"star":1174,"twin":2750},"late_flips":174,"leads":{"bandit":448,"bat":474,"bird":459,"bubble":324,"cherry":332,"dots":634,"duck":487,"eight":589,"fox":458,"frog":336,"host":23,"howl":450,"jazz":375,"koi":24,"lion":13,"mix":483,"mochi":690,"nap":274,"otter":684,"peach":334,"punk":358,"shark":336,"star":331,"twin":44},"left":"groove","locked":[156,197],"locked_behind_25":121,"lost_same":0,"maxima":[12,18,24,32,56,24.796875],"n":640,"no_play":71,"offered":{"bandit":1439,"bat":1531,"bird":1596,"bubble":1707,"cherry":1605,"dots":1522,"duck":1829,"eight":1426,"fox":1352,"frog":1723,"host":1397,"howl":1491,"jazz":1685,"koi":943,"lion":1196,"mix":1378,"mochi":1622,"nap":1191,"otter":1389,"peach":1594,"punk":1735,"shark":1786,"star":1800,"twin":903},"openings":{"host+koi":[49,52,1],"host+lion":[58,55,3],"host+twin":[36,47,1],"koi+lion":[55,65,2],"koi+twin":[48,56,4],"lion+twin":[53,52,3]},"peaks":{"-":167,"bird+fox+twin":18,"fox":1,"fox+bird":1,"fox+bird+twin":32,"fox+twin":76,"fox+twin+nap":5,"host":145,"host+nap":3,"koi":107,"koi+fox+twin":7,"koi+host":38,"koi+lion":12,"koi+lion+host":3,"koi+lion+prism":38,"koi+lion+prism+host":1,"koi+lion+prism+nap":1,"koi+nap":4,"koi+prism":34,"koi+prism+host":11,"koi+prism+host+nap":1,"koi+seal":3,"koi+seal+host":4,"koi+seal+nap":1,"koi+twin":21,"koi+twin+nap":3,"lion":66,"lion+host":20,"lion+host+nap":3,"lion+koi":3,"lion+koi+prism":6,"lion+nap":8,"lion+prism":150,"lion+prism+host":46,"lion+prism+host+nap":4,"lion+prism+nap":4,"nap":20,"prism":45,"prism+host":28,"seal":22,"seal+host":6,"twin":67,"twin+nap":45},"played_cards":{"bandit":1025,"bat":1221,"bird":1092,"bubble":810,"cherry":761,"dots":1514,"duck":1000,"eight":1444,"fox":1280,"frog":781,"fuzz":943,"ham":1590,"host":862,"howl":949,"jazz":824,"koi":1139,"lion":1070,"mix":1092,"mochi":1253,"nap":1054,"otter":1617,"peach":786,"prism":1323,"puff":840,"punk":759,"queen":1473,"raven":1108,"rex":1209,"seal":858,"shark":749,"star":704,"twin":988},"points":[53665,56678],"policy":"pair","pressure":[0,3,13,33,62,15.7316293929712],"prior_pair":0,"recruits":{"bandit":317,"bat":439,"bird":405,"bubble":242,"cherry":216,"dots":592,"duck":351,"eight":551,"fox":475,"frog":261,"host":443,"howl":332,"jazz":258,"koi":538,"lion":493,"mix":329,"mochi":520,"nap":264,"otter":624,"peach":194,"punk":192,"shark":186,"star":182,"twin":556},"repeat":2125,"reversals":84,"right":"ace","runs":{"0":640},"stale":0,"start_power":{"2":[299,327,14]},"starts":[299,327,14],"steps":[14,14,14,14,14,14],"sticky":395,"sweeps":[1618,1407],"trials":0,"turns":8960,"turns_with_lead":{"hand":[1952,28541,864,160],"other":[7008,81802,2003,331]},"wins":[262,364,14],"wins_from_10":38},"mirror":{"alone":3730,"big":5540,"biggest":[6,15,20,29,51,21.48],"biggest_lead":{"bandit":66,"bat":26,"bird":96,"bubble":47,"cherry":52,"dots":72,"duck":53,"eight":56,"fox":74,"frog":34,"host":1,"howl":47,"jazz":33,"koi":1,"mix":93,"mochi":83,"nap":111,"otter":142,"peach":23,"punk":34,"shark":27,"star":20,"twin":9},"boosts":{"bird":150,"fox":815,"host":1111,"koi":1008,"lion":1014,"nap":324,"prism":779,"seal":359,"twin":1469},"both":{"":66,"host":134,"host+koi":64,"host+koi+lion":14,"host+koi+twin":11,"host+lion":77,"host+lion+twin":12,"host+twin":81,"koi":125,"koi+lion":91,"koi+lion+twin":3,"koi+twin":91,"lion":155,"lion+twin":57,"twin":219},"builds":{"host":[441,230,11,1111],"koi":[448,217,12,1008],"lion":[469,258,13,1014],"nap":[288,124,8,162],"twin":[529,261,10,1469]},"casts":[20003,21769],"choices":3413,"choices_per_show":[0,2,5,10,16,5.68833333333333],"collected":{"0":[1774,14256],"1":[4373,53228],"2":[2144,31095],"3":[109,1754]},"complete":[55,68,85,106,152,85.9683333333333],"down_10":330,"draft":{"bandit":13,"bat":3,"bird":8,"bubble":5,"cherry":3,"dots":8,"duck":11,"eight":6,"fox":19,"frog":5,"host":219,"howl":15,"jazz":3,"koi":219,"lion":269,"mix":6,"mochi":39,"nap":29,"otter":11,"peach":1,"punk":5,"shark":5,"star":1,"twin":297},"drought":21,"duets":2635,"endpoints":[27,55,70,87,104,70.165],"few":3312,"fewbig":1576,"first":1200,"first_role":{"":[36,12,0],"host":[254,126,7],"koi":[265,124,9],"lion":[305,159,6],"twin":[340,165,6]},"flip":125,"gaps":[0,2,12,33,85,15.8033333333333],"held":{"bandit":1252,"bat":1412,"bird":1369,"bubble":1201,"cherry":1101,"dots":1413,"duck":858,"eight":1281,"fox":1883,"frog":903,"host":2048,"howl":993,"jazz":933,"koi":2103,"lion":2339,"mix":1231,"mochi":1003,"nap":2121,"otter":1459,"peach":1101,"punk":1106,"shark":947,"star":921,"twin":2622},"late_flips":167,"leads":{"bandit":406,"bat":408,"bird":480,"bubble":357,"cherry":417,"dots":522,"duck":416,"eight":435,"fox":479,"frog":347,"host":30,"howl":444,"jazz":361,"koi":20,"lion":22,"mix":408,"mochi":585,"nap":324,"otter":530,"peach":361,"punk":372,"shark":314,"star":310,"twin":52},"left":"ace","locked":[142,156],"locked_behind_25":96,"lost_same":0,"maxima":[12,18,24,33,51,24.65],"n":600,"no_play":66,"offered":{"bandit":1241,"bat":1336,"bird":1400,"bubble":1511,"cherry":1564,"dots":1390,"duck":1750,"eight":1323,"fox":1235,"frog":1753,"host":1331,"howl":1425,"jazz":1557,"koi":1117,"lion":1017,"mix":1167,"mochi":1352,"nap":1091,"otter":1222,"peach":1565,"punk":1707,"shark":1889,"star":1871,"twin":786},"openings":{"host+koi":[43,52,4],"host+lion":[51,63,1],"host+twin":[34,52,2],"koi+lion":[45,48,3],"koi+twin":[44,51,2],"lion+twin":[52,51,2]},"peaks":{"-":143,"bird+fox":2,"bird+fox+twin":17,"fox":1,"fox+bird+twin":26,"fox+nap":1,"fox+twin":75,"fox+twin+nap":9,"host":162,"host+nap":6,"koi":70,"koi+fox+twin":2,"koi+host":30,"koi+host+nap":1,"koi+lion":8,"koi+lion+host":2,"koi+lion+nap":1,"koi+lion+prism":25,"koi+lion+prism+host":2,"koi+lion+prism+nap":1,"koi+nap":6,"koi+prism":30,"koi+prism+host":9,"koi+seal":3,"koi+seal+host":1,"koi+twin":7,"koi+twin+nap":3,"lion":72,"lion+host":27,"lion+host+nap":2,"lion+koi":3,"lion+koi+prism":4,"lion+nap":1,"lion+prism":160,"lion+prism+host":48,"lion+prism+nap":4,"nap":24,"prism":25,"prism+host":30,"prism+nap":1,"seal":13,"seal+host":5,"twin":87,"twin+nap":51},"played_cards":{"bandit":939,"bat":1011,"bird":1104,"bubble":838,"cherry":910,"dots":1261,"duck":828,"eight":1047,"fox":1304,"frog":692,"fuzz":797,"ham":1369,"host":860,"howl":945,"jazz":758,"koi":898,"lion":1004,"mix":978,"mochi":1115,"nap":1052,"otter":1292,"peach":760,"prism":1188,"puff":724,"punk":781,"queen":1289,"raven":1000,"rex":1113,"seal":712,"shark":645,"star":628,"twin":945},"points":[50129,50204],"policy":"mirror","pressure":[0,2,12,30,67,14.4914675767918],"prior_pair":0,"recruits":{"bandit":313,"bat":349,"bird":387,"bubble":280,"cherry":317,"dots":472,"duck":303,"eight":401,"fox":482,"frog":221,"host":442,"howl":350,"jazz":270,"koi":448,"lion":470,"mix":309,"mochi":484,"nap":289,"otter":475,"peach":220,"punk":231,"shark":186,"star":172,"twin":529},"repeat":1937,"reversals":74,"right":"ace","runs":{"0":600},"stale":0,"start_power":{"2":[269,317,14]},"starts":[269,317,14],"steps":[14,14,14,14,14,14],"sticky":427,"sweeps":[1173,1408],"trials":7,"turns":8400,"turns_with_lead":{"hand":[1645,23830,695,143],"other":[6755,76503,1767,303]},"wins":[269,317,14],"wins_from_10":38},"crowd":{"alone":4753,"big":10624,"biggest":[7,13,19,28,54,19.9791666666667],"biggest_lead":{"bandit":155,"bat":31,"bird":176,"bubble":63,"cherry":51,"dots":111,"duck":151,"eight":124,"fox":114,"frog":88,"host":4,"howl":101,"jazz":101,"koi":3,"lion":4,"mix":164,"mochi":242,"nap":157,"otter":259,"peach":43,"punk":51,"shark":85,"star":99,"twin":23},"boosts":{"bird":189,"fox":991,"host":1440,"koi":1282,"lion":1648,"nap":427,"prism":1575,"seal":964,"twin":1964},"both":{"":901,"host":159,"host+koi":53,"host+koi+lion":34,"host+koi+lion+twin":4,"host+koi+twin":24,"host+lion":93,"host+lion+twin":28,"host+twin":115,"koi":158,"koi+lion":96,"koi+lion+twin":33,"koi+twin":137,"lion":203,"lion+twin":144,"twin":218},"builds":{"host":[651,410,7,1440],"koi":[648,444,9,1282],"lion":[793,599,8,1648],"nap":[434,260,8,188],"twin":[928,673,10,1964]},"casts":[49014,44028],"choices":8398,"choices_per_show":[0,4,7,11,18,6.99833333333333],"collected":{"0":[8114,74933],"1":[5358,65289],"2":[2982,45141],"3":[346,6263]},"complete":[50,68,85,106,176,86.3025],"down_10":759,"draft":{"bandit":56,"bat":14,"bird":54,"bubble":40,"cherry":25,"dots":34,"duck":118,"eight":73,"fox":31,"frog":85,"host":197,"howl":95,"jazz":87,"koi":234,"lion":323,"mix":61,"mochi":125,"nap":47,"otter":82,"peach":26,"punk":22,"shark":70,"star":58,"twin":443},"drought":541,"duets":2999,"endpoints":[29,49,63,78,103,63.1066666666667],"few":4169,"fewbig":1893,"first":1200,"first_role":{"":[636,72,8],"host":[348,171,5],"koi":[371,220,5],"lion":[460,328,7],"twin":[585,394,5]},"flip":191,"gaps":[0,4,20,45,123,23.1958333333333],"held":{"bandit":2091,"bat":3146,"bird":2960,"bubble":3027,"cherry":2736,"dots":3149,"duck":2303,"eight":2719,"fox":3493,"frog":2552,"host":2444,"howl":2204,"jazz":2464,"koi":2642,"lion":3371,"mix":2328,"mochi":1904,"nap":3955,"otter":2399,"peach":3036,"punk":2826,"shark":2573,"star":2677,"twin":4201},"late_flips":190,"leads":{"bandit":988,"bat":442,"bird":935,"bubble":414,"cherry":473,"dots":617,"duck":1288,"eight":1072,"fox":703,"frog":952,"host":82,"howl":1158,"jazz":1063,"koi":58,"lion":38,"mix":957,"mochi":1263,"nap":427,"otter":1183,"peach":451,"punk":480,"shark":815,"star":821,"twin":120},"left":"ace","locked":[384,520],"locked_behind_25":380,"lost_same":0,"maxima":[12,18,22,32,54,23.7491666666667],"n":1200,"no_play":901,"offered":{"bandit":2958,"bat":2450,"bird":2786,"bubble":2651,"cherry":2699,"dots":2499,"duck":3264,"eight":2836,"fox":2518,"frog":2934,"host":3377,"howl":2841,"jazz":2980,"koi":3028,"lion":2758,"mix":2892,"mochi":2997,"nap":2140,"otter":2904,"peach":2653,"punk":2800,"shark":3041,"star":3037,"twin":2157},"openings":{"host+koi":[92,101,5],"host+lion":[119,108,3],"host+twin":[79,96,1],"koi+lion":[96,94,2],"koi+twin":[79,113,2],"lion+twin":[86,122,2]},"peaks":{"-":779,"bird+fox+twin":28,"fox+bird+twin":50,"fox+twin":74,"fox+twin+nap":21,"host":167,"host+nap":2,"koi":98,"koi+fox+twin":12,"koi+host":32,"koi+host+nap":2,"koi+lion":8,"koi+lion+host":4,"koi+lion+nap":2,"koi+lion+prism":40,"koi+lion+prism+host":9,"koi+lion+prism+nap":1,"koi+nap":4,"koi+prism":38,"koi+prism+host":8,"koi+seal":4,"koi+seal+nap":1,"koi+twin":17,"koi+twin+nap":6,"lion":97,"lion+host":26,"lion+host+nap":2,"lion+koi":7,"lion+koi+nap":1,"lion+koi+prism":7,"lion+nap":5,"lion+prism":224,"lion+prism+host":66,"lion+prism+host+nap":2,"lion+prism+nap":6,"nap":25,"prism":224,"prism+host":43,"prism+host+nap":1,"prism+nap":2,"seal":104,"seal+host":11,"seal+nap":1,"twin":66,"twin+nap":73},"played_cards":{"bandit":2116,"bat":1556,"bird":2360,"bubble":1478,"cherry":1479,"dots":1908,"duck":2683,"eight":2543,"fox":2035,"frog":2184,"fuzz":1731,"ham":2821,"host":1227,"howl":2533,"jazz":2364,"koi":1286,"lion":1621,"mix":2278,"mochi":2406,"nap":1821,"otter":2620,"peach":1465,"prism":2409,"puff":1593,"punk":1486,"queen":2743,"raven":1922,"rex":2180,"seal":1801,"shark":1851,"star":1853,"twin":1713},"points":[83158,108468],"policy":"crowd","pressure":[0,3,17,39,108,19.6379746835443],"prior_pair":0,"recruits":{"bandit":716,"bat":422,"bird":811,"bubble":389,"cherry":390,"dots":562,"duck":1113,"eight":976,"fox":645,"frog":782,"host":652,"howl":945,"jazz":905,"koi":651,"lion":795,"mix":750,"mochi":1027,"nap":439,"otter":948,"peach":352,"punk":376,"shark":637,"star":587,"twin":930},"repeat":4075,"reversals":97,"right":"ace","runs":{"0":1200},"stale":0,"start_power":{"2":[551,634,15]},"starts":[551,634,15],"steps":[14,14,14,14,14,14],"sticky":119,"sweeps":[4218,2700],"trials":7,"turns":16800,"turns_with_lead":{"hand":[3792,54186,1540,246],"other":[13008,137440,2822,456]},"wins":[163,1022,15],"wins_from_10":47},"now":{"alone":6824,"big":11053,"biggest":[8,13,19,27,52,19.3979166666667],"biggest_lead":{"bandit":144,"bat":35,"bird":165,"bubble":84,"cherry":71,"dots":154,"duck":124,"eight":89,"fox":147,"frog":65,"howl":93,"jazz":98,"koi":2,"lion":3,"mix":135,"mochi":260,"nap":204,"otter":249,"peach":46,"punk":72,"shark":69,"star":77,"twin":14},"boosts":{"bird":503,"fox":2107,"host":1319,"koi":1267,"lion":1250,"nap":630,"prism":1293,"seal":890,"twin":2547},"both":{"":932,"host":146,"host+koi":61,"host+koi+lion":23,"host+koi+lion+twin":2,"host+koi+twin":30,"host+lion":77,"host+lion+twin":22,"host+twin":125,"koi":108,"koi+lion":78,"koi+lion+twin":38,"koi+twin":173,"lion":162,"lion+twin":117,"twin":306},"builds":{"host":[582,404,8,1319],"koi":[624,461,5,1267],"lion":[678,505,7,1250],"nap":[447,281,7,240],"twin":[918,721,9,2547]},"casts":[43865,39997],"choices":7168,"choices_per_show":[0,2,6,10,15,5.97333333333333],"collected":{"0":[8480,79978],"1":[4917,59977],"2":[3086,45803],"3":[317,5652]},"complete":[45,68,84,105,163,85.1091666666667],"down_10":703,"draft":{"bandit":65,"bat":19,"bird":59,"bubble":36,"cherry":54,"dots":51,"duck":94,"eight":57,"fox":69,"frog":60,"host":192,"howl":87,"jazz":83,"koi":245,"lion":303,"mix":67,"mochi":126,"nap":35,"otter":80,"peach":29,"punk":43,"shark":46,"star":49,"twin":451},"drought":738,"duets":4817,"endpoints":[36,52,64,78,111,64.4191666666667],"few":6254,"fewbig":3190,"first":1200,"first_role":{"":[813,105,6],"host":[296,170,5],"koi":[337,219,4],"lion":[401,279,5],"twin":[553,414,6]},"flip":202,"gaps":[0,3,18,40,82,20.69],"held":{"bandit":2223,"bat":2936,"bird":2975,"bubble":2530,"cherry":2630,"dots":2636,"duck":2727,"eight":3012,"fox":3640,"frog":2958,"host":2352,"howl":2648,"jazz":2974,"koi":2679,"lion":2985,"mix":2162,"mochi":1880,"nap":3416,"otter":2333,"peach":2832,"punk":2542,"shark":2874,"star":3008,"twin":4248},"late_flips":231,"leads":{"bandit":877,"bat":656,"bird":983,"bubble":712,"cherry":694,"dots":1024,"duck":928,"eight":806,"fox":1178,"frog":607,"host":50,"howl":944,"jazz":773,"koi":36,"lion":52,"mix":934,"mochi":1231,"nap":630,"otter":1129,"peach":626,"punk":730,"shark":552,"star":562,"twin":86},"left":"ace","locked":[318,444],"locked_behind_25":306,"lost_same":0,"maxima":[12,18,22,31,52,23.0875],"n":1200,"no_play":932,"offered":{"bandit":2615,"bat":2498,"bird":2652,"bubble":2772,"cherry":2745,"dots":2730,"duck":2962,"eight":2557,"fox":2696,"frog":2735,"host":3727,"howl":2515,"jazz":2656,"koi":3346,"lion":3326,"mix":2550,"mochi":2718,"nap":2632,"otter":2628,"peach":2787,"punk":3103,"shark":3105,"star":2952,"twin":2193},"openings":{"host+koi":[98,99,1],"host+lion":[102,124,4],"host+twin":[84,90,2],"koi+lion":[92,100,0],"koi+twin":[85,105,4],"lion+twin":[103,105,2]},"peaks":{"-":754,"bird+fox":9,"bird+fox+twin":45,"fox":7,"fox+bird":5,"fox+bird+twin":48,"fox+nap":3,"fox+twin":124,"fox+twin+nap":30,"host":169,"host+nap":2,"koi":65,"koi+fox":1,"koi+fox+twin":9,"koi+host":35,"koi+host+nap":1,"koi+lion":7,"koi+lion+host":3,"koi+lion+nap":2,"koi+lion+prism":38,"koi+lion+prism+host":3,"koi+lion+prism+nap":4,"koi+nap":4,"koi+prism":36,"koi+prism+host":8,"koi+prism+nap":1,"koi+seal+host":2,"koi+twin":36,"koi+twin+nap":7,"lion":92,"lion+host":28,"lion+host+nap":1,"lion+koi":4,"lion+koi+nap":1,"lion+koi+prism":5,"lion+koi+prism+host":2,"lion+koi+prism+nap":1,"lion+nap":5,"lion+prism":155,"lion+prism+host":57,"lion+prism+host+nap":3,"lion+prism+nap":4,"nap":48,"prism":212,"prism+host":39,"prism+nap":1,"seal":102,"seal+host":12,"seal+nap":4,"twin":84,"twin+nap":82},"played_cards":{"bandit":1961,"bat":1780,"bird":2491,"bubble":1719,"cherry":1753,"dots":2396,"duck":2178,"eight":2162,"fox":2983,"frog":1685,"fuzz":1476,"ham":2413,"host":1089,"howl":2305,"jazz":1945,"koi":1161,"lion":1397,"mix":2082,"mochi":2335,"nap":1770,"otter":2431,"peach":1624,"prism":2084,"puff":1366,"punk":1747,"queen":2339,"raven":1657,"rex":2008,"seal":1606,"shark":1508,"star":1533,"twin":1538},"points":[84936,106474],"policy":"now","pressure":[0,3,15,34,79,17.2468407750632],"prior_pair":0,"recruits":{"bandit":662,"bat":580,"bird":883,"bubble":519,"cherry":580,"dots":840,"duck":851,"eight":795,"fox":1160,"frog":565,"host":582,"howl":835,"jazz":709,"koi":627,"lion":679,"mix":689,"mochi":1021,"nap":452,"otter":884,"peach":477,"punk":542,"shark":487,"star":462,"twin":919},"repeat":4774,"reversals":118,"right":"ace","runs":{"0":1200},"stale":0,"start_power":{"2":[564,623,13]},"starts":[564,623,13],"steps":[14,14,14,14,14,14],"sticky":748,"sweeps":[3182,2151],"trials":7,"turns":16800,"turns_with_lead":{"hand":[3465,48070,1290,175],"other":[13335,143340,2849,422]},"wins":[202,985,13],"wins_from_10":46},"two":{"alone":6810,"big":11446,"biggest":[9,15,20,29,51,21.4770833333333],"biggest_lead":{"bandit":147,"bat":49,"bird":203,"bubble":97,"cherry":60,"dots":164,"duck":140,"eight":120,"fox":184,"frog":87,"host":3,"howl":97,"jazz":87,"koi":3,"lion":1,"mix":163,"mochi":149,"nap":196,"otter":194,"peach":50,"punk":77,"shark":50,"star":66,"twin":13},"boosts":{"bird":371,"fox":1905,"host":2424,"koi":2197,"lion":2157,"nap":620,"prism":1577,"seal":823,"twin":2880},"both":{"":109,"host":212,"host+koi":221,"host+koi+lion":15,"host+koi+twin":11,"host+lion":231,"host+lion+twin":7,"host+twin":160,"koi":229,"koi+lion":193,"koi+lion+twin":6,"koi+twin":186,"lion":240,"lion+twin":175,"twin":405},"builds":{"host":[964,429,16,2424],"koi":[969,435,20,2197],"lion":[1001,551,22,2157],"nap":[506,250,7,249],"twin":[1048,548,24,2880]},"casts":[43478,42252],"choices":7253,"choices_per_show":[0,3,6,10,17,6.04416666666667],"collected":{"0":[3405,28563],"1":[7799,95492],"2":[5461,79752],"3":[135,2014]},"complete":[53,72,87,107,151,88.4825],"down_10":715,"draft":{"bandit":21,"bat":4,"bird":7,"bubble":10,"cherry":4,"dots":11,"duck":32,"eight":21,"fox":17,"frog":14,"host":489,"howl":31,"jazz":17,"koi":461,"lion":536,"mix":16,"mochi":84,"nap":30,"otter":16,"peach":8,"punk":6,"shark":8,"star":3,"twin":554},"drought":27,"duets":4851,"endpoints":[35,57,72,88,111,72.1625],"few":6235,"fewbig":3182,"first":1200,"first_role":{"":[60,18,3],"host":[555,249,7],"koi":[541,244,9],"lion":[597,328,15],"twin":[647,336,16]},"flip":241,"gaps":[0,2,14,33,81,16.32],"held":{"bandit":2119,"bat":2595,"bird":2619,"bubble":2356,"cherry":2306,"dots":2522,"duck":2137,"eight":2538,"fox":3199,"frog":2190,"host":4648,"howl":2114,"jazz":2160,"koi":4610,"lion":4888,"mix":2167,"mochi":1642,"nap":3643,"otter":2527,"peach":2430,"punk":2298,"shark":2088,"star":2248,"twin":5156},"late_flips":332,"leads":{"bandit":852,"bat":733,"bird":929,"bubble":735,"cherry":689,"dots":1008,"duck":964,"eight":910,"fox":1107,"frog":713,"host":42,"howl":968,"jazz":820,"koi":41,"lion":23,"mix":864,"mochi":1147,"nap":620,"otter":951,"peach":651,"punk":719,"shark":593,"star":651,"twin":70},"left":"ace","locked":[295,366],"locked_behind_25":223,"lost_same":0,"maxima":[11,19,23,32,51,24.5808333333333],"n":1200,"no_play":109,"offered":{"bandit":2744,"bat":2734,"bird":2919,"bubble":3082,"cherry":2980,"dots":2931,"duck":3365,"eight":2725,"fox":2913,"frog":3236,"host":2105,"howl":2758,"jazz":3003,"koi":1955,"lion":1973,"mix":2708,"mochi":2914,"nap":2640,"otter":2536,"peach":3081,"punk":3337,"shark":3556,"star":3380,"twin":1625},"openings":{"host+koi":[105,92,1],"host+lion":[107,118,5],"host+twin":[82,90,4],"koi+lion":[81,109,2],"koi+twin":[85,102,7],"lion+twin":[98,106,6]},"peaks":{"-":257,"bird+fox":3,"bird+fox+twin":51,"fox":2,"fox+bird":2,"fox+bird+twin":70,"fox+nap":1,"fox+twin":165,"fox+twin+nap":26,"host":305,"host+nap":4,"koi":120,"koi+fox":3,"koi+fox+twin":11,"koi+host":87,"koi+lion":17,"koi+lion+host":2,"koi+lion+prism":54,"koi+lion+prism+host":2,"koi+lion+prism+host+nap":1,"koi+lion+prism+nap":3,"koi+nap":20,"koi+prism":50,"koi+prism+host":16,"koi+prism+nap":3,"koi+seal":3,"koi+seal+host":9,"koi+twin":27,"koi+twin+nap":5,"lion":146,"lion+host":78,"lion+koi":15,"lion+koi+prism":14,"lion+koi+prism+host":1,"lion+nap":7,"lion+prism":265,"lion+prism+host":120,"lion+prism+nap":12,"nap":34,"prism":68,"prism+host":54,"prism+nap":1,"seal":26,"seal+host":27,"seal+host+nap":1,"seal+nap":2,"twin":134,"twin+nap":76},"played_cards":{"bandit":1842,"bat":1750,"bird":2145,"bubble":1680,"cherry":1633,"dots":2283,"duck":2067,"eight":2221,"fox":2690,"frog":1566,"fuzz":1679,"ham":2819,"host":1899,"howl":2116,"jazz":1757,"koi":1904,"lion":2007,"mix":2010,"mochi":2048,"nap":1907,"otter":2262,"peach":1495,"prism":2344,"puff":1384,"punk":1587,"queen":2623,"raven":2002,"rex":2221,"seal":1570,"shark":1287,"star":1417,"twin":1822},"points":[101352,104469],"policy":"two","pressure":[0,2,13,30,85,15.4459574468085],"prior_pair":0,"recruits":{"bandit":599,"bat":550,"bird":744,"bubble":522,"cherry":501,"dots":820,"duck":825,"eight":832,"fox":1030,"frog":507,"host":964,"howl":799,"jazz":635,"koi":969,"lion":1002,"mix":640,"mochi":841,"nap":509,"otter":787,"peach":422,"punk":469,"shark":390,"star":395,"twin":1048},"repeat":3789,"reversals":147,"right":"ace","runs":{"0":1200},"stale":0,"start_power":{"2":[558,617,25]},"starts":[558,617,25],"steps":[14,14,14,14,14,14],"sticky":613,"sweeps":[3047,2581],"trials":7,"turns":16800,"turns_with_lead":{"hand":[3355,48794,1456,259],"other":[13445,157027,3885,603]},"wins":[512,663,25],"wins_from_10":77},"band":{"alone":6037,"big":11004,"biggest":[8,13,19,27,53,19.8683333333333],"biggest_lead":{"bandit":131,"bat":64,"bird":137,"bubble":68,"cherry":60,"dots":166,"duck":117,"eight":130,"fox":91,"frog":81,"howl":98,"jazz":81,"koi":3,"lion":1,"mix":125,"mochi":222,"nap":193,"otter":351,"peach":45,"punk":67,"shark":79,"star":73,"twin":17},"boosts":{"bird":214,"fox":1157,"host":1150,"koi":2404,"lion":1312,"nap":492,"prism":1461,"seal":932,"twin":1772},"both":{"":911,"host":112,"host+koi":96,"host+koi+lion":33,"host+koi+lion+twin":5,"host+koi+twin":49,"host+lion":58,"host+lion+twin":13,"host+twin":61,"koi":261,"koi+lion":143,"koi+lion+twin":60,"koi+twin":197,"lion":124,"lion+twin":90,"twin":187},"builds":{"host":[506,357,5,1150],"koi":[917,675,8,2404],"lion":[631,481,6,1312],"nap":[308,172,2,117],"twin":[747,578,6,1772]},"casts":[45649,44517],"choices":7439,"choices_per_show":[0,3,6,10,15,6.19916666666667],"collected":{"0":[8453,80067],"1":[4896,59910],"2":[3012,45241],"3":[439,7372]},"complete":[46,67,84,104,145,85.1758333333333],"down_10":726,"draft":{"bandit":59,"bat":66,"bird":33,"bubble":18,"cherry":21,"dots":111,"duck":86,"eight":138,"fox":53,"frog":42,"host":141,"howl":80,"jazz":46,"koi":441,"lion":270,"mix":50,"mochi":126,"nap":30,"otter":165,"peach":18,"punk":18,"shark":25,"star":42,"twin":321},"drought":760,"duets":3843,"endpoints":[27,50,64,78,99,63.9933333333333],"few":5215,"fewbig":2229,"first":13175,"first_role":{"":[824,113,12],"host":[219,122,2],"koi":[593,398,2],"lion":[352,250,6],"twin":[412,305,2]},"flip":206,"gaps":[0,4,19,42,88,21.1825],"held":{"bandit":1923,"bat":3387,"bird":2477,"bubble":2730,"cherry":2704,"dots":2998,"duck":2847,"eight":3394,"fox":3546,"frog":3015,"host":1942,"howl":2598,"jazz":2771,"koi":4317,"lion":2795,"mix":1877,"mochi":1595,"nap":3356,"otter":2686,"peach":2681,"punk":2537,"shark":2774,"star":2914,"twin":3336},"late_flips":209,"leads":{"bandit":891,"bat":1108,"bird":830,"bubble":439,"cherry":444,"dots":1368,"duck":919,"eight":1444,"fox":626,"frog":585,"host":20,"howl":886,"jazz":737,"koi":37,"lion":28,"mix":871,"mochi":1346,"nap":492,"otter":1833,"peach":393,"punk":470,"shark":462,"star":503,"twin":68},"left":"groove","locked":[342,470],"locked_behind_25":324,"lost_same":0,"maxima":[12,18,22,30,53,23.2525],"n":1200,"no_play":911,"offered":{"bandit":2882,"bat":2589,"bird":2834,"bubble":2627,"cherry":2632,"dots":2821,"duck":2939,"eight":2661,"fox":2519,"frog":2663,"host":3817,"howl":2586,"jazz":2666,"koi":2050,"lion":3296,"mix":2810,"mochi":2986,"nap":2589,"otter":3208,"peach":2699,"punk":2923,"shark":2770,"star":2847,"twin":2786},"openings":{"host+koi":[104,99,1],"host+lion":[101,122,3],"host+twin":[98,101,1],"koi+lion":[79,82,1],"koi+twin":[98,80,2],"lion+twin":[105,119,4]},"peaks":{"-":790,"bird+fox":1,"bird+fox+twin":26,"fox":3,"fox+bird":3,"fox+bird+twin":28,"fox+nap":2,"fox+twin":75,"fox+twin+nap":19,"host":133,"host+nap":5,"koi":144,"koi+fox":2,"koi+fox+twin":12,"koi+host":56,"koi+lion":20,"koi+lion+host":2,"koi+lion+nap":1,"koi+lion+prism":67,"koi+lion+prism+host":8,"koi+lion+prism+nap":3,"koi+nap":12,"koi+prism":58,"koi+prism+host":19,"koi+prism+host+nap":2,"koi+seal":8,"koi+twin":46,"koi+twin+nap":11,"lion":80,"lion+host":23,"lion+koi":9,"lion+koi+nap":3,"lion+koi+prism":13,"lion+koi+prism+host":3,"lion+koi+prism+nap":1,"lion+nap":4,"lion+prism":152,"lion+prism+host":37,"lion+prism+host+nap":1,"lion+prism+nap":6,"nap":58,"prism":207,"prism+host":30,"prism+nap":4,"seal":82,"seal+host":4,"seal+nap":2,"twin":66,"twin+nap":59},"played_cards":{"bandit":1852,"bat":2802,"bird":2083,"bubble":1396,"cherry":1349,"dots":3338,"duck":2231,"eight":3581,"fox":2056,"frog":1647,"fuzz":1831,"ham":2886,"host":868,"howl":2256,"jazz":1863,"koi":1795,"lion":1303,"mix":1927,"mochi":2393,"nap":1577,"otter":3911,"peach":1200,"prism":2517,"puff":1731,"punk":1325,"queen":2666,"raven":1970,"rex":2211,"seal":1750,"shark":1360,"star":1474,"twin":1195},"points":[85721,106869],"policy":"ignore_band","pressure":[0,3,16,36,76,18.1414141414141],"prior_pair":0,"recruits":{"bandit":567,"bat":1057,"bird":667,"bubble":310,"cherry":306,"dots":1335,"duck":796,"eight":1499,"fox":722,"frog":475,"host":507,"howl":758,"jazz":596,"koi":917,"lion":632,"mix":619,"mochi":995,"nap":309,"otter":1648,"peach":256,"punk":340,"shark":340,"star":401,"twin":748},"repeat":5541,"reversals":140,"right":"groove","runs":{"0":1200},"stale":0,"start_power":{"2":[585,603,12]},"starts":[585,603,12],"steps":[14,14,14,14,14,14],"sticky":544,"sweeps":[3301,2841],"trials":0,"turns":16800,"turns_with_lead":{"hand":[3776,53520,1556,211],"other":[13024,139070,2820,438]},"wins":[227,961,12],"wins_from_10":57},"reply":{"alone":6434,"big":11822,"biggest":[9,16,21,30,59,22.4029166666667],"biggest_lead":{"bandit":161,"bat":64,"bird":158,"bubble":87,"cherry":46,"dots":195,"duck":104,"eight":117,"fox":146,"frog":60,"howl":87,"jazz":51,"koi":1,"mix":131,"mochi":135,"nap":225,"otter":383,"peach":41,"punk":71,"shark":58,"star":56,"twin":23},"boosts":{"bird":256,"fox":1337,"host":2229,"koi":2881,"lion":2290,"nap":479,"prism":1900,"seal":856,"twin":2588},"both":{"":100,"host":242,"host+koi":178,"host+koi+lion":27,"host+koi+twin":22,"host+lion":130,"host+lion+twin":21,"host+twin":105,"koi":324,"koi+lion":193,"koi+lion+twin":22,"koi+twin":206,"lion":306,"lion+twin":133,"twin":391},"builds":{"host":[793,434,22,2229],"koi":[1024,559,22,2881],"lion":[930,481,25,2290],"nap":[398,147,8,176],"twin":[1016,463,29,2588]},"casts":[45516,45530],"choices":7575,"choices_per_show":[0,3,6,10,17,6.3125],"collected":{"0":[3638,31672],"1":[8641,110673],"2":[4258,66553],"3":[263,4332]},"complete":[43,73,90,111,175,91.49],"down_10":721,"draft":{"bandit":24,"bat":16,"bird":3,"bubble":1,"cherry":1,"dots":22,"duck":47,"eight":47,"fox":17,"frog":17,"host":339,"howl":46,"jazz":10,"koi":556,"lion":484,"mix":17,"mochi":80,"nap":59,"otter":89,"shark":3,"star":6,"twin":516},"drought":53,"duets":4190,"endpoints":[39,59,74,90,116,74.2991666666667],"few":5472,"fewbig":2822,"first":13175,"first_role":{"":[73,16,1],"host":[448,242,13],"koi":[641,337,11],"lion":[587,285,17],"twin":[651,291,16]},"flip":262,"gaps":[0,2,15,37,99,17.1908333333333],"held":{"bandit":2139,"bat":2929,"bird":2557,"bubble":2350,"cherry":2416,"dots":2509,"duck":2281,"eight":2736,"fox":3340,"frog":2399,"host":3628,"howl":1987,"jazz":2236,"koi":5068,"lion":4520,"mix":1926,"mochi":1489,"nap":4188,"otter":2555,"peach":2331,"punk":2201,"shark":2227,"star":2323,"twin":4865},"late_flips":314,"leads":{"bandit":953,"bat":979,"bird":861,"bubble":531,"cherry":470,"dots":1265,"duck":971,"eight":1334,"fox":774,"frog":627,"host":10,"howl":909,"jazz":736,"koi":33,"lion":13,"mix":885,"mochi":1146,"nap":479,"otter":1727,"peach":449,"punk":494,"shark":547,"star":528,"twin":79},"left":"groove","locked":[305,372],"locked_behind_25":245,"lost_same":0,"maxima":[12,19,24,34,59,25.7008333333333],"n":1200,"no_play":100,"offered":{"bandit":2967,"bat":2760,"bird":2827,"bubble":2998,"cherry":2763,"dots":2929,"duck":3304,"eight":2822,"fox":2636,"frog":3065,"host":2876,"howl":2853,"jazz":3123,"koi":1526,"lion":2213,"mix":2799,"mochi":3018,"nap":2084,"otter":3094,"peach":3059,"punk":3094,"shark":3278,"star":3210,"twin":1902},"openings":{"host+koi":[100,102,2],"host+lion":[107,115,4],"host+twin":[94,99,7],"koi+lion":[92,67,3],"koi+twin":[84,94,2],"lion+twin":[94,123,11]},"peaks":{"-":285,"bird+fox":1,"bird+fox+twin":35,"fox":1,"fox+bird+twin":67,"fox+nap":2,"fox+twin":123,"fox+twin+nap":31,"host":238,"host+nap":10,"koi":161,"koi+fox+twin":13,"koi+host":67,"koi+host+nap":3,"koi+lion":24,"koi+lion+host":2,"koi+lion+prism":75,"koi+lion+prism+host":7,"koi+lion+prism+host+nap":2,"koi+nap":16,"koi+prism":87,"koi+prism+host":32,"koi+prism+nap":1,"koi+seal":7,"koi+seal+host":3,"koi+twin":39,"koi+twin+nap":4,"lion":139,"lion+host":40,"lion+host+nap":1,"lion+koi":7,"lion+koi+host":2,"lion+koi+prism":15,"lion+nap":10,"lion+prism":288,"lion+prism+host":89,"lion+prism+host+nap":2,"lion+prism+nap":6,"nap":32,"prism":106,"prism+host":67,"prism+host+nap":1,"prism+nap":1,"seal":25,"seal+host":23,"seal+nap":2,"twin":107,"twin+nap":101},"played_cards":{"bandit":2014,"bat":2420,"bird":2190,"bubble":1357,"cherry":1225,"dots":2884,"duck":2096,"eight":3120,"fox":2157,"frog":1521,"fuzz":2102,"ham":3282,"host":1430,"howl":1965,"jazz":1695,"koi":2056,"lion":1933,"mix":1929,"mochi":1995,"nap":1809,"otter":3601,"peach":1163,"prism":2886,"puff":1748,"punk":1215,"queen":3048,"raven":2405,"rex":2470,"seal":1851,"shark":1242,"star":1242,"twin":1733},"points":[106566,106664],"policy":"ignore_reply","pressure":[0,2,13,34,82,16.1434671221178],"prior_pair":0,"recruits":{"bandit":656,"bat":894,"bird":778,"bubble":312,"cherry":267,"dots":1105,"duck":787,"eight":1310,"fox":788,"frog":460,"host":795,"howl":657,"jazz":537,"koi":1025,"lion":930,"mix":619,"mochi":795,"nap":398,"otter":1509,"peach":260,"punk":271,"shark":313,"star":318,"twin":1016},"repeat":4448,"reversals":162,"right":"groove","runs":{"0":1200},"stale":0,"start_power":{"2":[571,600,29]},"starts":[571,600,29],"steps":[14,14,14,14,14,14],"sticky":525,"sweeps":[3108,3107],"trials":0,"turns":16800,"turns_with_lead":{"hand":[3433,52028,1609,320],"other":[13367,161202,4163,728]},"wins":[581,590,29],"wins_from_10":100},"ignoreA":{"alone":3900,"big":5412,"biggest":[6,12,18,26,49,18.690625],"biggest_lead":{"bandit":71,"bat":35,"bird":77,"bubble":54,"cherry":35,"dots":69,"duck":47,"eight":50,"fox":67,"frog":52,"host":1,"howl":49,"jazz":47,"koi":1,"lion":2,"mix":65,"mochi":149,"nap":144,"otter":97,"peach":26,"punk":45,"shark":43,"star":40,"twin":14},"boosts":{"bird":210,"fox":1051,"host":683,"koi":610,"lion":543,"nap":428,"prism":555,"seal":500,"twin":1268},"both":{"":558,"host":43,"host+koi":42,"host+koi+lion":22,"host+koi+lion+twin":4,"host+koi+twin":17,"host+lion":39,"host+lion+twin":31,"host+twin":66,"koi":49,"koi+lion":39,"koi+lion+twin":19,"koi+twin":85,"lion":47,"lion+twin":75,"twin":144},"builds":{"host":[326,237,4,683],"koi":[341,246,3,610],"lion":[387,308,4,543],"nap":[302,166,4,177],"twin":[493,386,6,1268]},"casts":[21957,20977],"choices":3603,"choices_per_show":[0,2,5,9,16,5.6296875],"collected":{"0":[4813,44173],"1":[2026,22913],"2":[1801,24278],"3":[320,5046]},"complete":[30,63,78,98,153,79.503125],"down_10":357,"draft":{"bandit":31,"bat":21,"bird":17,"bubble":37,"cherry":36,"dots":50,"duck":36,"eight":28,"fox":63,"frog":34,"host":87,"howl":34,"jazz":31,"koi":107,"lion":154,"mix":24,"mochi":63,"nap":30,"otter":31,"peach":26,"punk":38,"shark":24,"star":18,"twin":260},"drought":427,"duets":2790,"endpoints":[26,48,61,74,90,61.0578125],"few":3550,"fewbig":1580,"first":13175,"first_role":{"":[504,81,6],"host":[128,79,0],"koi":[138,84,1],"lion":[193,146,2],"twin":[317,244,3]},"flip":110,"gaps":[0,3,16,36,82,18.4453125],"held":{"bandit":1306,"bat":1710,"bird":1321,"bubble":1509,"cherry":1564,"dots":1666,"duck":1298,"eight":1612,"fox":1964,"frog":1288,"host":1318,"howl":1385,"jazz":1306,"koi":1443,"lion":1675,"mix":1187,"mochi":998,"nap":1953,"otter":1414,"peach":1510,"punk":1551,"shark":1248,"star":1293,"twin":2321},"late_flips":139,"leads":{"bandit":464,"bat":404,"bird":460,"bubble":441,"cherry":411,"dots":471,"duck":439,"eight":391,"fox":564,"frog":355,"host":44,"howl":477,"jazz":413,"koi":19,"lion":45,"mix":459,"mochi":627,"nap":428,"otter":489,"peach":429,"punk":434,"shark":326,"star":309,"twin":61},"left":"ace","locked":[153,204],"locked_behind_25":139,"lost_same":0,"maxima":[7,16,21,29,49,22.1671875],"n":640,"no_play":558,"offered":{"bandit":1320,"bat":1315,"bird":1469,"bubble":1479,"cherry":1355,"dots":1242,"duck":1649,"eight":1369,"fox":1246,"frog":1685,"host":2108,"howl":1324,"jazz":1463,"koi":1781,"lion":1761,"mix":1272,"mochi":1373,"nap":1446,"otter":1220,"peach":1520,"punk":1701,"shark":1771,"star":1778,"twin":1193},"openings":{"host+koi":[43,72,1],"host+lion":[52,65,1],"host+twin":[49,52,1],"koi+lion":[39,56,1],"koi+twin":[41,45,2],"lion+twin":[55,65,0]},"peaks":{"-":429,"bird+fox":2,"bird+fox+twin":9,"fox":10,"fox+bird":5,"fox+bird+twin":19,"fox+nap":4,"fox+twin":50,"fox+twin+nap":11,"host":83,"host+nap":7,"koi":36,"koi+fox+twin":3,"koi+host":19,"koi+lion":7,"koi+lion+host":5,"koi+lion+nap":1,"koi+lion+prism":16,"koi+lion+prism+host":4,"koi+lion+prism+nap":1,"koi+nap":1,"koi+prism":14,"koi+prism+host":6,"koi+prism+nap":1,"koi+seal":4,"koi+seal+host":1,"koi+twin":11,"koi+twin+nap":5,"lion":32,"lion+host":15,"lion+host+nap":1,"lion+koi":7,"lion+koi+prism":2,"lion+koi+prism+host":1,"lion+nap":1,"lion+prism":67,"lion+prism+host":33,"lion+prism+host+nap":4,"lion+prism+nap":3,"nap":31,"prism":99,"prism+host":9,"prism+nap":4,"seal":76,"seal+host":1,"seal+host+nap":1,"seal+nap":5,"twin":61,"twin+nap":63},"played_cards":{"bandit":1043,"bat":1152,"bird":1065,"bubble":1085,"cherry":1016,"dots":1306,"duck":1012,"eight":1085,"fox":1503,"frog":820,"fuzz":683,"ham":1138,"host":601,"howl":1145,"jazz":946,"koi":596,"lion":762,"mix":1048,"mochi":1169,"nap":1098,"otter":1188,"peach":1014,"prism":940,"puff":713,"punk":1052,"queen":1132,"raven":830,"rex":1017,"seal":808,"shark":717,"star":693,"twin":835},"points":[43316,53094],"policy":"ignore_band","pressure":[0,2,14,32,76,16.0094637223975],"prior_pair":0,"recruits":{"bandit":337,"bat":411,"bird":390,"bubble":345,"cherry":341,"dots":505,"duck":374,"eight":391,"fox":611,"frog":270,"host":327,"howl":409,"jazz":327,"koi":341,"lion":389,"mix":338,"mochi":503,"nap":304,"otter":414,"peach":358,"punk":374,"shark":219,"star":189,"twin":493},"repeat":2581,"reversals":48,"right":"ace","runs":{"0":640},"stale":0,"start_power":{"2":[279,355,6]},"starts":[279,355,6],"steps":[14,14,14,14,14,14],"sticky":565,"sweeps":[1476,1147],"trials":0,"turns":8960,"turns_with_lead":{"hand":[1766,24445,649,91],"other":[7194,71965,1179,176]},"wins":[124,510,6],"wins_from_10":20},"passA":{"alone":3760,"big":6292,"biggest":[9,16,21,29,50,21.721875],"biggest_lead":{"bandit":79,"bat":22,"bird":112,"bubble":52,"cherry":31,"dots":69,"duck":64,"eight":59,"fox":84,"frog":42,"host":2,"howl":38,"jazz":29,"koi":1,"mix":81,"mochi":80,"nap":144,"otter":151,"peach":24,"punk":40,"shark":31,"star":37,"twin":8},"boosts":{"bird":182,"fox":938,"host":1288,"koi":1198,"lion":1180,"nap":331,"prism":874,"seal":437,"twin":1653},"both":{"":52,"host":132,"host+koi":71,"host+koi+lion":20,"host+koi+twin":11,"host+lion":79,"host+lion+twin":19,"host+twin":91,"koi":149,"koi+lion":91,"koi+lion+twin":12,"koi+twin":97,"lion":158,"lion+twin":70,"twin":228},"builds":{"host":[472,259,9,1288],"koi":[499,235,11,1198],"lion":[526,272,10,1180],"nap":[295,107,6,151],"twin":[579,277,9,1653]},"casts":[22697,23412],"choices":3911,"choices_per_show":[0,3,6,9,14,6.1109375],"collected":{"0":[1838,15191],"1":[4550,58453],"2":[2386,35375],"3":[186,3128]},"complete":[53,74,89,110,155,90.521875],"down_10":365,"draft":{"bandit":7,"bat":5,"bird":4,"bubble":6,"cherry":6,"dots":2,"duck":16,"eight":7,"fox":15,"frog":16,"host":225,"howl":18,"jazz":3,"koi":222,"lion":272,"mix":11,"mochi":51,"nap":52,"otter":11,"peach":2,"punk":3,"shark":2,"star":1,"twin":323},"drought":13,"duets":2659,"endpoints":[36,59,74,88,128,73.5265625],"few":3337,"fewbig":1818,"first":13175,"first_role":{"":[28,8,0],"host":[279,157,3],"koi":[291,134,6],"lion":[315,157,6],"twin":[367,173,7]},"flip":119,"gaps":[0,3,14,35,66,16.9953125],"held":{"bandit":1205,"bat":1469,"bird":1357,"bubble":1206,"cherry":1191,"dots":1264,"duck":1154,"eight":1444,"fox":1762,"frog":1115,"host":2224,"howl":1054,"jazz":1027,"koi":2348,"lion":2519,"mix":1187,"mochi":1009,"nap":2535,"otter":1345,"peach":1209,"punk":1103,"shark":1091,"star":1142,"twin":2880},"late_flips":171,"leads":{"bandit":471,"bat":394,"bird":478,"bubble":401,"cherry":408,"dots":511,"duck":497,"eight":488,"fox":526,"frog":376,"host":23,"howl":489,"jazz":421,"koi":15,"lion":12,"mix":470,"mochi":645,"nap":331,"otter":566,"peach":354,"punk":389,"shark":326,"star":328,"twin":41},"left":"ace","locked":[166,185],"locked_behind_25":124,"lost_same":0,"maxima":[14,19,24,33,50,24.85625],"n":640,"no_play":52,"offered":{"bandit":1449,"bat":1482,"bird":1481,"bubble":1699,"cherry":1602,"dots":1509,"duck":1819,"eight":1584,"fox":1388,"frog":1754,"host":1357,"howl":1464,"jazz":1626,"koi":1167,"lion":1042,"mix":1425,"mochi":1544,"nap":976,"otter":1423,"peach":1727,"punk":1807,"shark":1890,"star":1853,"twin":772},"openings":{"host+koi":[53,63,0],"host+lion":[55,62,1],"host+twin":[43,55,4],"koi+lion":[37,57,2],"koi+twin":[36,50,2],"lion+twin":[62,56,2]},"peaks":{"-":142,"bird+fox+twin":19,"fox+bird+twin":37,"fox+nap":3,"fox+twin":74,"fox+twin+nap":12,"host":158,"host+nap":5,"koi":79,"koi+fox+twin":3,"koi+host":30,"koi+host+nap":1,"koi+lion":13,"koi+lion+host":2,"koi+lion+host+nap":1,"koi+lion+nap":1,"koi+lion+prism":31,"koi+lion+prism+host":5,"koi+lion+prism+nap":3,"koi+nap":4,"koi+prism":40,"koi+prism+host":7,"koi+seal":2,"koi+seal+host":4,"koi+twin":12,"koi+twin+nap":8,"lion":85,"lion+host":27,"lion+koi":2,"lion+koi+prism":7,"lion+koi+prism+host":1,"lion+nap":2,"lion+prism":150,"lion+prism+host":48,"lion+prism+host+nap":2,"lion+prism+nap":5,"nap":13,"prism":37,"prism+host":37,"prism+nap":1,"seal":8,"seal+host":13,"seal+host+nap":1,"seal+nap":1,"twin":63,"twin+nap":81},"played_cards":{"bandit":1032,"bat":989,"bird":1153,"bubble":903,"cherry":862,"dots":1238,"duck":1062,"eight":1209,"fox":1414,"frog":812,"fuzz":924,"ham":1539,"host":905,"howl":1022,"jazz":853,"koi":998,"lion":1157,"mix":1076,"mochi":1209,"nap":1213,"otter":1323,"peach":777,"prism":1254,"puff":801,"punk":823,"queen":1461,"raven":1152,"rex":1263,"seal":840,"shark":698,"star":665,"twin":1025},"points":[55469,56678],"policy":"ignore_reply","pressure":[0,3,13,30,74,15.4069952305246],"prior_pair":0,"recruits":{"bandit":338,"bat":315,"bird":408,"bubble":289,"cherry":256,"dots":472,"duck":383,"eight":451,"fox":569,"frog":254,"host":472,"howl":347,"jazz":285,"koi":499,"lion":527,"mix":349,"mochi":524,"nap":297,"otter":484,"peach":221,"punk":257,"shark":196,"star":186,"twin":581},"repeat":1954,"reversals":73,"right":"ace","runs":{"0":640},"stale":0,"start_power":{"2":[286,343,11]},"starts":[286,343,11],"steps":[14,14,14,14,14,14],"sticky":365,"sweeps":[1489,1506],"trials":0,"turns":8960,"turns_with_lead":{"hand":[1842,27419,852,142],"other":[7118,84728,2196,356]},"wins":[280,349,11],"wins_from_10":38},"rushK":{"alone":4453,"big":7751,"biggest":[9,14,20,27,53,20.488125],"biggest_lead":{"bandit":90,"bat":37,"bird":142,"bubble":61,"cherry":39,"dots":106,"duck":80,"eight":77,"fox":127,"frog":49,"howl":68,"jazz":65,"koi":1,"lion":2,"mix":104,"mochi":107,"nap":140,"otter":136,"peach":34,"punk":42,"shark":40,"star":45,"twin":8},"boosts":{"bird":299,"fox":1301,"host":1301,"koi":1591,"lion":1213,"nap":414,"prism":979,"seal":537,"twin":1854},"both":{"":67,"host":178,"host+koi":128,"host+koi+lion":11,"host+koi+twin":4,"host+lion":57,"host+lion+twin":12,"host+twin":74,"koi":305,"koi+lion":97,"koi+lion+twin":4,"koi+twin":89,"lion":181,"lion+twin":94,"twin":299},"builds":{"host":[523,236,10,1301],"koi":[727,282,15,1591],"lion":[529,325,9,1213],"nap":[329,166,4,176],"twin":[651,415,14,1854]},"casts":[29896,27357],"choices":4835,"choices_per_show":[0,3,6,10,17,6.04375],"collected":{"0":[2161,18040],"1":[6553,80435],"2":[2390,34684],"3":[96,1542]},"complete":[58,71,86,105,142,87.235],"down_10":444,"draft":{"bandit":15,"bat":3,"bird":3,"bubble":4,"cherry":3,"dots":5,"duck":24,"eight":18,"fox":7,"frog":13,"host":301,"howl":18,"jazz":14,"koi":363,"lion":334,"mix":12,"mochi":59,"nap":17,"otter":9,"peach":5,"punk":3,"shark":6,"star":3,"twin":361},"drought":12,"duets":3149,"endpoints":[33,57,70,85,111,70.44625],"few":4051,"fewbig":2152,"first":1200,"first_role":{"":[22,4,1],"host":[362,142,6],"koi":[401,134,5],"lion":[377,225,8],"twin":[438,281,8]},"flip":142,"gaps":[0,3,14,35,79,16.78875],"held":{"bandit":1494,"bat":1749,"bird":1843,"bubble":1522,"cherry":1502,"dots":1733,"duck":1518,"eight":1785,"fox":2147,"frog":1571,"host":2530,"howl":1511,"jazz":1605,"koi":3431,"lion":2611,"mix":1405,"mochi":1127,"nap":2326,"otter":1681,"peach":1726,"punk":1658,"shark":1533,"star":1628,"twin":3164},"late_flips":204,"leads":{"bandit":566,"bat":467,"bird":675,"bubble":485,"cherry":444,"dots":657,"duck":649,"eight":610,"fox":746,"frog":448,"host":19,"howl":657,"jazz":562,"koi":19,"lion":20,"mix":599,"mochi":787,"nap":414,"otter":622,"peach":441,"punk":481,"shark":375,"star":400,"twin":57},"left":"ace","locked":[188,245],"locked_behind_25":148,"lost_same":0,"maxima":[13,18,22,30,53,23.5375],"n":800,"no_play":67,"offered":{"bandit":1773,"bat":1769,"bird":1909,"bubble":2079,"cherry":1982,"dots":1870,"duck":2196,"eight":1832,"fox":1938,"frog":2026,"host":1786,"howl":1878,"jazz":1951,"koi":1019,"lion":1875,"mix":1765,"mochi":1912,"nap":1800,"otter":1654,"peach":2017,"punk":2101,"shark":2208,"star":2150,"twin":1310},"openings":{"host+koi":[60,67,1],"host+lion":[70,83,3],"host+twin":[61,56,3],"koi+lion":[60,73,3],"koi+twin":[51,71,2],"lion+twin":[76,58,2]},"peaks":{"-":227,"bird+fox":1,"bird+fox+twin":35,"fox":3,"fox+bird":1,"fox+bird+twin":51,"fox+nap":1,"fox+twin":97,"fox+twin+nap":22,"host":197,"host+nap":3,"koi":152,"koi+fox":1,"koi+fox+twin":6,"koi+host":40,"koi+lion":6,"koi+lion+host":1,"koi+lion+prism":25,"koi+lion+prism+host":1,"koi+lion+prism+host+nap":1,"koi+nap":10,"koi+prism":47,"koi+prism+host":7,"koi+prism+nap":3,"koi+seal":7,"koi+seal+host":9,"koi+twin":11,"koi+twin+nap":1,"lion":85,"lion+host":21,"lion+koi":7,"lion+koi+nap":2,"lion+koi+prism":6,"lion+nap":5,"lion+prism":180,"lion+prism+host":29,"lion+prism+nap":9,"nap":22,"prism":51,"prism+host":39,"prism+host+nap":2,"prism+nap":1,"seal":20,"seal+host":20,"seal+host+nap":1,"twin":77,"twin+nap":57},"played_cards":{"bandit":1233,"bat":1164,"bird":1545,"bubble":1082,"cherry":1091,"dots":1579,"duck":1437,"eight":1557,"fox":1852,"frog":1039,"fuzz":1046,"ham":1810,"host":1051,"howl":1486,"jazz":1225,"koi":1465,"lion":1095,"mix":1329,"mochi":1413,"nap":1224,"otter":1462,"peach":1059,"prism":1483,"puff":921,"punk":1122,"queen":1688,"raven":1259,"rex":1361,"seal":1028,"shark":873,"star":931,"twin":1116},"points":[63868,70833],"policy":"rush_koi","pressure":[0,2,13,31,82,15.4007633587786],"prior_pair":0,"recruits":{"bandit":402,"bat":369,"bird":534,"bubble":337,"cherry":342,"dots":552,"duck":576,"eight":596,"fox":720,"frog":349,"host":523,"howl":570,"jazz":443,"koi":727,"lion":530,"mix":411,"mochi":580,"nap":331,"otter":494,"peach":297,"punk":343,"shark":258,"star":265,"twin":651},"repeat":2664,"reversals":94,"right":"ace","runs":{"0":800},"stale":0,"start_power":{"2":[378,408,14]},"starts":[378,408,14],"steps":[14,14,14,14,14,14],"sticky":383,"sweeps":[2320,1595],"trials":7,"turns":11200,"turns_with_lead":{"hand":[2311,32653,919,147],"other":[8889,102048,2355,311]},"wins":[269,517,14],"wins_from_10":36},"rushT":{"alone":4720,"big":7638,"biggest":[9,15,20,28,46,20.6125],"biggest_lead":{"bandit":86,"bat":36,"bird":151,"bubble":60,"cherry":35,"dots":110,"duck":81,"eight":65,"fox":126,"frog":42,"host":2,"howl":66,"jazz":67,"koi":6,"lion":2,"mix":100,"mochi":98,"nap":130,"otter":163,"peach":25,"punk":61,"shark":39,"star":43,"twin":6},"boosts":{"bird":274,"fox":1306,"host":1261,"koi":1204,"lion":1208,"nap":414,"prism":985,"seal":528,"twin":2083},"both":{"":83,"host":203,"host+koi":53,"host+koi+lion":7,"host+koi+twin":9,"host+lion":49,"host+lion+twin":7,"host+twin":118,"koi":204,"koi+lion":78,"koi+lion+twin":3,"koi+twin":101,"lion":240,"lion+twin":91,"twin":354},"builds":{"host":[504,222,12,1261],"koi":[508,284,14,1204],"lion":[549,292,13,1208],"nap":[344,162,5,175],"twin":[755,391,20,2083]},"casts":[27480,28911],"choices":4785,"choices_per_show":[0,3,6,10,15,5.98125],"collected":{"0":[2233,18589],"1":[6719,82370],"2":[2162,31962],"3":[86,1382]},"complete":[54,70,86,106,143,86.845],"down_10":444,"draft":{"bandit":14,"bat":3,"bird":2,"bubble":7,"cherry":3,"dots":7,"duck":19,"eight":18,"fox":14,"frog":13,"host":311,"howl":18,"jazz":12,"koi":275,"lion":348,"mix":11,"mochi":61,"nap":24,"otter":10,"peach":5,"punk":4,"shark":7,"star":3,"twin":411},"drought":12,"duets":3377,"endpoints":[33,56,71,84,111,70.74],"few":4259,"fewbig":2296,"first":1200,"first_role":{"":[32,7,0],"host":[358,150,7],"koi":[353,195,7],"lion":[404,198,12],"twin":[453,230,14]},"flip":141,"gaps":[0,2,13,33,63,16.105],"held":{"bandit":1469,"bat":1764,"bird":1835,"bubble":1557,"cherry":1591,"dots":1759,"duck":1546,"eight":1739,"fox":2298,"frog":1578,"host":2500,"howl":1415,"jazz":1581,"koi":2447,"lion":2759,"mix":1384,"mochi":1128,"nap":2477,"otter":1673,"peach":1784,"punk":1622,"shark":1577,"star":1613,"twin":3704},"late_flips":217,"leads":{"bandit":574,"bat":449,"bird":703,"bubble":517,"cherry":486,"dots":686,"duck":627,"eight":576,"fox":720,"frog":400,"host":22,"howl":598,"jazz":528,"koi":23,"lion":15,"mix":585,"mochi":802,"nap":414,"otter":707,"peach":426,"punk":504,"shark":391,"star":398,"twin":49},"left":"ace","locked":[181,227],"locked_behind_25":130,"lost_same":0,"maxima":[11,18,22,30,46,23.56],"n":800,"no_play":83,"offered":{"bandit":1773,"bat":1799,"bird":1960,"bubble":1991,"cherry":1996,"dots":1903,"duck":2183,"eight":1840,"fox":1838,"frog":2043,"host":1708,"howl":1845,"jazz":1915,"koi":1760,"lion":1756,"mix":1782,"mochi":1904,"nap":1773,"otter":1738,"peach":1933,"punk":2084,"shark":2224,"star":2153,"twin":899},"openings":{"host+koi":[58,69,1],"host+lion":[73,82,1],"host+twin":[54,60,6],"koi+lion":[52,79,5],"koi+twin":[58,64,2],"lion+twin":[66,65,5]},"peaks":{"-":228,"bird+fox":2,"bird+fox+twin":36,"fox":3,"fox+bird":1,"fox+bird+twin":50,"fox+nap":1,"fox+twin":113,"fox+twin+nap":11,"host":218,"host+nap":6,"koi":91,"koi+fox":3,"koi+fox+twin":9,"koi+host":19,"koi+host+nap":2,"koi+lion":3,"koi+lion+host":1,"koi+lion+nap":2,"koi+lion+prism":21,"koi+lion+prism+host":2,"koi+lion+prism+host+nap":1,"koi+lion+prism+nap":3,"koi+nap":11,"koi+prism":40,"koi+prism+host":4,"koi+prism+nap":2,"koi+seal":4,"koi+seal+host":1,"koi+twin":13,"koi+twin+nap":2,"lion":98,"lion+host":13,"lion+host+nap":1,"lion+koi":3,"lion+koi+host":1,"lion+koi+prism":5,"lion+nap":8,"lion+prism":204,"lion+prism+host":28,"lion+prism+nap":7,"nap":29,"prism":53,"prism+host":42,"prism+nap":1,"seal":17,"seal+host":21,"twin":123,"twin+nap":43},"played_cards":{"bandit":1254,"bat":1163,"bird":1577,"bubble":1221,"cherry":1170,"dots":1640,"duck":1365,"eight":1457,"fox":1860,"frog":956,"fuzz":1085,"ham":1791,"host":1010,"howl":1386,"jazz":1153,"koi":1043,"lion":1124,"mix":1298,"mochi":1428,"nap":1289,"otter":1610,"peach":1064,"prism":1493,"puff":956,"punk":1116,"queen":1673,"raven":1292,"rex":1381,"seal":1025,"shark":921,"star":891,"twin":1331},"points":[64865,69438],"policy":"rush_twin","pressure":[0,3,13,29,58,14.7871794871795],"prior_pair":0,"recruits":{"bandit":399,"bat":378,"bird":550,"bubble":411,"cherry":380,"dots":585,"duck":542,"eight":547,"fox":745,"frog":319,"host":504,"howl":521,"jazz":407,"koi":508,"lion":550,"mix":406,"mochi":586,"nap":346,"otter":573,"peach":316,"punk":339,"shark":295,"star":238,"twin":755},"repeat":2703,"reversals":87,"right":"ace","runs":{"0":800},"stale":0,"start_power":{"2":[361,419,20]},"starts":[361,419,20],"steps":[14,14,14,14,14,14],"sticky":457,"sweeps":[1874,1756],"trials":7,"turns":11200,"turns_with_lead":{"hand":[2268,31760,900,131],"other":[8932,102543,2440,319]},"wins":[296,484,20],"wins_from_10":26},"rushH":{"alone":4484,"big":7569,"biggest":[9,14,20,28,51,20.739375],"biggest_lead":{"bandit":92,"bat":35,"bird":122,"bubble":57,"cherry":38,"dots":99,"duck":93,"eight":71,"fox":120,"frog":52,"howl":60,"jazz":64,"koi":1,"lion":2,"mix":107,"mochi":123,"nap":126,"otter":160,"peach":30,"punk":46,"shark":47,"star":47,"twin":8},"boosts":{"bird":267,"fox":1368,"host":1692,"koi":1197,"lion":1176,"nap":412,"prism":962,"seal":527,"twin":1803},"both":{"":75,"host":339,"host+koi":96,"host+koi+lion":11,"host+koi+twin":8,"host+lion":104,"host+lion+twin":7,"host+twin":68,"koi":158,"koi+lion":75,"koi+lion+twin":12,"koi+twin":101,"lion":169,"lion+twin":100,"twin":277},"builds":{"host":[715,262,11,1692],"koi":[520,279,7,1197],"lion":[545,319,8,1176],"nap":[342,183,5,174],"twin":[643,407,11,1803]},"casts":[28873,27971],"choices":4842,"choices_per_show":[0,2,6,10,15,6.0525],"collected":{"0":[2172,18042],"1":[6538,79432],"2":[2375,35151],"3":[115,1834]},"complete":[53,71,86,106,151,87.85625],"down_10":472,"draft":{"bandit":13,"bat":3,"bird":2,"bubble":6,"cherry":4,"dots":6,"duck":23,"eight":15,"fox":12,"frog":9,"host":386,"howl":13,"jazz":11,"koi":270,"lion":343,"mix":12,"mochi":61,"nap":17,"otter":11,"peach":7,"punk":4,"shark":7,"star":2,"twin":363},"drought":9,"duets":3179,"endpoints":[32,55,69,85,111,69.85],"few":4097,"fewbig":2098,"first":1200,"first_role":{"":[22,9,1],"host":[422,131,8],"koi":[341,170,3],"lion":[392,213,6],"twin":[423,265,6]},"flip":136,"gaps":[0,3,15,37,81,18.00625],"held":{"bandit":1586,"bat":1710,"bird":1812,"bubble":1524,"cherry":1531,"dots":1665,"duck":1565,"eight":1694,"fox":2170,"frog":1537,"host":3479,"howl":1415,"jazz":1590,"koi":2433,"lion":2729,"mix":1539,"mochi":1159,"nap":2375,"otter":1731,"peach":1689,"punk":1609,"shark":1564,"star":1590,"twin":3104},"late_flips":207,"leads":{"bandit":581,"bat":451,"bird":639,"bubble":493,"cherry":455,"dots":660,"duck":665,"eight":574,"fox":780,"frog":426,"host":15,"howl":642,"jazz":564,"koi":25,"lion":15,"mix":566,"mochi":823,"nap":412,"otter":648,"peach":435,"punk":480,"shark":392,"star":402,"twin":57},"left":"ace","locked":[200,252],"locked_behind_25":159,"lost_same":0,"maxima":[11,18,23,31,51,23.83875],"n":800,"no_play":75,"offered":{"bandit":1755,"bat":1781,"bird":1934,"bubble":2047,"cherry":2005,"dots":1925,"duck":2185,"eight":1831,"fox":1957,"frog":2101,"host":1041,"howl":1849,"jazz":1962,"koi":1839,"lion":1770,"mix":1690,"mochi":1915,"nap":1770,"otter":1633,"peach":2000,"punk":2147,"shark":2226,"star":2126,"twin":1311},"openings":{"host+koi":[59,66,3],"host+lion":[59,95,2],"host+twin":[48,70,2],"koi+lion":[56,78,2],"koi+twin":[54,69,1],"lion+twin":[69,65,2]},"peaks":{"-":211,"bird+fox":2,"bird+fox+twin":29,"fox":3,"fox+bird+twin":48,"fox+nap":1,"fox+twin":111,"fox+twin+nap":16,"host":297,"host+nap":6,"koi":73,"koi+fox":3,"koi+fox+twin":6,"koi+host":41,"koi+lion":5,"koi+lion+host":1,"koi+lion+nap":1,"koi+lion+prism":35,"koi+lion+prism+host":2,"koi+lion+prism+host+nap":1,"koi+nap":13,"koi+prism":30,"koi+prism+host":13,"koi+prism+nap":2,"koi+seal":5,"koi+twin":6,"koi+twin+nap":1,"lion":77,"lion+host":36,"lion+host+nap":1,"lion+koi":3,"lion+koi+host":1,"lion+koi+nap":1,"lion+koi+prism":5,"lion+koi+prism+host":1,"lion+nap":7,"lion+prism":158,"lion+prism+host":47,"lion+prism+nap":7,"nap":19,"prism":43,"prism+host":56,"prism+host+nap":2,"prism+nap":1,"seal":15,"seal+host":34,"twin":77,"twin+nap":47},"played_cards":{"bandit":1312,"bat":1142,"bird":1496,"bubble":1144,"cherry":1089,"dots":1521,"duck":1447,"eight":1430,"fox":1902,"frog":1024,"fuzz":1079,"ham":1773,"host":1456,"howl":1430,"jazz":1239,"koi":1050,"lion":1125,"mix":1337,"mochi":1470,"nap":1271,"otter":1534,"peach":1077,"prism":1466,"puff":961,"punk":1072,"queen":1620,"raven":1242,"rex":1378,"seal":991,"shark":897,"star":914,"twin":1136},"points":[63970,70489],"policy":"rush_host","pressure":[0,3,14,32,85,16.0989847715736],"prior_pair":0,"recruits":{"bandit":435,"bat":364,"bird":502,"bubble":358,"cherry":340,"dots":523,"duck":562,"eight":539,"fox":751,"frog":358,"host":715,"howl":551,"jazz":454,"koi":520,"lion":546,"mix":410,"mochi":603,"nap":348,"otter":540,"peach":309,"punk":313,"shark":265,"star":251,"twin":643},"repeat":2761,"reversals":78,"right":"ace","runs":{"0":800},"stale":0,"start_power":{"2":[345,443,12]},"starts":[345,443,12],"steps":[14,14,14,14,14,14],"sticky":408,"sweeps":[2021,1676],"trials":7,"turns":11200,"turns_with_lead":{"hand":[2331,32753,923,149],"other":[8869,101706,2396,363]},"wins":[259,529,12],"wins_from_10":36},"rushL":{"alone":4373,"big":7716,"biggest":[9,15,20,28,49,21.141875],"biggest_lead":{"bandit":96,"bat":38,"bird":130,"bubble":55,"cherry":46,"dots":109,"duck":92,"eight":67,"fox":118,"frog":49,"host":2,"howl":72,"jazz":71,"koi":1,"lion":1,"mix":87,"mochi":121,"nap":129,"otter":151,"peach":31,"punk":40,"shark":40,"star":44,"twin":10},"boosts":{"bird":235,"fox":1221,"host":1391,"koi":1177,"lion":1682,"nap":395,"prism":1191,"seal":539,"twin":1772},"both":{"":66,"host":193,"host+koi":64,"host+koi+lion":6,"host+koi+twin":13,"host+lion":110,"host+lion+twin":8,"host+twin":78,"koi":164,"koi+lion":90,"koi+lion+twin":6,"koi+twin":95,"lion":338,"lion+twin":95,"twin":274},"builds":{"host":[515,265,4,1391],"koi":[499,245,7,1177],"lion":[733,347,11,1682],"nap":[348,170,2,169],"twin":[637,375,12,1772]},"casts":[31298,27585],"choices":5044,"choices_per_show":[0,3,6,10,15,6.305],"collected":{"0":[2179,18196],"1":[6602,82354],"2":[2301,34635],"3":[118,1815]},"complete":[59,72,87,106,142,88.52375],"down_10":469,"draft":{"bandit":14,"bat":3,"bird":2,"bubble":7,"cherry":4,"dots":4,"duck":23,"eight":15,"fox":11,"frog":11,"host":309,"howl":15,"jazz":12,"koi":269,"lion":424,"mix":9,"mochi":70,"nap":20,"otter":10,"peach":6,"punk":3,"shark":5,"star":3,"twin":351},"drought":8,"duets":3057,"endpoints":[36,57,72,86,111,71.85875],"few":3976,"fewbig":2033,"first":1200,"first_role":{"":[25,5,0],"host":[361,181,3],"koi":[341,157,5],"lion":[452,202,8],"twin":[421,243,8]},"flip":161,"gaps":[0,3,14,35,79,16.665],"held":{"bandit":1466,"bat":1696,"bird":1773,"bubble":1653,"cherry":1537,"dots":1725,"duck":1482,"eight":1804,"fox":2116,"frog":1561,"host":2513,"howl":1466,"jazz":1586,"koi":2391,"lion":3674,"mix":1426,"mochi":1266,"nap":2430,"otter":1640,"peach":1715,"punk":1620,"shark":1537,"star":1626,"twin":3097},"late_flips":222,"leads":{"bandit":603,"bat":452,"bird":624,"bubble":492,"cherry":449,"dots":655,"duck":652,"eight":611,"fox":705,"frog":446,"host":20,"howl":612,"jazz":586,"koi":25,"lion":11,"mix":579,"mochi":864,"nap":395,"otter":685,"peach":395,"punk":453,"shark":405,"star":420,"twin":61},"left":"ace","locked":[210,241],"locked_behind_25":153,"lost_same":0,"maxima":[11,18,23,31,49,24.13],"n":800,"no_play":66,"offered":{"bandit":1792,"bat":1906,"bird":1900,"bubble":2012,"cherry":2025,"dots":1927,"duck":2176,"eight":1803,"fox":1939,"frog":2015,"host":1804,"howl":1764,"jazz":1943,"koi":1833,"lion":993,"mix":1754,"mochi":1988,"nap":1769,"otter":1763,"peach":1943,"punk":2134,"shark":2166,"star":2131,"twin":1320},"openings":{"host+koi":[63,65,0],"host+lion":[87,68,1],"host+twin":[51,66,3],"koi+lion":[57,75,4],"koi+twin":[51,71,2],"lion+twin":[62,72,2]},"peaks":{"-":196,"bird+fox":2,"bird+fox+twin":26,"fox":1,"fox+bird+twin":42,"fox+nap":1,"fox+twin":98,"fox+twin+nap":19,"host":186,"host+nap":6,"koi":80,"koi+fox":3,"koi+fox+twin":5,"koi+host":31,"koi+lion":8,"koi+lion+nap":1,"koi+lion+prism":28,"koi+lion+prism+host":2,"koi+nap":8,"koi+prism":32,"koi+prism+host":13,"koi+prism+nap":2,"koi+seal":5,"koi+twin":10,"koi+twin+nap":1,"lion":128,"lion+host":43,"lion+koi":4,"lion+koi+prism":9,"lion+nap":7,"lion+prism":259,"lion+prism+host":55,"lion+prism+nap":8,"nap":17,"prism":53,"prism+host":36,"prism+nap":2,"seal":13,"seal+host":18,"seal+nap":1,"twin":85,"twin+nap":56},"played_cards":{"bandit":1305,"bat":1165,"bird":1480,"bubble":1220,"cherry":1106,"dots":1555,"duck":1423,"eight":1585,"fox":1799,"frog":1045,"fuzz":1203,"ham":1917,"host":1094,"howl":1408,"jazz":1294,"koi":1049,"lion":1555,"mix":1303,"mochi":1592,"nap":1297,"otter":1550,"peach":1036,"prism":1694,"puff":957,"punk":1050,"queen":1912,"raven":1463,"rex":1499,"seal":1086,"shark":950,"star":957,"twin":1137},"points":[66313,70687],"policy":"rush_lion","pressure":[0,2,13,32,82,15.5596446700508],"prior_pair":0,"recruits":{"bandit":409,"bat":372,"bird":493,"bubble":407,"cherry":335,"dots":533,"duck":566,"eight":588,"fox":690,"frog":345,"host":515,"howl":515,"jazz":468,"koi":499,"lion":733,"mix":391,"mochi":684,"nap":352,"otter":545,"peach":288,"punk":295,"shark":280,"star":260,"twin":637},"repeat":2658,"reversals":100,"right":"ace","runs":{"0":800},"stale":0,"start_power":{"2":[371,417,12]},"starts":[371,417,12],"steps":[14,14,14,14,14,14],"sticky":357,"sweeps":[2210,1635],"trials":7,"turns":11200,"turns_with_lead":{"hand":[2436,34898,1019,174],"other":[8764,102102,2528,367]},"wins":[322,466,12],"wins_from_10":43}},"bots":{"choice_examples":[{"ace":["howl","lion"],"groove":["otter","koi"],"hand":["otter","howl","peach","frog"],"jam":["otter","mochi"],"seed":3396,"stage":["koi","fox","mochi","lion"]},{"ace":["duck","otter"],"groove":["duck","host"],"hand":["duck","bandit","nap","bubble"],"jam":["bandit","mochi"],"seed":3406,"stage":["koi","host","otter","mochi"]},{"ace":["star","twin"],"groove":["otter","lion"],"hand":["peach","star","otter","nap"],"jam":["otter","bandit"],"seed":3464,"stage":["bandit","lion","bird","twin"]},{"ace":["cherry","twin"],"groove":["cherry","koi"],"hand":["bird","cherry","star","peach"],"jam":["bird","duck"],"seed":3468,"stage":["twin","koi","duck","otter"]}],"deals":360,"different_moves":132,"errors":0,"hidden_tests":1080,"players":{"ace":{"centers":149,"high_us":43497,"leads":{"bandit":14,"bat":10,"bird":11,"bubble":5,"cherry":17,"dots":25,"duck":31,"eight":20,"fox":17,"frog":22,"howl":39,"jazz":25,"mix":14,"mochi":34,"nap":4,"otter":13,"peach":12,"punk":15,"shark":15,"star":17},"takes":{"bandit":10,"bat":4,"bird":7,"bubble":6,"cherry":6,"dots":4,"duck":5,"eight":2,"fox":13,"host":35,"howl":4,"jazz":2,"koi":51,"lion":59,"mix":9,"mochi":11,"nap":5,"otter":11,"peach":3,"punk":2,"shark":2,"star":3,"twin":106},"total_us":8082441},"groove":{"centers":142,"high_us":14201,"leads":{"bandit":24,"bat":13,"bird":6,"bubble":3,"cherry":8,"dots":32,"duck":32,"eight":23,"fox":9,"frog":17,"howl":29,"jazz":24,"mix":19,"mochi":52,"nap":2,"otter":35,"peach":4,"punk":10,"shark":8,"star":10},"takes":{"bandit":7,"bat":10,"bird":11,"bubble":5,"dots":9,"duck":7,"eight":9,"fox":5,"frog":5,"host":26,"howl":4,"jazz":4,"koi":98,"lion":44,"mix":7,"mochi":8,"nap":3,"otter":16,"peach":3,"punk":1,"shark":1,"star":3,"twin":74},"total_us":1650807},"jam":{"centers":141,"high_us":5418,"leads":{"bandit":43,"bat":8,"bird":16,"bubble":6,"cherry":5,"dots":24,"duck":18,"eight":19,"fox":12,"frog":14,"howl":28,"jazz":20,"mix":30,"mochi":43,"nap":3,"otter":40,"peach":5,"punk":9,"shark":9,"star":8},"takes":{"bandit":18,"bat":2,"bird":11,"bubble":6,"cherry":10,"dots":5,"duck":7,"eight":6,"fox":11,"frog":3,"host":76,"howl":8,"jazz":7,"koi":28,"lion":44,"mix":17,"mochi":13,"nap":6,"otter":30,"peach":6,"punk":2,"shark":1,"star":2,"twin":41},"total_us":597070}},"same_move":57,"same_recruit":109,"seed":3360},"branches":{"bot":"groove","n":600,"rows":{"1-9":{"draw":2,"examples":[[2203,[47,50],10,"otter","bat",[70,87],[73,69]],[2205,[47,52],10,"eight","peach",[64,79],[76,75]],[2212,[70,75],10,"mochi","eight",[98,109],[107,95]]],"lead":20,"partner":54,"positions":238,"unchanged":71,"won":91},"10-19":{"draw":4,"examples":[[2220,[67,56],11,"jazz","mix",[98,90],[86,102]],[2227,[73,54],11,"star","cherry",[91,80],[83,85]],[2277,[53,66],10,"bat","peach",[73,87],[98,84]]],"lead":7,"partner":23,"positions":198,"unchanged":127,"won":37},"20+":{"draw":1,"examples":[[2306,[61,82],12,"howl","otter",[96,99],[103,98]],[2309,[46,67],10,"bat","bird",[70,93],[86,68]],[2331,[65,45],11,"koi","mochi",[101,72],[70,71]]],"lead":0,"partner":10,"positions":157,"unchanged":140,"won":6},"tied":{"draw":0,"examples":[],"lead":0,"partner":0,"positions":7,"unchanged":0,"won":0}},"start":2201,"trials":0},"fork":{"ace":{"branches":[[{"backup":[],"coins":[],"guests":["raven"],"hearts":[51,45],"lead":"nap","partner":"bandit","starring":["host"],"voices":3},{"backup":[],"coins":[["eight",false]],"guests":[],"hearts":[51,51],"lead":"duck","partner":"nap","starring":[],"voices":4},{"backup":["dots"],"coins":[["dots",false],["dots",true],["ham",false]],"guests":["fuzz","raven","ham"],"hearts":[74,51],"lead":"bandit","partner":"duck","starring":["koi","host"],"voices":9},{"backup":[],"coins":[],"guests":[],"hearts":[74,63],"lead":"nap","partner":"fox","starring":["fox","twin"],"voices":2},{"backup":[],"coins":[["dots",true]],"guests":[],"hearts":[84,62],"lead":"duck","partner":"nap","starring":[],"voices":4},{"backup":[],"coins":[["otter",false],["bat",true]],"guests":[],"hearts":[82,72],"lead":"otter","partner":"duck","starring":[],"voices":5}]],"initial":["koi","dots","nap","host"],"known":["twin","mix","otter"],"seed":817475,"stage":["cherry","bandit","eight","bird"],"start":[45,45]},"groove":{"branches":[[{"backup":[],"coins":[],"guests":[],"hearts":[72,57],"lead":"lion","partner":"fox","starring":["fox"],"voices":2},{"backup":[],"coins":[],"guests":[],"hearts":[72,65],"lead":"host","partner":"cherry","starring":["twin"],"voices":2}],[{"backup":[],"coins":[["dots",false]],"guests":[],"hearts":[72,57],"lead":"dots","partner":"fox","starring":["fox"],"voices":2},{"backup":[],"coins":[["dots",true]],"guests":[],"hearts":[72,71],"lead":"host","partner":"dots","starring":["twin"],"voices":2}],[{"backup":[],"coins":[["otter",false]],"guests":[],"hearts":[72,57],"lead":"otter","partner":"fox","starring":["fox"],"voices":2},{"backup":["koi"],"coins":[["otter",true]],"guests":["fuzz","prism"],"hearts":[72,77],"lead":"duck","partner":"otter","starring":["prism","host"],"voices":8}],[{"backup":[],"coins":[["dots",false]],"guests":[],"hearts":[71,57],"lead":"dots","partner":"shark","starring":[],"voices":3},{"backup":[],"coins":[["dots",true]],"guests":[],"hearts":[71,71],"lead":"host","partner":"dots","starring":["twin"],"voices":2}]],"initial":["dots","lion","bandit","otter"],"known":["koi","host","twin","duck"],"seed":817498,"stage":["shark","cherry","punk","fox"],"start":[66,57]},"jam":{"branches":[[{"backup":["nap","host","twin"],"coins":[],"guests":["fuzz"],"hearts":[47,53],"lead":"bandit","partner":"shark","starring":["host"],"voices":7},{"backup":[],"coins":[],"guests":["queen"],"hearts":[47,62],"lead":"star","partner":"cherry","starring":[],"voices":4},{"backup":[],"coins":[],"guests":["rex"],"hearts":[57,59],"lead":"shark","partner":"mix","starring":["host"],"voices":4},{"backup":[],"coins":[["dots",false]],"guests":[],"hearts":[56,63],"lead":"peach","partner":"shark","starring":[],"voices":3},{"backup":[],"coins":[],"guests":["rex","raven","queen"],"hearts":[76,60],"lead":"mix","partner":"bird","starring":["host"],"voices":5},{"backup":[],"coins":[["bat",false]],"guests":["rex"],"hearts":[73,67],"lead":"shark","partner":"bat","starring":[],"voices":4}]],"initial":["bandit","host","twin","nap"],"known":["peach","star","lion","frog"],"seed":817513,"stage":["fox","otter","shark","mochi"],"start":[29,53]}},"sets":[{"end":[69,66],"peak":{"lead":"otter","n":19,"partner":"bandit","turn":2},"rival":"groove","seats":["koi","fox","mochi","lion"],"seed":3396,"steps":[{"guests":[],"held":["otter","howl","peach","frog"],"lead":"frog","partner":"koi","score":[3,0],"support":[],"voices":3,"who":0},{"guests":["raven","queen","rex"],"held":["mix","cherry","bandit","bubble"],"lead":"bandit","partner":"mochi","score":[0,19],"support":[],"voices":8,"who":1},{"guests":["ham","rex","puff"],"held":["otter","howl","peach","koi"],"lead":"otter","partner":"bandit","score":[19,16],"support":[],"voices":7,"who":0},{"guests":["seal"],"held":["mix","cherry","mochi","bubble"],"lead":"mochi","partner":"bat","score":[19,31],"support":["seal"],"voices":6,"who":1},{"guests":["raven"],"held":["bandit","howl","peach","koi"],"lead":"howl","partner":"host","score":[29,30],"support":[],"voices":9,"who":0},{"guests":["seal"],"held":["mix","cherry","bat","bubble"],"lead":"mix","partner":"dots","score":[29,42],"support":["seal"],"voices":3,"who":1},{"guests":["seal"],"held":["bandit","host","peach","koi"],"lead":"bandit","partner":"twin","score":[39,42],"support":["seal","host"],"voices":3,"who":0},{"guests":["prism"],"held":["dots","cherry","bat","bubble"],"lead":"bat","partner":"bandit","score":[37,47],"support":[],"voices":3,"who":1},{"guests":[],"held":["twin","host","peach","koi"],"lead":"peach","partner":"fox","score":[51,46],"support":["fox","twin"],"voices":2,"who":0},{"guests":["prism"],"held":["dots","cherry","bandit","bubble"],"lead":"bandit","partner":"peach","score":[50,50],"support":[],"voices":3,"who":1},{"guests":["fuzz"],"held":["twin","host","fox","koi"],"lead":"koi","partner":"bandit","score":[57,50],"support":["host"],"voices":4,"who":0},{"guests":[],"held":["dots","cherry","peach","bubble"],"lead":"bubble","partner":"koi","score":[57,55],"support":[],"voices":2,"who":1},{"guests":[],"held":["twin","shark","fox","bandit"],"lead":"fox","partner":"bubble","score":[69,55],"support":["fox","twin"],"voices":2,"who":0},{"guests":[],"held":["dots","cherry","peach","koi"],"lead":"dots","partner":"fox","score":[69,66],"support":["koi","fox"],"voices":2,"who":1}],"watch":false},{"end":[76,96],"peak":{"lead":"nap","n":32,"partner":"cherry","turn":13},"rival":"ace","seats":["host","lion","mix","fox"],"seed":376813,"steps":[{"guests":["queen"],"held":["punk","duck","otter","dots"],"lead":"duck","partner":"lion","score":[0,8],"support":[],"voices":5,"who":1},{"guests":[],"held":["star","nap","shark","jazz"],"lead":"jazz","partner":"bird","score":[4,8],"support":[],"voices":4,"who":0},{"guests":["prism","queen"],"held":["punk","lion","otter","dots"],"lead":"punk","partner":"howl","score":[4,25],"support":[],"voices":9,"who":1},{"guests":[],"held":["star","nap","shark","bird"],"lead":"shark","partner":"koi","score":[7,25],"support":[],"voices":3,"who":0},{"guests":["queen","fuzz","raven","prism","ham"],"held":["howl","lion","otter","dots"],"lead":"howl","partner":"bandit","score":[5,45],"support":["lion","prism"],"voices":11,"who":1},{"guests":[],"held":["star","nap","koi","bird"],"lead":"star","partner":"twin","score":[10,45],"support":[],"voices":5,"who":0},{"guests":[],"held":["bandit","lion","peach","dots"],"lead":"peach","partner":"otter","score":[9,48],"support":[],"voices":2,"who":1},{"guests":[],"held":["twin","nap","koi","bird"],"lead":"bird","partner":"cherry","score":[21,48],"support":["twin"],"voices":2,"who":0},{"guests":["fuzz","ham","queen","raven","puff","prism","rex","seal"],"held":["bandit","lion","otter","dots"],"lead":"otter","partner":"frog","score":[21,71],"support":["lion","prism"],"voices":16,"who":1},{"guests":[],"held":["twin","nap","koi","cherry"],"lead":"cherry","partner":"bubble","score":[35,71],"support":["twin"],"voices":2,"who":0},{"guests":["raven","queen"],"held":["star","lion","frog","dots"],"lead":"frog","partner":"shark","score":[35,83],"support":["lion"],"voices":7,"who":1},{"guests":[],"held":["twin","nap","koi","bubble"],"lead":"bubble","partner":"host","score":[45,83],"support":["twin"],"voices":2,"who":0},{"guests":["puff","queen","ham","raven"],"held":["star","lion","shark","dots"],"lead":"shark","partner":"mix","score":[44,96],"support":["lion"],"voices":9,"who":1},{"guests":[],"held":["twin","nap","koi","host"],"lead":"nap","partner":"cherry","score":[76,96],"support":["twin"],"voices":2,"who":0}],"watch":false},{"end":[129,73],"peak":{"lead":"otter","n":47,"partner":"bird","turn":12},"rival":"jam","seats":["koi","nap","duck","twin"],"seed":501278,"steps":[{"guests":[],"held":["howl","punk","star","otter"],"lead":"howl","partner":"koi","score":[5,0],"support":[],"voices":5,"who":0},{"guests":["raven"],"held":["bandit","frog","mochi","bat"],"lead":"mochi","partner":"lion","score":[2,12],"support":[],"voices":9,"who":1},{"guests":["prism","rex"],"held":["koi","punk","star","otter"],"lead":"punk","partner":"eight","score":[24,9],"support":["koi","prism"],"voices":10,"who":0},{"guests":["queen","rex"],"held":["bandit","frog","lion","bat"],"lead":"bandit","partner":"duck","score":[21,21],"support":[],"voices":6,"who":1},{"guests":["prism"],"held":["koi","eight","star","otter"],"lead":"star","partner":"howl","score":[36,21],"support":["koi","prism"],"voices":6,"who":0},{"guests":["fuzz","ham"],"held":["duck","frog","lion","bat"],"lead":"duck","partner":"peach","score":[33,38],"support":["lion"],"voices":8,"who":1},{"guests":["rex"],"held":["koi","eight","howl","otter"],"lead":"eight","partner":"mix","score":[48,35],"support":["koi"],"voices":6,"who":0},{"guests":["queen","rex"],"held":["peach","frog","lion","bird"],"lead":"bird","partner":"eight","score":[45,53],"support":["lion"],"voices":7,"who":1},{"guests":["queen","ham","puff"],"held":["koi","mix","howl","otter"],"lead":"howl","partner":"host","score":[59,53],"support":["koi"],"voices":11,"who":0},{"guests":[],"held":["peach","frog","lion","eight"],"lead":"eight","partner":"punk","score":[59,55],"support":[],"voices":2,"who":1},{"guests":["raven","ham","queen"],"held":["koi","mix","host","otter"],"lead":"mix","partner":"bandit","score":[82,55],"support":["host"],"voices":5,"who":0},{"guests":["queen"],"held":["peach","frog","lion","punk"],"lead":"frog","partner":"mix","score":[82,62],"support":[],"voices":4,"who":1},{"guests":["raven","prism","puff","fuzz","ham","queen","rex"],"held":["koi","bandit","host","otter"],"lead":"otter","partner":"bird","score":[129,62],"support":["koi","prism","host"],"voices":13,"who":0},{"guests":["seal"],"held":["peach","mix","lion","punk"],"lead":"mix","partner":"jazz","score":[129,73],"support":["seal"],"voices":4,"who":1}],"watch":false},{"end":[66,68],"peak":{"lead":"fox","n":18,"partner":"bubble","turn":2},"rival":"jam","seats":["otter","cherry","koi","twin"],"seed":96085,"steps":[{"guests":[],"held":["bat","fox","peach","jazz"],"lead":"jazz","partner":"twin","score":[3,0],"support":[],"voices":3,"who":0},{"guests":[],"held":["star","shark","punk","bird"],"lead":"star","partner":"koi","score":[3,5],"support":[],"voices":3,"who":1},{"guests":[],"held":["bat","fox","peach","twin"],"lead":"fox","partner":"bubble","score":[21,5],"support":["fox","twin"],"voices":2,"who":0},{"guests":[],"held":["koi","shark","punk","bird"],"lead":"bird","partner":"fox","score":[21,15],"support":["bird","fox"],"voices":2,"who":1},{"guests":[],"held":["bat","bubble","peach","twin"],"lead":"peach","partner":"lion","score":[27,14],"support":["twin"],"voices":2,"who":0},{"guests":[],"held":["koi","shark","punk","fox"],"lead":"shark","partner":"frog","score":[26,22],"support":[],"voices":5,"who":1},{"guests":["ham"],"held":["bat","bubble","lion","twin"],"lead":"bat","partner":"bandit","score":[37,20],"support":[],"voices":3,"who":0},{"guests":[],"held":["koi","frog","punk","fox"],"lead":"punk","partner":"eight","score":[37,28],"support":["koi"],"voices":5,"who":1},{"guests":["ham","puff","raven","prism","fuzz"],"held":["bandit","bubble","lion","twin"],"lead":"bandit","partner":"duck","score":[55,28],"support":["lion","prism"],"voices":11,"who":0},{"guests":["fuzz","ham"],"held":["koi","frog","eight","fox"],"lead":"eight","partner":"bandit","score":[55,41],"support":["koi"],"voices":8,"who":1},{"guests":["prism","raven"],"held":["duck","shark","lion","twin"],"lead":"duck","partner":"otter","score":[63,39],"support":[],"voices":6,"who":0},{"guests":["ham","rex"],"held":["koi","cherry","bandit","fox"],"lead":"bandit","partner":"duck","score":[60,59],"support":["koi"],"voices":9,"who":1},{"guests":["ham"],"held":["otter","shark","lion","twin"],"lead":"shark","partner":"bandit","score":[67,59],"support":[],"voices":4,"who":0},{"guests":[],"held":["koi","cherry","duck","fox"],"lead":"duck","partner":"jazz","score":[66,68],"support":[],"voices":5,"who":1}],"watch":true},{"end":[92,76],"peak":{"lead":"nap","n":22,"partner":"punk","turn":6},"rival":"groove","seats":["mix","koi","lion","otter"],"seed":420517,"steps":[{"guests":["queen"],"held":["bubble","bandit","howl","nap"],"lead":"howl","partner":"lion","score":[8,0],"support":[],"voices":5,"who":0},{"guests":["puff","fuzz"],"held":["bat","shark","bird","duck"],"lead":"bird","partner":"otter","score":[6,10],"support":[],"voices":8,"who":1},{"guests":["ham"],"held":["bubble","bandit","lion","nap"],"lead":"bandit","partner":"twin","score":[9,10],"support":[],"voices":3,"who":0},{"guests":["prism","queen","puff"],"held":["mochi","shark","otter","duck"],"lead":"mochi","partner":"dots","score":[8,34],"support":["prism"],"voices":11,"who":1},{"guests":[],"held":["bubble","twin","lion","nap"],"lead":"bubble","partner":"koi","score":[18,34],"support":["twin"],"voices":2,"who":0},{"guests":["fuzz","puff"],"held":["dots","shark","otter","duck"],"lead":"otter","partner":"frog","score":[18,42],"support":[],"voices":8,"who":1},{"guests":[],"held":["koi","twin","lion","nap"],"lead":"nap","partner":"punk","score":[40,42],"support":["twin"],"voices":2,"who":0},{"guests":[],"held":["dots","shark","frog","eight"],"lead":"eight","partner":"host","score":[40,49],"support":[],"voices":5,"who":1},{"guests":["seal","prism","ham","fuzz"],"held":["koi","twin","lion","punk"],"lead":"punk","partner":"eight","score":[57,49],"support":["koi","lion","prism"],"voices":10,"who":0},{"guests":[],"held":["dots","shark","frog","host"],"lead":"dots","partner":"fox","score":[57,55],"support":["fox"],"voices":2,"who":1},{"guests":["seal","prism"],"held":["koi","peach","lion","eight"],"lead":"peach","partner":"howl","score":[74,54],"support":["koi","lion","prism"],"voices":7,"who":0},{"guests":["prism"],"held":["fox","shark","frog","host"],"lead":"shark","partner":"jazz","score":[73,63],"support":["host"],"voices":5,"who":1},{"guests":["fuzz","prism","queen","ham"],"held":["koi","howl","lion","eight"],"lead":"eight","partner":"otter","score":[92,61],"support":["koi","lion","prism"],"voices":10,"who":0},{"guests":["queen"],"held":["fox","jazz","frog","host"],"lead":"jazz","partner":"bird","score":[92,76],"support":["host"],"voices":9,"who":1}],"watch":true},{"end":[82,68],"peak":{"lead":"bird","n":24,"partner":"dots","turn":4},"rival":"ace","seats":["host","koi","shark","fox"],"seed":89306,"steps":[{"guests":[],"held":["frog","howl","bird","otter"],"lead":"howl","partner":"koi","score":[4,0],"support":[],"voices":4,"who":0},{"guests":[],"held":["bubble","star","duck","punk"],"lead":"duck","partner":"nap","score":[3,6],"support":[],"voices":5,"who":1},{"guests":["queen","prism"],"held":["frog","koi","bird","otter"],"lead":"otter","partner":"twin","score":[10,6],"support":["koi"],"voices":4,"who":0},{"guests":["prism","queen","puff"],"held":["bubble","star","nap","punk"],"lead":"star","partner":"bandit","score":[10,21],"support":["prism"],"voices":8,"who":1},{"guests":[],"held":["frog","koi","bird","twin"],"lead":"bird","partner":"dots","score":[34,21],"support":["koi","twin"],"voices":2,"who":0},{"guests":["queen","ham"],"held":["bubble","bandit","nap","punk"],"lead":"bandit","partner":"howl","score":[34,30],"support":[],"voices":6,"who":1},{"guests":[],"held":["frog","koi","dots","twin"],"lead":"dots","partner":"bat","score":[48,30],"support":["koi","twin"],"voices":2,"who":0},{"guests":[],"held":["bubble","howl","nap","punk"],"lead":"howl","partner":"dots","score":[47,41],"support":[],"voices":5,"who":1},{"guests":["prism","raven"],"held":["frog","koi","bat","twin"],"lead":"frog","partner":"lion","score":[58,41],"support":["koi","prism"],"voices":7,"who":0},{"guests":["ham"],"held":["bubble","dots","nap","punk"],"lead":"bubble","partner":"frog","score":[58,48],"support":[],"voices":4,"who":1},{"guests":[],"held":["lion","koi","bat","twin"],"lead":"bat","partner":"bird","score":[70,44],"support":["twin"],"voices":2,"who":0},{"guests":[],"held":["frog","dots","nap","punk"],"lead":"nap","partner":"fox","score":[70,58],"support":["fox"],"voices":2,"who":1},{"guests":[],"held":["lion","koi","bird","twin"],"lead":"bird","partner":"cherry","score":[82,58],"support":["twin"],"voices":2,"who":0},{"guests":[],"held":["frog","dots","fox","punk"],"lead":"fox","partner":"bird","score":[82,68],"support":["fox","bird"],"voices":2,"who":1}],"watch":true}],"tested":{"rules":634841,"games":1456,"hands":43,"ui":49,"highlight":19,"actors":32,"rematch":19},"notes":{"before":[["groove",385124,45,39],["ace",725168,44,40],["jam",561409,41,44],["groove",445002,38,45],["ace",154333,44,38],["jam",514021,44,34]]},"redos":[{"end":[74,81],"peak":{"lead":"nap","n":26,"partner":"bubble","turn":9},"rival":"ace","seats":["host","lion","mix","fox"],"seed":376813,"steps":[{"guests":["queen"],"held":["punk","duck","otter","dots"],"lead":"duck","partner":"lion","score":[0,8],"support":[],"voices":5,"who":1},{"guests":[],"held":["star","nap","shark","jazz"],"lead":"jazz","partner":"bird","score":[4,8],"support":[],"voices":4,"who":0},{"guests":["prism","queen"],"held":["punk","lion","otter","dots"],"lead":"punk","partner":"howl","score":[4,25],"support":[],"voices":9,"who":1},{"guests":[],"held":["star","nap","shark","bird"],"lead":"shark","partner":"koi","score":[7,25],"support":[],"voices":3,"who":0},{"guests":["queen","fuzz","raven","prism","ham"],"held":["howl","lion","otter","dots"],"lead":"howl","partner":"bandit","score":[5,45],"support":["lion","prism"],"voices":11,"who":1},{"guests":[],"held":["star","nap","koi","bird"],"lead":"star","partner":"twin","score":[10,45],"support":[],"voices":5,"who":0},{"guests":[],"held":["bandit","lion","peach","dots"],"lead":"peach","partner":"otter","score":[9,48],"support":[],"voices":2,"who":1},{"guests":[],"held":["twin","nap","koi","bird"],"lead":"bird","partner":"cherry","score":[21,48],"support":["twin"],"voices":2,"who":0},{"guests":["fuzz","ham","queen","raven","puff","prism","rex","seal"],"held":["bandit","lion","otter","dots"],"lead":"otter","partner":"frog","score":[21,71],"support":["lion","prism"],"voices":16,"who":1},{"guests":[],"held":["twin","nap","koi","cherry"],"lead":"nap","partner":"bubble","score":[47,71],"support":["twin"],"voices":2,"who":0},{"guests":["raven","queen"],"held":["star","lion","frog","dots"],"lead":"frog","partner":"shark","score":[47,81],"support":["lion"],"voices":7,"who":1},{"guests":["puff","queen"],"held":["twin","bubble","koi","cherry"],"lead":"bubble","partner":"mix","score":[59,81],"support":[],"voices":6,"who":0},{"guests":[],"held":["star","lion","shark","dots"],"lead":"shark","partner":"fox","score":[59,84],"support":[],"voices":3,"who":1},{"guests":["raven","rex"],"held":["twin","mix","koi","cherry"],"lead":"mix","partner":"eight","score":[74,81],"support":["koi"],"voices":10,"who":0}],"watch":false},{"end":[63,89],"peak":{"lead":"nap","n":14,"partner":"bird","turn":7},"rival":"ace","seats":["host","lion","mix","fox"],"seed":376813,"steps":[{"guests":["queen"],"held":["punk","duck","otter","dots"],"lead":"duck","partner":"lion","score":[0,8],"support":[],"voices":5,"who":1},{"guests":[],"held":["star","nap","shark","jazz"],"lead":"star","partner":"eight","score":[4,8],"support":[],"voices":4,"who":0},{"guests":["ham","raven","queen","prism"],"held":["punk","lion","otter","dots"],"lead":"punk","partner":"howl","score":[4,41],"support":["lion","prism"],"voices":12,"who":1},{"guests":["fuzz"],"held":["eight","nap","shark","jazz"],"lead":"jazz","partner":"koi","score":[12,41],"support":[],"voices":6,"who":0},{"guests":["seal","prism","queen"],"held":["howl","lion","otter","dots"],"lead":"howl","partner":"bird","score":[12,56],"support":["lion","prism"],"voices":8,"who":1},{"guests":[],"held":["eight","nap","frog","koi"],"lead":"eight","partner":"host","score":[18,55],"support":["koi"],"voices":5,"who":0},{"guests":["seal","prism"],"held":["bird","lion","otter","dots"],"lead":"bird","partner":"eight","score":[18,68],"support":["lion","prism"],"voices":7,"who":1},{"guests":[],"held":["host","nap","frog","koi"],"lead":"nap","partner":"bird","score":[32,68],"support":[],"voices":2,"who":0},{"guests":["seal","fuzz","raven"],"held":["eight","lion","otter","dots"],"lead":"eight","partner":"mix","score":[32,77],"support":["lion"],"voices":9,"who":1},{"guests":[],"held":["host","bird","frog","koi"],"lead":"frog","partner":"eight","score":[40,76],"support":["koi"],"voices":5,"who":0},{"guests":[],"held":["mix","lion","punk","dots"],"lead":"punk","partner":"star","score":[40,83],"support":[],"voices":4,"who":1},{"guests":[],"held":["host","bird","eight","koi"],"lead":"eight","partner":"punk","score":[51,83],"support":[],"voices":8,"who":0},{"guests":[],"held":["mix","lion","star","dots"],"lead":"dots","partner":"fox","score":[51,89],"support":["fox"],"voices":2,"who":1},{"guests":[],"held":["host","bird","punk","koi"],"lead":"bird","partner":"dots","score":[63,89],"support":["koi"],"voices":2,"who":0}],"watch":false},{"end":[63,62],"peak":{"lead":"duck","n":14,"partner":"mix","turn":13},"rival":"ace","seats":["host","lion","mix","fox"],"seed":376813,"steps":[{"guests":["queen"],"held":["punk","duck","otter","dots"],"lead":"duck","partner":"lion","score":[0,8],"support":[],"voices":5,"who":1},{"guests":[],"held":["star","nap","shark","jazz"],"lead":"shark","partner":"fox","score":[6,8],"support":["fox"],"voices":2,"who":0},{"guests":[],"held":["punk","lion","otter","dots"],"lead":"dots","partner":"eight","score":[6,15],"support":[],"voices":2,"who":1},{"guests":[],"held":["star","nap","fox","jazz"],"lead":"fox","partner":"bird","score":[16,15],"support":["fox","bird"],"voices":2,"who":0},{"guests":[],"held":["punk","lion","otter","eight"],"lead":"eight","partner":"bat","score":[14,19],"support":[],"voices":2,"who":1},{"guests":["prism"],"held":["star","nap","bird","jazz"],"lead":"star","partner":"howl","score":[24,19],"support":["prism"],"voices":6,"who":0},{"guests":["rex","prism"],"held":["punk","lion","otter","bat"],"lead":"punk","partner":"star","score":[19,35],"support":[],"voices":8,"who":1},{"guests":[],"held":["howl","nap","bird","jazz"],"lead":"jazz","partner":"duck","score":[32,35],"support":[],"voices":5,"who":0},{"guests":["queen","prism","fuzz","raven"],"held":["star","lion","otter","bat"],"lead":"star","partner":"frog","score":[32,52],"support":["lion","prism"],"voices":10,"who":1},{"guests":[],"held":["howl","nap","bird","duck"],"lead":"nap","partner":"koi","score":[42,52],"support":[],"voices":2,"who":0},{"guests":[],"held":["frog","lion","fox","bat"],"lead":"frog","partner":"nap","score":[42,55],"support":[],"voices":3,"who":1},{"guests":["prism","puff"],"held":["howl","koi","bird","duck"],"lead":"bird","partner":"bandit","score":[51,54],"support":[],"voices":6,"who":0},{"guests":[],"held":["nap","lion","fox","bat"],"lead":"lion","partner":"jazz","score":[49,62],"support":[],"voices":6,"who":1},{"guests":["ham"],"held":["howl","koi","bandit","duck"],"lead":"duck","partner":"mix","score":[63,62],"support":[],"voices":5,"who":0}],"watch":false}]}
+{
+  "studies": {
+    "live": {
+      "n": 4608,
+      "left": 2333,
+      "first": 2201,
+      "turns": 10.81,
+      "plays": 135699,
+      "stage": 39956,
+      "other": 15591,
+      "neutral": 4391,
+      "refills": 0,
+      "behind15": 975,
+      "behind10": 2275,
+      "high": 3643,
+      "median_peak": 23.0,
+      "median_gap": 12.0
+    },
+    "stock": {
+      "n": 2304,
+      "left": 1140,
+      "first": 1082,
+      "turns": 10.76,
+      "plays": 66811,
+      "stage": 19702,
+      "other": 7760,
+      "neutral": 2210,
+      "refills": 0,
+      "behind15": 456,
+      "behind10": 1151,
+      "high": 1845,
+      "median_peak": 23.0,
+      "median_gap": 13.0
+    },
+    "curve": {
+      "n": 2304,
+      "left": 873,
+      "first": 1103,
+      "turns": 11.05,
+      "plays": 67703,
+      "stage": 20031,
+      "other": 7507,
+      "neutral": 2178,
+      "refills": 0,
+      "behind15": 408,
+      "behind10": 1036,
+      "high": 1701,
+      "median_peak": 22.0,
+      "median_gap": 13.0
+    },
+    "speed": {
+      "n": 2304,
+      "left": 1900,
+      "first": 1092,
+      "turns": 11.27,
+      "plays": 67364,
+      "stage": 19938,
+      "other": 8344,
+      "neutral": 2189,
+      "refills": 0,
+      "behind15": 281,
+      "behind10": 730,
+      "high": 1592,
+      "median_peak": 22.0,
+      "median_gap": 16.0
+    },
+    "point": {
+      "n": 1152,
+      "left": 1031,
+      "first": 559,
+      "turns": 11.31,
+      "plays": 31184,
+      "stage": 8384,
+      "other": 3512,
+      "neutral": 1104,
+      "refills": 0,
+      "behind15": 112,
+      "behind10": 314,
+      "high": 778,
+      "median_peak": 21.0,
+      "median_gap": 20.0
+    },
+    "casual": {
+      "n": 1152,
+      "left": 877,
+      "first": 561,
+      "turns": 11.3,
+      "plays": 33977,
+      "stage": 10203,
+      "other": 4285,
+      "neutral": 1185,
+      "refills": 0,
+      "behind15": 150,
+      "behind10": 392,
+      "high": 804,
+      "median_peak": 22.0,
+      "median_gap": 15.0
+    },
+    "expert": {
+      "n": 1152,
+      "left": 662,
+      "first": 564,
+      "turns": 10.48,
+      "plays": 33466,
+      "stage": 9897,
+      "other": 3828,
+      "neutral": 1075,
+      "refills": 0,
+      "behind15": 226,
+      "behind10": 557,
+      "high": 925,
+      "median_peak": 23.0,
+      "median_gap": 13.0
+    },
+    "planner": {
+      "n": 1152,
+      "left": 717,
+      "first": 551,
+      "turns": 10.33,
+      "plays": 33067,
+      "stage": 9339,
+      "other": 3662,
+      "neutral": 1004,
+      "refills": 0,
+      "behind15": 224,
+      "behind10": 516,
+      "high": 916,
+      "median_peak": 23.0,
+      "median_gap": 13.0
+    },
+    "pro": {
+      "n": 576,
+      "left": 287,
+      "first": 271,
+      "turns": 10.22,
+      "plays": 16781,
+      "stage": 4910,
+      "other": 1839,
+      "neutral": 520,
+      "refills": 0,
+      "behind15": 137,
+      "behind10": 304,
+      "high": 488,
+      "median_peak": 24.0,
+      "median_gap": 14.0
+    }
+  },
+  "plan": {
+    "live": [
+      2304,
+      34560,
+      "groove",
+      "groove",
+      "leads"
+    ],
+    "stock": [
+      1152,
+      34560,
+      "groove",
+      "groove",
+      "base"
+    ],
+    "curve": [
+      1152,
+      34560,
+      "groove",
+      "groove",
+      "curve"
+    ],
+    "speed": [
+      1152,
+      34560,
+      "groove",
+      "efficient",
+      "base"
+    ],
+    "point": [
+      576,
+      34560,
+      "groove",
+      "rush_now",
+      "base"
+    ],
+    "casual": [
+      576,
+      34560,
+      "groove",
+      "chill",
+      "base"
+    ],
+    "expert": [
+      576,
+      34560,
+      "ace",
+      "groove",
+      "base"
+    ],
+    "planner": [
+      576,
+      34560,
+      "ace",
+      "planner",
+      "base"
+    ],
+    "pro": [
+      288,
+      34560,
+      "ace",
+      "ace",
+      "base"
+    ]
+  },
+  "swap_plan": {
+    "summer": [
+      576,
+      72000,
+      "groove",
+      "groove",
+      "lead_summer"
+    ],
+    "sun": [
+      576,
+      72000,
+      "groove",
+      "groove",
+      "lead_sun"
+    ],
+    "dj": [
+      576,
+      72000,
+      "groove",
+      "groove",
+      "lead_dj"
+    ],
+    "snow": [
+      576,
+      72000,
+      "groove",
+      "groove",
+      "lead_snow"
+    ]
+  },
+  "decks": {
+    "rush": {
+      "wins": 791,
+      "n": 1536,
+      "p": 15.17,
+      "s": 5.0,
+      "d": 2.49,
+      "skill": 0.71,
+      "best": 20.49,
+      "reply": 2.66,
+      "borrowed": 1.54,
+      "draw": 0.15,
+      "many": 4.75
+    },
+    "radio": {
+      "wins": 788,
+      "n": 1536,
+      "p": 15.98,
+      "s": 3.02,
+      "d": 7.66,
+      "skill": 1.12,
+      "best": 22.6,
+      "reply": 2.25,
+      "borrowed": 1.43,
+      "draw": 1.86,
+      "many": 4.98
+    },
+    "curtain": {
+      "wins": 800,
+      "n": 1536,
+      "p": 14.6,
+      "s": 4.63,
+      "d": 2.22,
+      "skill": 1.41,
+      "best": 19.47,
+      "reply": 2.58,
+      "borrowed": 2.02,
+      "draw": 0.52,
+      "many": 3.67
+    },
+    "late": {
+      "wins": 721,
+      "n": 1536,
+      "p": 14.26,
+      "s": 5.23,
+      "d": 3.25,
+      "skill": 1.26,
+      "best": 18.69,
+      "reply": 3.29,
+      "borrowed": 2.18,
+      "draw": 0.85,
+      "many": 4.03
+    },
+    "coinclub": {
+      "wins": 752,
+      "n": 1536,
+      "p": 16.19,
+      "s": 4.43,
+      "d": 4.39,
+      "skill": 1.57,
+      "best": 22.1,
+      "reply": 2.46,
+      "borrowed": 1.54,
+      "draw": 1.17,
+      "many": 4.89
+    },
+    "session": {
+      "wins": 756,
+      "n": 1536,
+      "p": 12.14,
+      "s": 3.71,
+      "d": 2.33,
+      "skill": 0.9,
+      "best": 24.51,
+      "reply": 2.44,
+      "borrowed": 1.45,
+      "draw": 0.71,
+      "many": 4.1
+    }
+  },
+  "leads": {
+    "summer": {
+      "wins": 1124,
+      "n": 2304,
+      "p": 15.16,
+      "s": 4.6,
+      "d": 3.65,
+      "skill": 1.14,
+      "best": 21.29,
+      "reply": 2.68,
+      "borrowed": 1.72,
+      "draw": 1.75,
+      "many": 4.52
+    },
+    "sun": {
+      "wins": 1168,
+      "n": 2304,
+      "p": 13.69,
+      "s": 3.82,
+      "d": 3.69,
+      "skill": 1.44,
+      "best": 21.4,
+      "reply": 2.37,
+      "borrowed": 1.55,
+      "draw": 0.48,
+      "many": 4.24
+    },
+    "dj": {
+      "wins": 1231,
+      "n": 2304,
+      "p": 15.24,
+      "s": 4.27,
+      "d": 3.78,
+      "skill": 1.15,
+      "best": 21.64,
+      "reply": 2.48,
+      "borrowed": 1.59,
+      "draw": 0.67,
+      "many": 4.54
+    },
+    "snow": {
+      "wins": 1085,
+      "n": 2304,
+      "p": 14.8,
+      "s": 4.65,
+      "d": 3.76,
+      "skill": 0.91,
+      "best": 20.91,
+      "reply": 2.92,
+      "borrowed": 1.9,
+      "draw": 0.61,
+      "many": 4.32
+    }
+  },
+  "duets": {
+    "rush": {
+      "summer": [
+        198,
+        384
+      ],
+      "sun": [
+        200,
+        384
+      ],
+      "dj": [
+        206,
+        384
+      ],
+      "snow": [
+        187,
+        384
+      ]
+    },
+    "radio": {
+      "summer": [
+        191,
+        384
+      ],
+      "sun": [
+        195,
+        384
+      ],
+      "dj": [
+        202,
+        384
+      ],
+      "snow": [
+        200,
+        384
+      ]
+    },
+    "curtain": {
+      "summer": [
+        209,
+        384
+      ],
+      "sun": [
+        208,
+        384
+      ],
+      "dj": [
+        221,
+        384
+      ],
+      "snow": [
+        162,
+        384
+      ]
+    },
+    "late": {
+      "summer": [
+        171,
+        384
+      ],
+      "sun": [
+        174,
+        384
+      ],
+      "dj": [
+        203,
+        384
+      ],
+      "snow": [
+        173,
+        384
+      ]
+    },
+    "coinclub": {
+      "summer": [
+        168,
+        384
+      ],
+      "sun": [
+        198,
+        384
+      ],
+      "dj": [
+        208,
+        384
+      ],
+      "snow": [
+        178,
+        384
+      ]
+    },
+    "session": {
+      "summer": [
+        187,
+        384
+      ],
+      "sun": [
+        193,
+        384
+      ],
+      "dj": [
+        191,
+        384
+      ],
+      "snow": [
+        185,
+        384
+      ]
+    }
+  },
+  "pairings": {
+    "rush": {
+      "rush": [
+        65,
+        128
+      ],
+      "radio": [
+        58,
+        128
+      ],
+      "curtain": [
+        62,
+        128
+      ],
+      "late": [
+        79,
+        128
+      ],
+      "coinclub": [
+        51,
+        128
+      ],
+      "session": [
+        84,
+        128
+      ]
+    },
+    "radio": {
+      "rush": [
+        67,
+        128
+      ],
+      "radio": [
+        60,
+        128
+      ],
+      "curtain": [
+        64,
+        128
+      ],
+      "late": [
+        64,
+        128
+      ],
+      "coinclub": [
+        71,
+        128
+      ],
+      "session": [
+        56,
+        128
+      ]
+    },
+    "curtain": {
+      "rush": [
+        64,
+        128
+      ],
+      "radio": [
+        63,
+        128
+      ],
+      "curtain": [
+        67,
+        128
+      ],
+      "late": [
+        54,
+        128
+      ],
+      "coinclub": [
+        86,
+        128
+      ],
+      "session": [
+        77,
+        128
+      ]
+    },
+    "late": {
+      "rush": [
+        54,
+        128
+      ],
+      "radio": [
+        54,
+        128
+      ],
+      "curtain": [
+        73,
+        128
+      ],
+      "late": [
+        69,
+        128
+      ],
+      "coinclub": [
+        59,
+        128
+      ],
+      "session": [
+        60,
+        128
+      ]
+    },
+    "coinclub": {
+      "rush": [
+        74,
+        128
+      ],
+      "radio": [
+        53,
+        128
+      ],
+      "curtain": [
+        52,
+        128
+      ],
+      "late": [
+        78,
+        128
+      ],
+      "coinclub": [
+        70,
+        128
+      ],
+      "session": [
+        60,
+        128
+      ]
+    },
+    "session": {
+      "rush": [
+        52,
+        128
+      ],
+      "radio": [
+        74,
+        128
+      ],
+      "curtain": [
+        61,
+        128
+      ],
+      "late": [
+        72,
+        128
+      ],
+      "coinclub": [
+        66,
+        128
+      ],
+      "session": [
+        60,
+        128
+      ]
+    }
+  },
+  "lost_after_swap": 679,
+  "won_after_swap": 412,
+  "swaps": {
+    "leads": {
+      "summer": {
+        "wins": 591,
+        "n": 1152,
+        "decks": {
+          "rush": [
+            85,
+            192
+          ],
+          "radio": [
+            115,
+            192
+          ],
+          "curtain": [
+            97,
+            192
+          ],
+          "late": [
+            99,
+            192
+          ],
+          "coinclub": [
+            96,
+            192
+          ],
+          "session": [
+            99,
+            192
+          ]
+        }
+      },
+      "sun": {
+        "wins": 577,
+        "n": 1152,
+        "decks": {
+          "rush": [
+            90,
+            192
+          ],
+          "radio": [
+            96,
+            192
+          ],
+          "curtain": [
+            108,
+            192
+          ],
+          "late": [
+            98,
+            192
+          ],
+          "coinclub": [
+            92,
+            192
+          ],
+          "session": [
+            93,
+            192
+          ]
+        }
+      },
+      "dj": {
+        "wins": 602,
+        "n": 1152,
+        "decks": {
+          "rush": [
+            96,
+            192
+          ],
+          "radio": [
+            98,
+            192
+          ],
+          "curtain": [
+            103,
+            192
+          ],
+          "late": [
+            107,
+            192
+          ],
+          "coinclub": [
+            100,
+            192
+          ],
+          "session": [
+            98,
+            192
+          ]
+        }
+      },
+      "snow": {
+        "wins": 572,
+        "n": 1152,
+        "decks": {
+          "rush": [
+            96,
+            192
+          ],
+          "radio": [
+            95,
+            192
+          ],
+          "curtain": [
+            99,
+            192
+          ],
+          "late": [
+            82,
+            192
+          ],
+          "coinclub": [
+            96,
+            192
+          ],
+          "session": [
+            104,
+            192
+          ]
+        }
+      }
+    },
+    "positions": 1152,
+    "changed": 784
+  }
+}

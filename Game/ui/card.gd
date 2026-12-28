@@ -1,152 +1,115 @@
 extends "res://ui/ink.gd"
 
-signal tapped(card, point)
-signal entered(card, state)
-
-const LiveCaption = preload("res://ui/live_caption.gd")
-const W = 246.0
-const H = 312.0
+const W := 246.0
+const H := 326.0
 var key := ""
+var uid := -1
+var zone := ""
 var db
-var accent: Color
-var role := ""
-var index := 0
-var hot := false
-var lit := false
-var sung := false
-var selected := false
-var primary := false
-var ready_light := false
-var tone := GOLD
-var _title := ""
-var _act := ""
-var _texture: Texture2D
-var _rare := false
-var partner := ""
-var _stage := []
-var _seat := -1
-var amount := -1
+var accent := GOLD
+var ready_now := true
+var highlighted := false
+var mark := false
+var switching := false
+var cost := 0
+var points := 0
+var qty := 0
+var text := ""
+var title := ""
+var poster: Texture2D
+var base_price := 0
+var record := false
 
 
-func setup(catalog, id: String, zone: String, slot: int, w:float=246.0) -> void:
+func setup(catalog,id:String,where:String,width:float=246.0) -> void:
 	db = catalog
+	zone = where
 	key = id
-	role = zone
-	index = slot
-	var data: Dictionary = db.cards[key]
-	accent = Color(data.accent)
-	_title = db.name_of(key)
-	_act = db.line(key)
-	_texture = art(data.art)
-	_rare = data.pool != "house"
+	base_price = db.cards[key].cost
+	points = db.cards[key].get("value",0)
+	cost = base_price
+	accent = Color(db.cards[key].accent)
+	record = not db.cards[key].has("value")
+	poster = art(db.cards[key].art)
 	size = Vector2(W,H)
 	pivot_offset = size*.5
-	scale = Vector2.ONE * w/W
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	mouse_entered.connect(_over.bind(true))
-	mouse_exited.connect(_over.bind(false))
-	accessibility_name = _title + "  " + _act
+	scale = Vector2.ONE * width/W
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	queue_redraw()
-
-
-func singing(stage: Array, slot: int, with_singer: String) -> void:
-	_stage = stage
-	_seat = slot
-	partner = with_singer
-	localize()
-
-
-func savings(saved: int) -> void:
-	if amount == saved: return
-	amount = saved
 	localize()
 
 
 func localize() -> void:
-	_title = db.name_of(key)
-	_act = LiveCaption.for_stage(db,key,_stage,_seat,partner)
-	if amount>0 and db.savers.has(key):
-		_act = db.saved_line(key,amount,partner!="")
-	accessibility_name = _title + "  " + _act
+	title = db.name_of(key)
+	text = db.line(key)
+	accessibility_name = title+"  "+text
 	queue_redraw()
 
 
-func place(c: Vector2, degrees: float = 0.0) -> void:
-	position = c - pivot_offset
-	rotation_degrees = degrees
+func place(c:Vector2,angle:=0.0) -> void:
+	position=c-pivot_offset
+	rotation_degrees=angle
 
 
 func center() -> Vector2:
-	return position + pivot_offset
+	return position+pivot_offset
 
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
-		tapped.emit(self, get_global_mouse_position())
+func contains(p:Vector2) -> bool:
+	return visible and Rect2(Vector2.ZERO,size).has_point(get_transform().affine_inverse()*p)
 
 
-func _over(value:bool) -> void:
-	hot = value
-	entered.emit(self,value)
-
-
-func highlight(glow: bool, pick: bool, used: bool, light: bool, lead: bool, color: Color) -> void:
-	if lit == glow and selected == pick and sung == used and ready_light == light and primary == lead and tone == color:
-		return
-	lit = glow
-	selected = pick
-	sung = used
-	ready_light = light
-	primary = lead
-	tone = color
-	queue_redraw()
+func status(price:int,value:int,available:bool,active:bool) -> void:
+	if ready_now!=available or highlighted!=active or cost!=price or points!=value:
+		cost=price
+		points=value
+		ready_now=available
+		highlighted=active
+		queue_redraw()
 
 
 func _draw() -> void:
-	var onstage := role == "stage"
-	var border := GOLD if _rare else PAPER
-	var active := selected or lit
-	if active: border = tone
-	var card := Rect2(Vector2.ZERO,size)
-	round_box(Rect2(3,10,W,H), Color("#100a20bb"),19)
-	if active:
-		round_box(card.grow(11),Color(tone,.20),25)
-		round_box(card.grow(6),tone,22)
-	elif ready_light:
-		round_box(card.grow(4),Color(tone,.94),21)
-	round_box(Rect2(0,5,W,H),DARK,16,3,BLACK)
-	round_box(card,border,16,4,DARK)
-	var photo := Rect2(10,10,W-20,196 if onstage else 200)
-	round_box(photo.grow(2.8),DARK,6)
-	var region := Rect2(0,0,_texture.get_width(),photo.size.y*_texture.get_width()/photo.size.x)
-	region.position.y = (_texture.get_height()-region.size.y)*.29
-	draw_texture_rect_region(_texture,photo,region)
-	if _rare:
-		polygon([8,7,67,7,8,66],DARK)
-		sparkle(Vector2(26,26),15,GOLD,.48,.00,5)
-	var text_panel := Rect2(8,204,W-16,H-212)
-	if not onstage:
-		text_panel.position.y += 3
-		text_panel.size.y -= 3
-	round_box(text_panel, Color("#fff3bc") if _rare else PAPER,8)
-	if onstage:
-		# The name and ability travel together when a poster changes seats.
-		slash(Rect2(29,183,188,48),DARK,12.0)
-		sparkle(Vector2(52,206),6.5,accent)
-		sparkle(Vector2(W-52,206),6.5,accent)
-		line_text(_title,Rect2(59,182,W-118,48),33,PAPER)
+	var on_stage := zone=="stage"
+	var r := Rect2(Vector2.ZERO,size)
+	var edge := PAPER if not record else MINT
+	if highlighted:
+		round_box(r.grow(11),Color(GOLD,.26),25)
+		round_box(r.grow(6),GOLD,22)
+	round_box(Rect2(2,9,W,H),Color("#0d071ed5"),19,3,BLACK)
+	round_box(Rect2(0,4,W,H),DARK,17,3,BLACK)
+	round_box(r,edge,16,4,DARK)
+	var photo := Rect2(10,10,W-20,197)
+	round_box(photo.grow(2.8),DARK,7)
+	if record:
+		round_box(photo,accent.darkened(.13),5)
+		var center_disc := Vector2(W*.5,110)
+		disc(center_disc,97,-.28,accent)
+		portrait(db.cards[key].art,center_disc,80,PAPER)
 	else:
-		slash(Rect2(24,181,198,49),DARK,11.0,3.0,DARK)
-		slash(Rect2(29,184,188,43),accent,11.0)
-		line_text(_title,Rect2(41,181,W-82,48),34,DARK)
-	paragraph(_act,Rect2(13,232,W-26,65),24 if db.locale=="zh_CN" else 21,DARK,2 if db.locale=="zh_CN" else 3,1)
-	if primary:
-		draw_circle(Vector2(W-9,10),25,DARK,true,-1,true)
-		draw_circle(Vector2(W-9,10),21,tone,true,-1,true)
-		sparkle(Vector2(W-9,10),14,DARK,.49,.15,5)
-	if sung:
-		round_box(card,Color("#130b285a"),16)
-		draw_circle(Vector2(W*.5,H-4),15,DARK,true,-1,true)
-		heart(Vector2(W*.5,H-4),18,tone)
+		var region := Rect2(0,0,poster.get_width(),photo.size.y*poster.get_width()/photo.size.x)
+		region.position.y = (poster.get_height()-region.size.y)*.28
+		draw_texture_rect_region(poster,photo,region)
+	round_box(Rect2(8,207,W-16,H-215),PAPER,8)
+	var label := DARK if on_stage or record else accent
+	var cx := 123.0 if record else 106.0
+	var w := 200.0 if record else 172.0
+	slash(Rect2(cx-w*.5,182,w,48),DARK,12,4,DARK)
+	slash(Rect2(cx-w*.5+1,183,w-2,45),label,12)
+	line_text(title,Rect2(cx-w*.5+11,180,w-22,50),33,MINT if record else PAPER if on_stage else DARK)
+	if not record:
+		var value_spot := Vector2(213,205)
+		heart_badge(value_spot,points,points>db.cards[key].value)
+	var shade := GOLD if ready_now else Color("#c7babc")
+	if ready_now and cost<base_price: shade=MINT
+	beat_badge(Vector2(23,24),cost,shade)
+	paragraph(text,Rect2(11,237,W-22,71),24 if db.locale=="zh_CN" else 22,DARK,2 if db.locale=="zh_CN" else 3,1)
+	if qty>0 or switching:
+		var center_qty := Vector2(W-17,19)
+		draw_circle(center_qty,24,BLACK,true,-1,true)
+		draw_circle(center_qty,20,MINT if qty==db.rules.copies else GOLD,true,-1,true)
+		if switching: pict("swap",center_qty,14,DARK)
+		else: line_text(str(qty),Rect2(center_qty-Vector2(19,21),Vector2(38,41)),30,DARK,NUM)
+	if mark:
+		round_box(r,Color("#10071e99"),15)
+		draw_circle(Vector2(W/2,H/2),46,DARK,true,-1,true)
+		pict("swap",Vector2(W/2,H/2),32,GOLD)

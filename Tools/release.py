@@ -60,10 +60,11 @@ def source():
         if file.name.startswith('pilot.') or file.name.endswith(('.tmp','.bak')):
             continue
         yield file, rel
-    for stem in ['Tools/release.py','Tools/pack.cjs','Tools/check.py','Tools/measure.py','Art/原画记录.md','Art/atlas.json']:
+    for stem in ['Tools/release.py','Tools/pack.cjs','Tools/check.py','Tools/measure.py','Art/原画记录.md','Art/唱片原画.md','Art/atlas.json']:
         file = ROOT / stem
-        if file.exists():
-            yield file, file.relative_to(ROOT)
+        if not file.exists():
+            raise FileNotFoundError(file)
+        yield file, file.relative_to(ROOT)
     for file in sorted((ROOT / 'Art').glob('*.png')):
         yield file, file.relative_to(ROOT)
     evidence = ROOT / 'Report'

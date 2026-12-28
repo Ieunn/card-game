@@ -1,152 +1,188 @@
 extends RefCounted
 
-var desk
-var gig
-var selected := -1
-var anchor := -1
-var stage_hot := -1
-var hand_hot := -1
-var held := -1
-var previous := -1
-var down := Vector2.ZERO
-var at := Vector2.ZERO
-var dragging := false
-var route := []
+const Dealer=preload("res://core/dealer.gd")
+const Skill := 0
+const None := -1
+var v
+var pos:=Vector2(-500,-500)
+var down:=Vector2.ZERO
+var held:=None
+var hot:=None
+var selected:=None
+var choices:=[]
+var dragging:=false
+var dwell:=0.0
+var area:=""
+var moved:=false
 
 
 func _init(board) -> void:
-	desk = board
-	gig = desk.gig
+	v=board
 
 
 func clear() -> void:
-	selected = -1
-	held = -1
-	previous = -1
-	anchor = -1
-	dragging = false
-	stage_hot = -1
-	hand_hot = -1
-	route.clear()
+	held=None
+	hot=None
+	selected=None
+	choices.clear()
+	dragging=false
+	dwell=0.0
+	area=""
+	moved=false
+	v.ignore_pointer(false)
 
 
 func cancel() -> bool:
-	if selected != -1 or held != -1 or anchor != -1:
+	if selected!=None or held!=None:
 		clear()
 		return true
 	return false
 
 
-func idle() -> bool:
-	return gig.state=="idle" and gig.human() and not desk.app.overlay
+func _find(p:Vector2) -> int:
+	if v.offers.size()>0:
+		for c in v.offers:
+			if c.contains(p): return c.uid
+		return None
+	if v.opening():
+		for c in v.hand:
+			if c.contains(p): return c.uid
+		return None
+	if v.skill_box.has_point(p): return Skill
+	for c in v.stage:
+		if c.contains(p): return c.uid
+	if not dragging:
+		for i in v.hand.size():
+			if v.Formation.in_hand(p,i,v.hand.size()): return v.hand[i].uid
+		for j in range(v.hand.size()-1,-1,-1):
+			var c=v.hand[j]
+			if c.contains(p): return c.uid
+	return None
 
 
-func hover(c, on:bool) -> void:
-	if not idle() and not desk.can_pick(c):
-		return
-	if c.role=="hand":
-		if on: hand_hot = c.index
-		elif hand_hot == c.index: hand_hot = -1
-	elif c.role == "stage" and not dragging:
-		if on: stage_hot = c.index
-		elif stage_hot == c.index: stage_hot = -1
-	if on and not dragging:
-		desk.app.sound.fx("tick",-6,1.0+c.index*.08)
+func _can_inspect() -> bool:
+	return not v.gig.spectating() and not v.opening() and v.offers.is_empty() and v.state.remaining[0]>0 and v.gig.state in ["idle","think"] and selected==None and held==None
 
 
-func tap(c, point:Vector2) -> void:
-	if desk.app.overlay: return
-	if gig.state == "ask":
-		if desk.can_pick(c):
-			gig.choose(c.key)
-		return
-	if not idle():
-		return
-	if c.role=="hand":
-		if anchor != -1:
-			gig.play_card(c.index,anchor)
-		else:
-			previous = selected
-			selected = c.index
-			held = c.index
-			down = point
-			at = point
-			desk.app.sound.fx("flip",0,1.03)
-	elif c.role == "stage":
-		if selected != -1:
-			gig.play_card(selected,c.index)
-		else:
-			anchor = -1 if anchor == c.index else c.index
-			desk.app.sound.fx("flip")
+func _hint(p:Vector2) -> String:
+	if v.offers.size()>0 or v.opening(): return ""
+	if p.distance_to(v.meter.face(0))<55: return "hero0"
+	if p.distance_to(v.meter.face(1))<55: return "hero1"
+	if v.skill_box.has_point(p): return "skill"
+	if v.last_box.has_point(p) and v.state.last!="": return "last"
+	if v.back_box.has_point(p): return "enemy"
+	if v.pile_box.has_point(p) and _can_inspect(): return "pile"
+	return ""
 
 
-func _over_stage(pos:Vector2) -> int:
-	for c in desk.stage:
-		if Rect2(-8,-8,c.size.x+16,c.size.y+16).has_point(c.get_global_transform().affine_inverse()*pos):
-			return c.index
-	return -1
-
-
-func _over_hand(pos:Vector2) -> bool:
-	for c in desk.hand:
-		if Rect2(Vector2.ZERO,c.size).has_point(c.get_global_transform().affine_inverse()*pos):
-			return true
-	return false
+func hover(p:Vector2) -> void:
+	pos=p
+	var next:=_find(p)
+	var zone:=_hint(p)
+	if next!=hot or area!=zone:
+		dwell=0
+		if (next!=None or zone!="") and held==None:
+			v.app.sound.fx("tick",-9,1.09)
+	area=zone
+	hot=next
+	moved=true
+	var actionable:bool=(hot!=None and v.playable()) or zone=="pile"
+	v.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND if actionable else Control.CURSOR_ARROW
+	v.queue_redraw()
 
 
 func event(e:InputEvent) -> void:
-	if not idle(): return
-	if e is InputEventMouseMotion and held >= 0:
-		at = e.position
-		if down.distance_to(at)>11:
-			dragging = true
-		if dragging:
-			var spot := _over_stage(at)
-			if spot>=0 and spot!=stage_hot:
-				desk.app.sound.fx("flip",-6,1.14+spot*.13)
-			stage_hot = spot
-	if not e is InputEventMouseButton:
+	if e is InputEventMouseMotion:
+		if held!=None and not v.opening() and v.offers.is_empty() and e.position.distance_to(down)>11:
+			dragging=true
+			v.ignore_pointer(true)
+		hover(e.position)
 		return
-	if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+	if not e is InputEventMouseButton: return
+	if e.button_index==MOUSE_BUTTON_RIGHT and e.pressed:
 		cancel()
-	elif e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed:
-			if not _over_hand(e.position) and _over_stage(e.position)<0:
+		return
+	if e.button_index!=MOUSE_BUTTON_LEFT: return
+	if e.pressed and v.pile_box.has_point(e.position) and _can_inspect():
+		clear()
+		v.get_viewport().set_input_as_handled()
+		v.app.sound.fx("flip",-3)
+		v.app.modal("deck")
+		return
+	if not v.playable(): return
+	if e.pressed:
+		hover(e.position)
+		down=e.position
+		if selected!=None:
+			if choices.has(hot):
+				var request:=["play",selected,hot]
 				clear()
+				v.gig.play(request)
+				v.get_viewport().set_input_as_handled()
+				return
+			clear()
+			v.get_viewport().set_input_as_handled()
 			return
-		if held >= 0:
-			var idx := held
-			held = -1
-			if dragging:
-				dragging = false
-				var target := _over_stage(e.position)
-				if target >= 0:
-					gig.play_card(idx,target)
-				else:
-					clear()
-			elif previous == selected:
-				selected = -1
+		if hot==None: return
+		held=hot
+		v.get_viewport().set_input_as_handled()
+		if not v.opening() and v.offers.is_empty():
+			if not _prepare(held): return
+			v.app.sound.fx("flip",-6,1.12)
+		return
+	if held==None: return
+	v.get_viewport().set_input_as_handled()
+	var uid:=held
+	held=None
+	var was_drag:=dragging
+	dragging=false
+	v.ignore_pointer(false)
+	var dest:int=uid if not was_drag and e.position.distance_to(down)<12 else _find(e.position)
+	if v.opening() or not v.offers.is_empty():
+		if dest==uid: v.choose_card(uid)
+		return
+	if choices.has(0):
+		var from_hand:bool=v.is_in_hand(uid)
+		var surface:=Rect2(222,133,1156,410)
+		if not was_drag and dest==uid or was_drag and (surface.has_point(e.position) or not from_hand and e.position.y>=133 and e.position.y<=619 and e.position.x>190 and e.position.x<1410):
+			v.gig.play(["play",uid,0])
+		clear()
+	elif was_drag:
+		if choices.has(dest): v.gig.play(["play",uid,dest])
+		clear()
+	elif dest==uid:
+		selected=uid
+	else:
+		clear()
 
 
-func key_input(code:Key) -> void:
-	if code < KEY_1 or code > KEY_9:
-		return
-	var i:int = code-KEY_1
-	var show = desk.show
-	if gig.state == "ask":
-		var choices:Array = show.song.prompt.options
-		if desk.offers:
-			if i < choices.size() and not desk.offers.looking:
-				gig.choose(choices[i])
-		else:
-			var group:Array = desk.hand if show.song.prompt.kind=="hand" else desk.stage
-			if i < group.size() and choices.has(group[i].key):
-				gig.choose(group[i].key)
-		return
-	if not idle(): return
-	if selected>=0:
-		if i < desk.stage.size():
-			gig.play_card(selected,i)
-	elif i<desk.hand.size():
-		if anchor>=0: gig.play_card(i,anchor)
-		else: selected=i
+func _prepare(uid:int) -> bool:
+	var t:Dictionary=v.state
+	var db=v.db
+	var c:Dictionary=Dealer.card(t,uid) if uid!=0 else {}
+	var amount:int=db.rules.leads[t.leads[t.side]].cost if uid==0 else Dealer.cost(db,t,c)
+	var goal:=Dealer.need(db,t,uid)
+	choices=Dealer.options(t,goal)
+	var note:=""
+	if uid==0 and t.used: note=db.say("skill.used")
+	elif amount>t.beats: note=db.say("need",{"n":db.number(amount-t.beats)})
+	elif choices.is_empty():
+		var messages:={"stage":"stage_empty","stage_any":"stage_empty","pair":"need_pair","history":"unavailable","opposing":"their_score","played":"first_card","fullhand":"fullhand"}
+		note=db.say(messages.get(goal,"stage_empty"))
+	if note!="":
+		v.reject(uid,note)
+		clear()
+		return false
+	return true
+
+
+func press_card(uid:int) -> void:
+	if selected!=None:
+		if uid in choices: v.gig.play(["play",selected,uid])
+		clear()
+	elif v.opening() or not v.offers.is_empty(): v.choose_card(uid)
+	elif _prepare(uid):
+		if choices.has(0):
+			clear()
+			v.gig.play(["play",uid,0])
+		else: selected=uid

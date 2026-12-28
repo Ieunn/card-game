@@ -1,121 +1,159 @@
 extends RefCounted
 
-# The previous snapshots are also used for replays and undo. Build new arrays
-# for exactly the parts of the table that change between songs.
-static func pick(pool: Array, count: int, rng: RandomNumberGenerator, exclude: Array = [], resting: Array = []) -> Array:
-	var open := []
-	var fallback := []
-	for id in pool:
-		if id in exclude:
-			continue
-		if id in resting:
-			fallback.append(id)
-		else:
-			open.append(id)
-	var chosen := []
-	while chosen.size() < count:
-		if open.is_empty():
-			if fallback.is_empty():
-				break
-			open = fallback
-			fallback = []
-		chosen.append(open.pop_at(rng.randi_range(0, open.size() - 1)))
-	return chosen
+# Instances have an id for the card text and a uid for this exact copy.
+static func make(t:Dictionary,id:String,less:int=0,bonus:int=0) -> Dictionary:
+	t.serial += 1
+	return {"uid":t.serial,"id":id,"bonus":bonus,"less":less}
 
 
-static func start(db, seed_value: int, rival: String, opening := false, deal: Dictionary = {}) -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var rules: Dictionary = db.rules
-	var table := {
-		"seed": seed_value, "rival": rival, "opening": opening, "turn": 0,
-		"hands": [[], []], "stage": [], "hearts": [0, 0], "side":deal.get("first",rules.starting_player),
-		"reserve":deal.get("reserve",rules.second_supports),
-		"winner": -1, "peak": [0, 0], "sweeps": [0, 0], "spot": ["", ""],
-		"headliner":-1,"played":[0,0], "known":[[],[]], "bank":{}, "resting":[]
+static func shuffle(cards:Array,random:RandomNumberGenerator) -> void:
+	for i in range(cards.size()-1,0,-1):
+		var j := random.randi_range(0,i)
+		var swap = cards[i]
+		cards[i] = cards[j]
+		cards[j] = swap
+
+
+static func fresh(db,seed_value:int,bands:Array,first:int) -> Dictionary:
+	var r:Dictionary = db.rules
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed_value
+	var t := {
+		"serial":0,"stage":[],"hands":[[],[]],"decks":[[],[]],"lists":[[],[]],
+		"leads":[bands[0].lead,bands[1].lead],"hearts":[0,0],"turn":0,"side":first,
+		"beats":0,"rounds":[0,0],"used":false,"played":0,"winner":-1,"opening":true,
+		"rebate":{"singer":0,"record":0},"reserved":{"singer":0,"record":0},"offers":[],"past":[],"last":"","lucky":[],
+		"rng":0,"base":[0,0],"peak":[0,0],"previous":0,"reshuffles":[0,0]
 	}
-	if opening:
-		table.stage = rules.first_show.stage.slice(0,rules.seats)
-		for side in 2:
-			table.hands[side] = rules.first_show.hands[side].slice(0, rules.hand)
+	open_stage(db,t,dice,r.start_stage)
+	for a in 2:
+		t.lists[a] = bands[a].cards.duplicate()
+		t.decks[a] = t.lists[a].duplicate()
+		shuffle(t.decks[a],dice)
+		for j in r.opening:
+			t.hands[a].append(make(t,t.decks[a].pop_back()))
+	t.rng = dice.state
+	return t
+
+
+static func open_stage(db,t:Dictionary,dice:RandomNumberGenerator,count:int) -> void:
+	var stage:Array=db.pools.singer.duplicate()
+	shuffle(stage,dice)
+	for i in count:
+		t.stage.append(make(t,stage[i]))
+
+
+# A full hand of records cannot draw a musician, even with spare beats.
+static func locked(db,t:Dictionary) -> bool:
+	if not t.stage.is_empty(): return false
+	for hand in t.hands:
+		if hand.size()<db.rules.hand_limit: return false
+		for c in hand:
+			if db.cards[c.id].has("value"): return false
+	return true
+
+
+static func find(group:Array,uid:int) -> Dictionary:
+	for c in group:
+		if c.uid==uid: return c
+	return {}
+
+
+static func card(t:Dictionary,uid:int) -> Dictionary:
+	var item := find(t.hands[t.side],uid)
+	return find(t.stage,uid) if item.is_empty() else item
+
+
+static func cost(db,t:Dictionary,c:Dictionary,owner:=-1) -> int:
+	var card_info:Dictionary = db.cards[c.id]
+	var pool := "singer" if card_info.has("value") else "record"
+	var discount:Dictionary = t.rebate if owner<0 or owner==t.side else t.reserved
+	return maxi(0,card_info.cost-c.less-discount[pool])
+
+
+static func value(db,c:Dictionary) -> int:
+	return db.cards[c.id].get("value",0)+c.get("bonus",0)
+
+
+static func need(db,t:Dictionary,uid:int) -> String:
+	if uid==0:
+		var lead:String=t.leads[t.side]
+		if t.hands[t.side].size()>=db.rules.hand_limit and (db.tags[lead].has("bounce") or db.tags[lead].has("choose")):
+			return "fullhand"
+		return db.rules.leads[lead].get("target","")
+	var c := card(t,uid)
+	if c.is_empty(): return "invalid"
+	if db.tags[c.id].has("repeat") and t.last!="":
+		return db.cards[t.last].get("target","")
+	return db.cards[c.id].get("target","")
+
+
+static func options(t:Dictionary,key:String) -> Array:
+	var slots:Array = []
+	match key:
+		"stage","pair":
+			for i in t.stage.size()-int(key=="pair"):
+				slots.append(t.stage[i].uid)
+		"stage_any":
+			if not t.stage.is_empty(): slots.append(0)
+		"opposing":
+			if t.hearts[1-t.side]>0: slots.append(0)
+		"played":
+			if t.played>0: slots.append(0)
+		"history":
+			if t.last!="": slots.append(0)
+		"": slots.append(0)
+	return slots
+
+
+static func valid_open(t:Dictionary,list:Variant,a:int) -> bool:
+	if not list is Array or list.size()>t.hands[a].size(): return false
+	var seen := []
+	for j in list:
+		if not j is int or j<0 or j>=t.hands[a].size() or seen.has(j): return false
+		seen.append(j)
+	return true
+
+
+static func legal(db,t:Dictionary,m:Variant) -> bool:
+	if t.winner!=-1 or not m is Array or m.is_empty(): return false
+	if t.opening:
+		return m.size()==3 and m[0]=="open" and valid_open(t,m[1],0) and valid_open(t,m[2],1)
+	if not t.offers.is_empty():
+		return m.size()==2 and m[0]=="pick" and m[1] in t.offers[0].ids
+	if m[0]=="pass": return m.size()==1
+	if m.size()!=3 or m[0]!="play" or not m[1] is int or not m[2] is int: return false
+	var c:Dictionary
+	if m[1]==0:
+		if t.used or db.rules.leads[t.leads[t.side]].cost>t.beats: return false
 	else:
-		var start_supports := mini(rules.seats,rules.opening_supports)
-		table.stage = pick(db.supports.keys(), start_supports, rng)
-	for side in 2:
-		table.hands[side].append_array(pick(db.pools.house, rules.hand - table.hands[side].size(), rng, active(table), db.supports.keys()))
-	table.stage.append_array(pick(db.pools.house, rules.seats - table.stage.size(), rng, active(table), db.supports.keys()))
-	if not opening:
-		table.stage = pick(table.stage, rules.seats, rng)
-	table.rng = str(rng.state)
-	return table
+		c = card(t,m[1])
+		if c.is_empty() or cost(db,t,c)>t.beats: return false
+	return options(t,need(db,t,m[1])).has(m[2])
 
 
-static func active(table: Dictionary) -> Array:
-	return table.stage + table.hands[0] + table.hands[1]
+static func choices(db,t:Dictionary) -> Array:
+	var moves := []
+	if t.winner!=-1 or t.opening: return moves
+	if not t.offers.is_empty():
+		for id in t.offers.front().ids: moves.append(["pick",id])
+		return moves
+	var skill:Dictionary = db.rules.leads[t.leads[t.side]]
+	var seen := {}
+	for c in t.hands[t.side]+t.stage:
+		if cost(db,t,c)>t.beats: continue
+		if not t.stage.has(c):
+			var h := hash([c.id,c.bonus,c.less])
+			if seen.has(h): continue
+			seen[h] = true
+		for uid in options(t,need(db,t,c.uid)):
+			moves.append(["play",c.uid,uid])
+	if not t.used and t.beats>=skill.cost:
+		for uid in options(t,need(db,t,0)):
+			moves.append(["play",0,uid])
+	moves.append(["pass"])
+	return moves
 
 
-static func after(song) -> Dictionary:
-	var table: Dictionary = song.before.duplicate(true)
-	var side: int = table.side
-	var gain: int = song.hearts[side] - table.hearts[side]
-	var stage: Array = table.stage
-	var hand: Array = table.hands[side]
-	var known: Array = table.known[side]
-	var old := active(table)
-	var db = song.db
-	table.hearts = song.hearts.duplicate()
-	hand[song.index] = stage[song.seat]
-	known.erase(song.lead)
-	for key in [hand[song.index]] + song.backup:
-		if key not in known:
-			known.append(key)
-	for key in song.before.hands[side]:
-		if db.savers.has(key):
-			if key == song.lead or key in song.backup:
-				table.bank.erase(key)
-			else:
-				table.bank[key] = table.bank.get(key,0) + db.savers[key]
-	# A lead is available for exactly one answering song. Otherwise the same
-	# pair can trade places indefinitely while everyone else stands still.
-	if table.headliner>=0:
-		stage[table.headliner] = ""
-	table.headliner = song.seat
-	for slot in song.called:
-		stage[slot] = ""
-	stage[song.seat] = song.lead
-	var past: Array = old + table.resting
-	table.resting = []
-	for key in song.departing:
-		known.erase(key)
-		var pos := hand.find(key)
-		hand[pos] = ""
-		hand[pos] = pick(db.pools.house,1,song.rng,active(table),past+db.supports.keys())[0]
-	var refill := 0
-	# A recording carries its own opening deal, including any reserved slots.
-	if table.turn==0 and table.reserve>0:
-		refill = table.reserve
-		for id in stage:
-			if db.supports.has(id): refill-=1
-	for slot in stage.size():
-		if stage[slot].is_empty():
-			table.resting.append(song.before.stage[slot])
-			if refill>0:
-				var core := pick(db.supports.keys(),1,song.rng,active(table),past)
-				if not core.is_empty():
-					stage[slot]=core[0]
-					refill-=1
-					continue
-			stage[slot] = pick(db.pools.house, 1, song.rng, active(table), past)[0]
-	if gain > table.peak[side]:
-		table.peak[side] = gain
-		table.spot[side] = song.lead
-	if song.full():
-		table.sweeps[side] += 1
-	table.turn += 1
-	table.played[side] += 1
-	if table.turn == db.rules.rounds * 2:
-		table.winner = 2 if table.hearts[0] == table.hearts[1] else int(table.hearts[0] < table.hearts[1])
-	else:
-		table.side = 1-side
-	table.rng = str(song.rng.state)
-	return table
+static func allowance(db,t:Dictionary,a:int) -> int:
+	return mini(db.rules.maximum,db.rules.start_beats[t.turn%2]+maxi(0,t.rounds[a]-1))

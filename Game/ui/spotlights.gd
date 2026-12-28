@@ -1,6 +1,6 @@
 extends "res://ui/ink.gd"
 
-const Formation = preload("res://ui/formation.gd")
+
 var desk
 var clock := 0.0
 var accent := GOLD
@@ -46,15 +46,6 @@ func _draw() -> void:
 		var dir := 1 if i==0 else -1
 		var drift := sin(.83*clock+i*.8)*115
 		_beam(source,Vector2(source.x+dir*(225+drift),513),113,PINK if i==0 else BLUE,.13+.035*bat)
-	if desk.lead and not desk.ending:
-		var start: Vector2 = desk.lead.center()
-		var other: Vector2 = desk.stage[desk.lead.index].center()
-		var alpha := clampf(1.0-absf(start.y-other.y)/126,.0,1.0)
-		if alpha>0:
-			var w: float = Formation.stage_width(desk.stage.size()+1)
-			var holder := Rect2(start.x-w*.5-10,minf(start.y,other.y)-w*.63-12,other.x-start.x+w+20,absf(start.y-other.y)+w*1.26+25)
-			round_box(holder.grow(4),Color(BLACK,alpha),25)
-			round_box(holder,Color(desk.meter.colors[desk.show.table.side],alpha),22)
 	if focus>=0 and strength>.02:
 		var glow:float = .18*strength if desk.app.profile.reduced else .58*strength
 		var p := Vector2(512 if focus < 800 else 1072,100)
