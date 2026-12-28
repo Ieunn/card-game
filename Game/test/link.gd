@@ -38,6 +38,7 @@ func _init() -> void:
 	settings = Store.read(args[0])
 	cache = args[1]
 	db = Catalog.new()
+	db.folder = args[0].get_base_dir()
 	check(not settings.is_empty(), "client config")
 	deadline = Time.get_ticks_msec() + 90000
 	bots = [Show.Strategy.new(db, "chill"), Show.Strategy.new(db, "chill")]

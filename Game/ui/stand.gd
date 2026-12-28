@@ -29,8 +29,6 @@ func _draw() -> void:
 	var showing: bool = desk.temp_card != null
 	var opponent: int = 1 - desk.visible_side()
 	_hand_stack(t.hands[opponent].size(), opponent)
-	if t.last != "" and not showing and not desk.peek_card:
-		_last(t.last)
 	_hero(t)
 	_beats(t)
 	if not desk.gig.spectating():
@@ -39,11 +37,6 @@ func _draw() -> void:
 	var line: String = desk.gig.caption(t) if desk.gig.mode == "lesson" else ""
 	if line != "" and desk.message_time == 0:
 		_label(Vector2(800, 516), line)
-	elif desk.banner_time > 0:
-		var w := maxf(222, FACE.get_string_size(desk.banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 29).x + 77)
-		var r := Rect2(800 - w / 2, 493, w, 48)
-		slash(r, DARK, 12, 2, desk.meter.colors[t.side])
-		line_text(desk.banner, r, 28, PAPER)
 	if pointer.held != -1 or pointer.selected != -1:
 		var from: int = pointer.held if pointer.held != -1 else pointer.selected
 		if not pointer.choices.has(0):
@@ -52,7 +45,7 @@ func _draw() -> void:
 		var c: Vector2 = desk.message_pos
 		var w := maxf(151, bold().get_string_size(desk.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 36)
 		var r := Rect2(c - Vector2(w * .5, 24), Vector2(w, 48))
-		round_box(r, DARK, 22, 2, GOLD)
+		brush(r.grow(4), BLACK, "tear")
 		line_text(desk.message, r, 22, GOLD, bold())
 	if pointer.dwell >= db.tempo.peek and not pointer.dragging and not showing:
 		match pointer.area:
@@ -61,12 +54,6 @@ func _draw() -> void:
 				_tip(t.leads[a], a, pointer.area == "skill")
 			"enemy":
 				_label(Vector2(1467, 260), db.say("remaining", {"n": t.remaining[opponent]}))
-			"pile":
-				_label(Vector2(1506, 734), db.say("deck"))
-		if pointer.hot > 0 and desk.playable() and desk.pieces.has(pointer.hot) and pointer.selected == -1:
-			var c = desk.pieces[pointer.hot]
-			if c.zone == "stage" and desk.banner_time <= 0:
-				_label(Vector2(c.center().x, 507), db.say("replay"))
 
 
 func _link(from: int, pointer) -> void:
@@ -78,8 +65,13 @@ func _link(from: int, pointer) -> void:
 		if not desk.pieces.has(uid):
 			continue
 		var c = desk.pieces[uid]
-		var r = Rect2(c.center() - c.size * c.scale * .5, c.size * c.scale)
-		round_box(r.grow(3), Color.TRANSPARENT, 18, 3, GOLD if pointer.hot == uid else MINT)
+		var tint := GOLD if pointer.hot == uid else MINT
+		var edge: Vector2 = c.size * c.scale * .5
+		for k in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var point: Vector2 = c.center() + (edge + Vector2.ONE * 4) * k
+			draw_polyline(
+				PackedVector2Array([point - Vector2(k.x * 21, 0), point, point - Vector2(0, k.y * 23)]), tint, 5.0, true
+			)
 	var arc := start.lerp(goal, .5) - Vector2(0, 88)
 	for j in range(2, 22):
 		var x := j / 22.0
@@ -94,10 +86,12 @@ func _beats(t: Dictionary) -> void:
 	var center: Vector2 = desk.Formation.BEATS
 	if t.side == 1 and not desk.gig.spectating():
 		var r: Rect2 = desk.Formation.ACTION.grow_individual(5, -10, 5, -10)
-		round_box(r, Color("#160d29ec"), 27, 2, MINT)
+		brush(r.grow(10), BLACK, "swipe")
 		line_text(db.say("their_turn"), r, 31, MINT)
 	var amount: int = t.beats
-	round_box(Rect2(center - Vector2(96, 53), Vector2(192, 106)), Color("#1c0e2bed"), 21, 3, Color("#683e64"))
+	brush(Rect2(center - Vector2(122, 60), Vector2(244, 122)), BLACK, "swipe")
+	if desk.beat_fx > 0 and not desk.app.profile.reduced:
+		impact(center - Vector2(27, 12), Vector2(67, 61) * sin(desk.beat_fx * PI), GOLD, 9)
 	beat_badge(center - Vector2(27, 12), amount, tone if amount > 0 else FAINT, 30)
 	line_text(db.say("beat.one" if amount == 1 else "beat"), Rect2(center.x + 11, center.y - 39, 67, 55), 30, PAPER)
 	var slots: int = maxi(amount, desk.Dealer.allowance(db, t, t.side))
@@ -124,13 +118,14 @@ func _hero(t: Dictionary) -> void:
 	var hot: bool = desk.pointer.area == "skill" or desk.pointer.selected == 0 or desk.pointer.held == 0
 	var c: Vector2 = desk.skill_box.get_center()
 	var r := 69.0 if hot else 63.0
-	if desk.hero_fx > 0 and a == t.side:
+	if desk.hero_fx > 0 and a == t.side and not desk.app.profile.reduced:
 		r += 8 * sin(desk.hero_fx * 4.6)
 	disc(c, r + 20, desk.time * 1.5, fill)
 	portrait(db.portrait_of(t.leads[a], t.looks[a]), c, r, GOLD if hot or t.skills[a] != t.leads[a] else PAPER)
 	beat_badge(c + Vector2(-53, -44), hero.cost, fill, 23)
-	var plate := Rect2(c.x - 79, c.y + 41, 158, 48)
-	slash(plate, GOLD if hot else PAPER, 12, 4, DARK)
+	var plate := Rect2(c.x - 80, c.y + 41, 160, 49)
+	brush(plate.grow(7), BLACK, "paint")
+	brush(plate.grow(2), GOLD if hot else PAPER, "paint")
 	line_text(db.say("skill." + id), plate, 30, DARK)
 	if t.used and t.side == a:
 		draw_circle(c, r + 5, Color("#231127ad"), true, -1, true)
@@ -144,8 +139,8 @@ func _tip(lead: String, who: int, skill: bool) -> void:
 	var w := 315.0
 	var p := Vector2(24 if who == 0 or skill else 1261, 214 if skill else 145)
 	var r := Rect2(p, Vector2(w, 134))
-	round_box(Rect2(p + Vector2(1, 6), r.size), BLACK, 17)
-	round_box(r, PAPER, 17, 4, DARK)
+	pasted(Rect2(p + Vector2(1, 6), r.size), BLACK)
+	pasted(r, PAPER)
 	beat_badge(p + Vector2(34, 31), db.skills[id].cost, GOLD, 19)
 	line_text(db.say(lead), Rect2(p + Vector2(68, 5), Vector2(83, 51)), 29, DARK)
 	slash(Rect2(p + Vector2(160, 12), Vector2(133, 37)), DARK, 9)
@@ -171,17 +166,6 @@ func _hand_stack(count: int, who: int) -> void:
 	var rect := Rect2(1443, 252, 50, 38)
 	round_box(rect, DARK, 17, 2, desk.meter.colors[who])
 	line_text(str(count), rect, 29, PAPER, NUM)
-
-
-func _last(id: String) -> void:
-	var c: Vector2 = desk.last_box.get_center()
-	draw_set_transform(c, -.09)
-	disc(Vector2(24, 0), 60, desk.time, MINT)
-	round_box(Rect2(-78, -60, 119, 119), DARK, 7, 4, MINT)
-	draw_texture_rect(art(db.cards[id].art), Rect2(-74, -56, 111, 111), false)
-	slash(Rect2(-76, 37, 155, 38), DARK, 9)
-	line_text(db.name_of(id), Rect2(-65, 37, 134, 38), 23, MINT)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _pile(t: Dictionary) -> void:
@@ -227,14 +211,14 @@ func _live(t: Dictionary) -> void:
 func _label(c: Vector2, text: String) -> void:
 	var w := maxf(126, bold().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 34)
 	var r := Rect2(c.x - w * .5, c.y - 21, w, 42)
-	round_box(r, DARK, 21, 2, PAPER)
+	brush(r.grow(6), BLACK, "tear")
 	line_text(text, r, 23, PAPER, bold())
 
 
 func banner(caption: String, y: float, w: float) -> void:
 	draw_set_transform(Vector2(800, y), -.033)
-	slash(Rect2(-w / 2, -36, w, 86), DARK, 17)
-	slash(Rect2(-w / 2, -44, w, 85), PINK, 17, 4, DARK)
+	brush(Rect2(-w / 2 - 23, -41, w + 46, 110), BLACK, "swipe")
+	brush(Rect2(-w / 2 - 24, -51, w + 48, 109), PINK, "streak")
 	line_text(caption, Rect2(-w * .5 + 20, -45, w - 40, 85), 53, PAPER, FACE, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	draw_set_transform(Vector2.ZERO)
 
@@ -244,11 +228,11 @@ func _opening(t: Dictionary) -> void:
 	banner(db.say("deal"), 131, 338)
 	for a in 2:
 		var id: String = t.leads[a]
-		var lead: Dictionary = db.rules.leads[id]
 		var x := 319 if a == 0 else 1281
 		portrait(db.portrait_of(id, t.looks[a]), Vector2(x, 120), 63, desk.meter.colors[a])
 		var label := Rect2(x - 85, 167, 170, 47)
-		slash(label, DARK, 14, 3, desk.meter.colors[a])
+		brush(label.grow(7), desk.meter.colors[a], "streak")
+		brush(label.grow(2), BLACK, "paint")
 		line_text(db.say(id), label, 32, PAPER)
 		line_text(
 			db.say("opening" if a == t.side else "second"),

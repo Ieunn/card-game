@@ -16,7 +16,7 @@ var art_cards := []
 var previews := []
 var list := []
 var templates := false
-var filter_genre := false
+var affinity := ""
 var requested_lead := ""
 var presets := []
 var shelf: Array:
@@ -107,32 +107,38 @@ func _albums() -> void:
 
 
 func _build_filter() -> void:
-	for i in 3:
-		var k: String = ["all", "singer", "record"][i]
-		btn("filter:" + k, Rect2(114 + i * 103, 37, 94, 52), db.say(k), "ticket", GOLD if kind == k else PAPER, "", 24)
+	btn("filter:all", Rect2(113, 34, 92, 57), db.say("all"), "filter", GOLD if kind == "all" else DARK, "", 24, -1)
+	for i in 2:
+		var k: String = ["singer", "record"][i]
+		btn(
+			"filter:" + k,
+			Rect2(204 + i * 112, 34, 113, 57),
+			db.say(k),
+			"filter",
+			GOLD if kind == k else DARK,
+			k,
+			24,
+			-1
+		)
 	var genre: String = db.rules.leads[draft.lead].genre
-	btn(
-		"genre",
-		Rect2(425, 37, 118, 52),
-		db.say("genre." + genre),
-		"ticket",
-		MINT if filter_genre else Color("#50335e"),
-		"",
-		24
-	)
+	for i in 2:
+		var k: String = "genre" if i == 0 else "neutral"
+		var symbol := "genre." + (genre if i == 0 else "neutral")
+		var fill := genre_color(db, genre if i == 0 else "") if affinity == k else DARK
+		btn(k, Rect2(451 + i * 111, 34, 111, 57), db.say(symbol), "filter", fill, symbol, 24, -2)
 	var available: Array = db.candidates(draft.lead, kind)
-	if filter_genre:
-		available = available.filter(func(id): return db.cards[id].has("genre"))
+	if affinity != "":
+		available = available.filter(func(id): return db.cards[id].has("genre") == (affinity == "genre"))
 	var prices := []
 	for id in available:
 		var amount: int = db.cards[id].cost
 		if not prices.has(amount):
 			prices.append(amount)
 	prices.sort()
-	var gap := minf(67, 461.0 / maxi(1, prices.size() - 1))
+	var gap := minf(60, 344.0 / maxi(1, prices.size() - 1))
 	for i in prices.size():
 		var j: int = prices[i]
-		var cx := 597 + i * gap
+		var cx := 735 + i * gap
 		var b = _invisible("cost:" + str(j), Rect2(cx - 25, 37, 51, 52), str(j))
 		b.accessibility_name = db.say("price", {"n": j})
 	catalog.clear()
@@ -277,7 +283,7 @@ func _start_edit(new: bool, empty: bool) -> void:
 	editing = true
 	dirty = false
 	kind = "all"
-	filter_genre = false
+	affinity = ""
 	price = -1
 	page = 0
 	if new:
@@ -399,8 +405,8 @@ func command(cmd: String, v: String) -> void:
 			app.profile.save()
 			templates = false
 			select(known)
-		"genre":
-			filter_genre = not filter_genre
+		"genre", "neutral":
+			affinity = "" if affinity == cmd else cmd
 			price = -1
 			page = 0
 			refresh()
@@ -546,24 +552,19 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_texture_rect(art("stage"), FULL, false)
-	draw_rect(FULL, Color("#130920c4"))
+	wall()
 	if editing:
 		_draw_filter()
 	else:
-		line_text(
-			db.say("presets" if templates else "my_sets"),
-			Rect2(126, 16, 389, 93),
-			54,
-			PAPER,
-			FACE,
-			HORIZONTAL_ALIGNMENT_LEFT
-		)
+		page_title(db.say("presets" if templates else "my_sets"))
 		draw_albums(shelf, chosen, clock)
 	_draw_list()
 
 
 func _draw_filter() -> void:
+	brush(Rect2(105, 87, 983, 10), Color(PAPER, .37), "swipe")
+	draw_line(Vector2(430, 46), Vector2(424, 81), Color(PAPER, .5), 2.3, true)
+	draw_line(Vector2(687, 46), Vector2(681, 81), Color(PAPER, .5), 2.3, true)
 	for k in max_price + 1:
 		var cmd := "cost:" + str(k)
 		if not actions.has(cmd):
@@ -581,8 +582,7 @@ func _draw_filter() -> void:
 func _draw_list() -> void:
 	var role: Dictionary = db.rules.leads[draft.lead]
 	var edge := GOLD if actions.pick_lead.over else PAPER
-	round_box(Rect2(1111, 26, 455, 852), BLACK, 28, 3, DARK)
-	round_box(Rect2(1111, 20, 455, 852), Color("#261335"), 28, 3, Color("#82506d"))
+	setlist(Color(db.rules.genres[role.genre]))
 	if not editing:
 		line_text(db.title(draft), Rect2(1142, 33, 280, 67), 37, PAPER, FACE, HORIZONTAL_ALIGNMENT_LEFT)
 	else:
@@ -595,12 +595,13 @@ func _draw_list() -> void:
 		PINK if flash > 0 else MINT if draft.cards.size() == db.rules.deck_size else FAINT,
 		NUM
 	)
-	round_box(Rect2(1136, 112, 403, 100), Color("#150b24"), 17, 2, edge if actions.pick_lead.over else Color("#542e56"))
+	brush(Rect2(1126, 106, 424, 110), Color("#482744") if actions.pick_lead.over else BLACK, "tear")
 	portrait(db.portrait_of(draft.lead, app.profile.wardrobe.clothing()), Vector2(1188, 161), 38, edge)
 	beat_badge(Vector2(1217, 190), role.cost, GOLD, 16)
 	line_text(db.say(draft.lead), Rect2(1246, 112, 167, 43), 29, edge, FACE, HORIZONTAL_ALIGNMENT_LEFT)
-	line_text(db.say("genre." + role.genre), Rect2(1375, 118, 110, 32), 23, Color(db.rules.genres[role.genre]))
-	pict("swap", Vector2(1513, 135), 13, edge)
+	line_text(db.say("genre." + role.genre), Rect2(1394, 118, 90, 32), 23, Color(db.rules.genres[role.genre]))
+	insignia(role.genre, Vector2(1387, 134), 13, Color(db.rules.genres[role.genre]))
+	pict("swap", Vector2(1504, 135), 13, edge)
 	paragraph(db.line(draft.lead), Rect2(1241, 152, 282, 52), 19, FAINT, 2, 0)
 	for i in list.size():
 		var k: String = list[i]
@@ -615,4 +616,4 @@ func _draw_list() -> void:
 func active_color(over: bool, i: int) -> Color:
 	if over:
 		return MINT if incoming != "" or crossed else GOLD
-	return Color("#45234d") if i % 2 == 0 else Color("#361d42")
+	return Color("#3a2a48") if i % 2 == 0 else Color("#291e37")

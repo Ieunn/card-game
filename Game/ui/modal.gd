@@ -5,8 +5,6 @@ var kind := ""
 var panel := Rect2()
 var heading := ""
 var immediate := false
-var history_y := 0.0
-var highlight: Dictionary
 var portraits := []
 var top := 0.0
 
@@ -35,46 +33,14 @@ func build(key: String) -> void:
 		"pick_lead":
 			w = mini(1548, 120 + db.rules.leads.size() * 302)
 			h = 535
-		"watch":
-			w = 882
-			h = 287 + int(not app.feature.is_empty()) * 195
-			var rows := clampi(app.profile.shows.size() - app.page * 3, 0, 3)
-			if rows > 0:
-				h += rows * 69 + 72
-			heading = db.say("watch.select")
-		"result":
-			w = 822
-			h = 658
-			var gig = app.gig
-			var t: Dictionary = gig.show.table
-			var who: int = 0 if gig.personal else t.winner
-			if gig.show.last_play(who) < 1:
-				who = t.winner
-			var performer: String = db.say(t.leads[t.winner])
-			if t.leads[0] == t.leads[1]:
-				performer = db.title(gig.show.header.bands[t.winner])
-				if db.title(gig.show.header.bands[0]) == db.title(gig.show.header.bands[1]):
-					performer = db.say("left" if t.winner == 0 else "right")
-			heading = (
-				db.say("victory" if t.winner == 0 else "loss")
-				if gig.personal
-				else db.say("winner", {"name": performer})
-			)
-			highlight = gig.show.best(who)
-		"live_end", "graduation":
-			w = 828
-			h = 532
-			var t: Dictionary = app.gig.show.table
-			if kind == "graduation":
-				heading = db.say("graduation")
-			else:
-				heading = db.say("expired" if t.winner < 0 else "victory" if t.winner == 0 else "loss")
+		"profile":
+			w = 929
+			h = 241 + maxi(1, app.profile.shows.size()) * 84
 		"replace":
 			heading = db.say("confirm")
 	panel = Rect2(800 - w * .5, 450 - h * .5, w, h)
 	top = panel.position.y
-	if kind not in ["result", "live_end", "graduation"]:
-		circle("close", Vector2(panel.end.x - 22, top + 17), "close", "close", 56)
+	circle("close", Vector2(panel.end.x - 22, top + 21), "close", "close", 56)
 	match kind:
 		"show.decks":
 			var stack := Pile.new()
@@ -124,20 +90,8 @@ func build(key: String) -> void:
 				var b = btn("singer:" + id, rect, "", "label", DARK)
 				b.accessibility_name = db.say(id) + " " + db.line(id)
 				portraits.append(id)
-		"watch":
-			_build_watch()
-		"result":
-			_build_result()
-		"graduation":
-			btn("graduate", Rect2(622, top + 366, 356, 77), db.say("graduate"), "parade", GOLD, "mic", 36, -1)
-		"live_end":
-			btn("menu", Rect2(474, top + 378, 260, 66), db.say("menu"), "ticket", PAPER, "", 28)
-			btn("online.again", Rect2(769, top + 371, 347, 76), db.say("again"), "parade", GOLD, "mic", 34, -1)
-			if not app.gig.replay.is_empty():
-				btn(
-					"show.decks", Rect2(555, top + 269, 226, 58), db.say("show.decks"), "ticket", MINT, "collection", 27
-				)
-				btn("live.replay", Rect2(822, top + 269, 226, 58), db.say("rewatch"), "ticket", PAPER, "watch", 27)
+		"profile":
+			pass
 		_:
 			var choice: Dictionary = {
 				"swap_lead": ["switch_lead", "switch_lead"],
@@ -177,49 +131,8 @@ func _build_settings() -> void:
 	btn("ok", Rect2(667, top + 592, 266, 67), db.say("ok"), "parade", GOLD, "check", 35, -1)
 
 
-func _build_watch() -> void:
-	btn("new_watch", Rect2(606, top + 130, 388, 75), db.say("new_watch"), "parade", GOLD, "play", 37, -1)
-	history_y = top + 240
-	if not app.feature.is_empty():
-		if app.features.size() > 1:
-			circle("prev_show", Vector2(422, top + 333), "left", "prev_show", 52)
-			circle("next_show", Vector2(1178, top + 333), "right", "next_show", 52)
-		btn("featured", Rect2(558, top + 333, 228, 61), db.say("featured"), "ticket", PAPER, "watch", 30)
-		btn("swap", Rect2(814, top + 333, 228, 61), db.say("take"), "ticket", MINT, "play", 30)
-		history_y = top + 462
-	for i in range(app.page * 3, mini(app.profile.shows.size(), app.page * 3 + 3)):
-		var rec: Dictionary = app.profile.shows[i]
-		var b = btn("record:" + str(i), Rect2(530, history_y + 51 + (i % 3) * 69, 540, 54), "", "label", DARK)
-		b.accessibility_name = db.title(rec.bands[0]) + "  " + db.title(rec.bands[1])
-	if app.profile.shows.size() > 3:
-		var y := history_y + 78 + 34.5 * (clampi(app.profile.shows.size() - app.page * 3, 1, 3) - 1)
-		if app.page == 1:
-			circle("more:0", Vector2(478, y), "left", "prev", 52)
-		else:
-			circle("more:1", Vector2(1122, y), "right", "next", 52)
-
-
-func _build_result() -> void:
-	var table: Dictionary = app.gig.show.table
-	var clip = btn("highlight", Rect2(467, top + 130, 245, 226), db.say("spot"), "duo")
-	clip.photo = db.rules.leads[table.leads[highlight.who]].portrait
-	clip.partner = db.cards[highlight.id].art if db.cards.has(highlight.id) else clip.photo
-	clip.tooltip_text = clip.title
-	btn("show.decks", Rect2(510, top + 426, 219, 65), db.say("show.decks"), "ticket", MINT, "collection", 30, 1)
-	btn("again", Rect2(759, top + 419, 332, 76), db.say("again"), "parade", GOLD, "play", 40, -1)
-	if table.winner == 1 and app.gig.personal and app.gig.show.last_play() >= 1:
-		btn("menu", Rect2(428, top + 540, 145, 60), db.say("menu"), "tag", DARK, "", 25)
-		btn("rewatch", Rect2(581, top + 540, 155, 60), db.say("rewatch"), "ticket", PAPER, "replay", 26)
-		btn("repeat", Rect2(749, top + 540, 206, 60), db.say("repeat"), "ticket", PAPER, "", 26)
-		btn("retry", Rect2(968, top + 540, 206, 60), db.say("retry"), "ticket", PAPER, "", 26)
-	else:
-		btn("menu", Rect2(465, top + 540, 190, 60), db.say("menu"), "tag", DARK, "", 28)
-		btn("rewatch", Rect2(670, top + 540, 211, 60), db.say("rewatch"), "ticket", PAPER, "replay", 27)
-		btn("repeat", Rect2(898, top + 540, 238, 60), db.say("repeat"), "ticket", PAPER, "", 27)
-
-
 func _process(_delta: float) -> void:
-	if kind in ["pick_lead", "watch"]:
+	if kind == "pick_lead":
 		queue_redraw()
 
 
@@ -230,22 +143,20 @@ func _activate(key: String) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		if not panel.grow(30).has_point(event.position) and kind not in ["result", "live_end", "graduation"]:
+		if not panel.grow(30).has_point(event.position):
 			app.action("close")
 
 
 func _draw() -> void:
 	draw_rect(FULL.grow(100), Color("#0e061dd5"))
-	round_box(Rect2(panel.position + Vector2(6, 12), panel.size), BLACK, 32)
-	round_box(panel.grow(5), DARK, 32)
-	round_box(panel, Color("#291639"), 28, 4, PAPER)
-	draw_set_transform(Vector2(800, top + 67), -.029)
-	var w := clampf(FACE.get_string_size(heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 53).x + 96, 278, panel.size.x - 95)
-	slash(Rect2(-w * .5 + 3, -34, w, 80), DARK, 18)
-	slash(Rect2(-w * .5, -40, w, 80), PINK, 18)
-	line_text(heading, Rect2(-w * .5 + 31, -43, w - 62, 82), 53, PAPER, FACE, HORIZONTAL_ALIGNMENT_CENTER, 5)
-	sparkle(Vector2(-w * .5 - 16, -19), 16, GOLD)
-	sparkle(Vector2(w * .5 + 13, 17), 23, GOLD)
+	poster_panel(panel, Color("#22162e"))
+	draw_set_transform(Vector2(800, top + 57), -.047)
+	var w := clampf(FACE.get_string_size(heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x + 129, 322, panel.size.x - 93)
+	brush(Rect2(-w * .5 + 4, -40, w, 95), BLACK, "streak")
+	brush(Rect2(-w * .5, -48, w, 95), PINK, "swipe")
+	line_text(
+		heading, Rect2(-w * .5 + 45, -47, w - 90, 93), 54, Color.WHITE, FACE, HORIZONTAL_ALIGNMENT_CENTER, 5, BLACK
+	)
 	draw_set_transform(Vector2.ZERO)
 	match kind:
 		"settings":
@@ -262,27 +173,8 @@ func _draw() -> void:
 							GOLD if j < roundi(value * 10) else Color("#67495f"),
 							4
 						)
-		"watch":
+		"profile":
 			_draw_history()
-		"live_end", "graduation":
-			var t: Dictionary = app.gig.show.table
-			line_text(
-				str(t.hearts[0]) + "    –    " + str(t.hearts[1]), Rect2(568, top + 135, 464, 103), 86, PAPER, NUM
-			)
-			for a in 2:
-				portrait(
-					db.portrait_of(t.leads[a], t.looks[a]),
-					Vector2(528 if a == 0 else 1072, top + 185),
-					52,
-					PINK if a == 0 else MINT
-				)
-			if kind == "graduation":
-				line_text(db.say("intro.end"), Rect2(483, top + 252, 634, 63), 30, MINT)
-			elif app.gig.replay.is_empty():
-				var code: String = app.gig.cause
-				if code in ["left", "timeout", "resign"]:
-					code += ".you" if t.winner == 1 else ".them"
-				line_text(db.say("net." + code), Rect2(483, top + 258, 634, 63), 28, GOLD)
 		"swap_lead":
 			var row = app.screen.draft
 			var removed: int = (
@@ -293,26 +185,22 @@ func _draw() -> void:
 			line_text(db.say("resign.note"), Rect2(506, top + 111, 588, 78), 27, PAPER, bold())
 		"replace":
 			line_text(db.say("replace"), Rect2(506, top + 111, 588, 78), 29, PAPER, bold())
-		"result":
-			var state: Dictionary = app.gig.show.table
-			var points: String = str(state.hearts[0]) + "   –   " + str(state.hearts[1])
-			line_text(points, Rect2(732, top + 145, 370, 131), 103, PAPER, NUM)
-			var msg: String = db.say("best", {"name": db.say(state.leads[highlight.who]), "n": highlight.n})
-			paragraph(msg, Rect2(711, top + 274, 445, 66), 24, GOLD, 2)
 		"pick_lead":
 			for id in portraits:
 				var b = actions["singer:" + id]
 				var p: Vector2 = b.position
 				var lead: Dictionary = db.rules.leads[id]
 				var tone := GOLD if id == app.screen.draft.lead else MINT if b.over else PAPER
-				round_box(Rect2(p, b.size), tone, 22, 4, DARK)
+				pasted(Rect2(p, b.size), tone, BLACK, 20)
+				brush(Rect2(p + Vector2(16, 9), Vector2(242, 126)), Color(db.rules.genres[lead.genre]), "streak")
 				portrait(db.portrait_of(id, app.profile.wardrobe.clothing()), p + Vector2(137, 87), 68, DARK)
 				beat_badge(p + Vector2(201, 146), lead.cost, GOLD, 23)
 				line_text(db.say(id), Rect2(p + Vector2(12, 165), Vector2(128, 61)), 36, DARK)
-				slash(Rect2(p + Vector2(138, 176), Vector2(118, 39)), DARK, 8)
+				brush(Rect2(p + Vector2(129, 171), Vector2(141, 51)), BLACK, "paint")
+				insignia(lead.genre, p + Vector2(158, 196), 12, Color(db.rules.genres[lead.genre]))
 				line_text(
 					db.say("genre." + lead.genre),
-					Rect2(p + Vector2(144, 176), Vector2(106, 39)),
+					Rect2(p + Vector2(173, 176), Vector2(76, 39)),
 					24,
 					Color(db.rules.genres[lead.genre])
 				)
@@ -320,35 +208,27 @@ func _draw() -> void:
 
 
 func _draw_history() -> void:
-	if not app.feature.is_empty():
-		var f: Dictionary = app.feature
-		var y := top + 282
-		round_box(Rect2(481, y - 51, 638, 203), Color("#180e29"), 26, 2, Color("#69466d"))
-		for i in 2:
-			var color := PINK if i == 0 else MINT
-			portrait(db.rules.leads[f.bands[i].lead].portrait, Vector2(530 if i == 0 else 1070, y), 30, color)
-			line_text(db.title(f.bands[i]), Rect2(569 if i == 0 else 891, y - 29, 140, 58), 27, PAPER)
-			line_text(str(f.round[i]), Rect2(729 if i == 0 else 815, y - 34, 56, 68), 45, color, NUM)
-		line_text("–", Rect2(782, y - 29, 36, 58), 38, FAINT, NUM)
-		if app.features.size() > 1:
-			for i in app.features.size():
-				var x: float = 800.0 + (i - (app.features.size() - 1) * .5) * 21
-				draw_circle(
-					Vector2(x, y + 132),
-					5.2 if i == app.feature_index else 4,
-					MINT if i == app.feature_index else Color("#6c486f"),
-					true,
-					-1,
-					true
-				)
-	if not app.profile.shows.is_empty():
-		line_text(db.say("history"), Rect2(498, history_y - 10, 604, 48), 24, FAINT, bold())
-	for i in range(app.page * 3, mini(app.profile.shows.size(), app.page * 3 + 3)):
-		var rec: Dictionary = app.profile.shows[i]
-		var b = actions["record:" + str(i)]
-		var y: float = b.position.y
-		round_box(Rect2(b.position, b.size), GOLD if b.over else PAPER, 15)
-		pict("play", Vector2(563, y + 27), 16, DARK)
-		line_text(db.title(rec.bands[0]), Rect2(591, y, 152, 54), 23, DARK)
-		line_text(str(rec.hearts[0]) + " – " + str(rec.hearts[1]), Rect2(753, y, 126, 53), 32, DARK, NUM)
-		line_text(db.title(rec.bands[1]), Rect2(896, y, 151, 54), 23, DARK)
+	var list: Array = app.profile.shows
+	if list.is_empty():
+		disc(Vector2(800, top + 173), 44, .18, PINK)
+		line_text(db.say("history.none"), Rect2(557, top + 228, 486, 56), 27, FAINT)
+		return
+	line_text(db.say("history"), Rect2(393, top + 112, 814, 52), 30, FAINT, FACE, HORIZONTAL_ALIGNMENT_LEFT)
+	for i in list.size():
+		var row: Dictionary = list[i]
+		var won: bool = row.winner == 0
+		var color := GOLD if won else FAINT
+		var y := top + 208 + i * 84.0
+		brush(Rect2(370, y - 40, 860, 79), Color("#362542") if i % 2 == 0 else Color("#140f21"), "tear")
+		brush(Rect2(398, y - 29, 87, 59), color, "swipe")
+		line_text(db.say("win.short" if won else "lost.short"), Rect2(402, y - 26, 76, 54), 31, DARK)
+		line_text(db.say("online" if row.online else "training"), Rect2(484, y - 27, 168, 54), 25, PAPER)
+		for seat in 2:
+			var lead: String = row.leads[seat]
+			var x := 703 if seat == 0 else 994
+			portrait(db.rules.leads[lead].portrait, Vector2(x, y), 27, PINK if seat == 0 else MINT)
+			line_text(db.say(lead), Rect2(x + 40, y - 27, 102, 54), 27, PAPER, FACE, HORIZONTAL_ALIGNMENT_LEFT)
+			line_text(
+				str(row.hearts[seat]), Rect2(x + 142, y - 32, 70, 62), 43, GOLD if row.winner == seat else PAPER, NUM
+			)
+		line_text("/", Rect2(916, y - 31, 40, 60), 41, FAINT, NUM)

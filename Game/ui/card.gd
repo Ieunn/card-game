@@ -81,54 +81,129 @@ func status(price: int, value: int, available: bool, active: bool) -> void:
 		queue_redraw()
 
 
+const TICKET := [
+	Vector2(5, 23),
+	Vector2(22, 4),
+	Vector2(211, 0),
+	Vector2(242, 22),
+	Vector2(246, 181),
+	Vector2(238, 190),
+	Vector2(244, 202),
+	Vector2(242, 309),
+	Vector2(228, 323),
+	Vector2(13, 326),
+	Vector2(2, 315),
+	Vector2(0, 219),
+	Vector2(9, 205),
+	Vector2(1, 193)
+]
+const SLEEVE := [
+	Vector2(1, 188),
+	Vector2(58, 169),
+	Vector2(196, 167),
+	Vector2(246, 180),
+	Vector2(242, 311),
+	Vector2(229, 324),
+	Vector2(7, 326),
+	Vector2(0, 309)
+]
+
+
 func _draw() -> void:
-	var on_stage := zone == "stage"
-	var r := Rect2(Vector2.ZERO, size)
-	var edge := GOLD if talent else PAPER if not record else MINT
+	var edge := GOLD if talent else genre_color(db, genre)
+	var silhouette := PackedVector2Array(SLEEVE if record else TICKET)
+	var rim := silhouette.duplicate()
+	rim.append(silhouette[0])
 	if highlighted:
-		round_box(r.grow(11), Color(GOLD, .26), 25)
-		round_box(r.grow(6), GOLD, 22)
-	round_box(Rect2(2, 9, W, H), Color("#0d071ed5"), 19, 3, BLACK)
-	round_box(Rect2(0, 4, W, H), DARK, 17, 3, BLACK)
-	round_box(r, edge, 16, 4, DARK)
-	var photo := Rect2(10, 10, W - 20, 197)
-	round_box(photo.grow(2.8), DARK, 7)
+		draw_polyline(rim, GOLD, 17, true)
+	draw_polyline(rim, BLACK, 8, true)
+	draw_colored_polygon(silhouette, edge)
 	if record:
-		round_box(photo, accent.darkened(.13), 5)
-		var center_disc := Vector2(W * .5, 110)
-		disc(center_disc, 97, -.28, accent)
-		portrait(db.cards[key].art, center_disc, 80, PAPER)
+		_record(edge)
 	else:
-		var region := Rect2(0, 0, poster.get_width(), photo.size.y * poster.get_width() / photo.size.x)
-		region.position.y = (poster.get_height() - region.size.y) * .28
-		draw_texture_rect_region(poster, photo, region)
-	round_box(Rect2(8, 207, W - 16, H - 215), PAPER, 8)
-	var label := DARK if on_stage or record else accent
-	var cx := 123.0 if record or talent else 106.0
-	var w := 200.0 if record or talent else 172.0
-	slash(Rect2(cx - w * .5, 182, w, 48), DARK, 12, 4, DARK)
-	slash(Rect2(cx - w * .5 + 1, 183, w - 2, 45), label, 12)
-	line_text(title, Rect2(cx - w * .5 + 11, 180, w - 22, 50), 33, MINT if record else PAPER if on_stage else DARK)
-	if genre != "" and zone in ["shelf", "view"]:
-		slash(Rect2(55, 3, 115, 38), DARK, 10)
-		line_text(db.say("genre." + genre), Rect2(59, 4, 107, 37), 23, Color(db.rules.genres[genre]))
-	if not record and not talent:
-		var value_spot := Vector2(213, 205)
-		heart_badge(value_spot, points, points > db.cards[key].value)
+		_portrait(edge)
+	brush(Rect2(2, 201, W - 4, 122), PAPER, "tear")
+	draw_rect(Rect2(8, 217, W - 16, 96), PAPER)
+	_nameplate(edge)
+	if not talent:
+		seal(db, genre, Vector2(220, 23), 23, zone == "view" or (zone == "shelf" and highlighted))
 	var shade := GOLD if ready_now else Color("#c7babc")
 	if ready_now and cost < base_price:
 		shade = MINT
 	beat_badge(Vector2(23, 24), cost, shade)
 	draw_paragraph(typeset, COPY)
 	if qty > 0 or switching:
-		var center_qty := Vector2(W - 17, 19)
-		draw_circle(center_qty, 24, BLACK, true, -1, true)
-		draw_circle(center_qty, 20, MINT if qty == db.rules.copies else GOLD, true, -1, true)
+		var center_qty := Vector2(77, 22)
+		draw_circle(center_qty, 22, BLACK, true, -1, true)
 		if switching:
-			pict("swap", center_qty, 14, DARK)
+			pict("swap", center_qty, 14, GOLD)
 		else:
-			line_text(str(qty), Rect2(center_qty - Vector2(19, 21), Vector2(38, 41)), 30, DARK, NUM)
+			line_text(
+				"×" + str(qty),
+				Rect2(center_qty - Vector2(18, 19), Vector2(36, 38)),
+				26,
+				MINT if qty == db.rules.copies else GOLD,
+				NUM
+			)
 	if mark:
-		round_box(r, Color("#10071e99"), 15)
-		draw_circle(Vector2(W / 2, H / 2), 46, DARK, true, -1, true)
-		pict("swap", Vector2(W / 2, H / 2), 32, GOLD)
+		draw_colored_polygon(silhouette, Color("#10071e99"))
+		if record:
+			draw_circle(Vector2(123, 114), 115, Color("#10071e99"), true, -1, true)
+		impact(Vector2(W / 2, H / 2), Vector2(86, 84), GOLD, 10)
+		draw_circle(Vector2(W / 2, H / 2), 42, DARK, true, -1, true)
+		pict("swap", Vector2(W / 2, H / 2), 29, GOLD)
+
+
+func _portrait(edge: Color) -> void:
+	var pts := PackedVector2Array(
+		[
+			Vector2(10, 30),
+			Vector2(25, 13),
+			Vector2(206, 9),
+			Vector2(234, 28),
+			Vector2(236, 182),
+			Vector2(218, 205),
+			Vector2(24, 211),
+			Vector2(10, 196)
+		]
+	)
+	var uv := PackedVector2Array()
+	for p in pts:
+		uv.append((p - Vector2(10, 2)) / 226.0)
+	draw_colored_polygon(pts, Color.WHITE, uv, poster)
+	pts.append(pts[0])
+	draw_polyline(pts, BLACK, 4, true)
+	if genre != "":
+		brush(Rect2(112, 3, 116, 15), edge, "streak")
+
+
+func _record(edge: Color) -> void:
+	var c := Vector2(123, 114)
+	if highlighted:
+		draw_circle(c, 124, GOLD, true, -1, true)
+	draw_circle(c, 119, BLACK, true, -1, true)
+	draw_circle(c, 115, edge, true, -1, true)
+	disc(c, 109, -.64, accent)
+	for i in range(3):
+		var radius := 82.0 + i * 8.0
+		draw_arc(c, radius, 0, TAU, 64, Color("#403852"), 1.75, true)
+	for a in [-.68, 2.46]:
+		draw_arc(c, 93, a, a + .28, 16, Color("#9d95b7"), 24, true)
+		draw_arc(c, 93, a + .33, a + .42, 10, Color("#d7dce8"), 24, true)
+	portrait(db.cards[key].art, c, 71, edge)
+	brush(Rect2(0, 182, W, 47), edge, "swipe")
+
+
+func _nameplate(edge: Color) -> void:
+	var musician := not record and not talent
+	var width := 208.0 if musician else 261.0
+	var cx := 99.0 if musician else 123.0
+	var plate := Rect2(cx - width * .5, 177, width, 61)
+	brush(plate, BLACK, "streak")
+	var label := PAPER if genre.is_empty() and not talent else edge
+	if not talent:
+		kind_stamp(record, Vector2(32 if musician else 35, 208), 14, label, BLACK)
+	var r := Rect2(52 if not talent else 25, 180, 126 if musician else 166 if record else 196, 53)
+	line_text(title, r, 35, label if not musician else PAPER, FACE)
+	if musician:
+		heart_badge(Vector2(211, 207), points, points > db.cards[key].value)

@@ -73,7 +73,9 @@ func _read(dir: String) -> void:
 			skills.merge(rules[field])
 		else:
 			issues.append("show." + field)
-	tempo = _file(dir, "tempo")
+	tempo = _file("", "tempo")
+	if dir != "" and FileAccess.file_exists(dir.path_join("tempo.json")):
+		tempo.merge(_file(dir, "tempo"), true)
 	mix = _file(dir, "mix")
 	if issues.is_empty():
 		issues.append_array(Validation.check(self))

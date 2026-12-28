@@ -347,6 +347,10 @@ static func check(db) -> Array:
 		"finale",
 		"beat",
 		"climax",
+		"big_finish",
+		"clutch_margin",
+		"tune_brake",
+		"tune_hold",
 		"peek"
 	]:
 		if typeof(db.tempo.get(k)) not in [TYPE_FLOAT, TYPE_INT] or db.tempo[k] <= 0:

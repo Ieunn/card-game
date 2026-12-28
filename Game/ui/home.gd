@@ -1,140 +1,149 @@
 extends "res://ui/panel.gd"
 
-var elapsed := 0.0
+const BILL := [
+	["online", 173, 454, 431, 89, GOLD],
+	["training", 194, 548, 355, 78, PAPER],
+	["collection", 148, 628, 411, 79, PAPER],
+	["store", 166, 711, 340, 78, PAPER]
+]
 var time := 0.0
-var aim := Vector2.ZERO
-var mouse := Vector2.ZERO
-var logo: TextureRect
-var cat: TextureRect
-var stuck := false
+var elapsed := 0.0
+var eye := Vector2.ZERO
+var movement := Vector2.ZERO
+var still := false
+var intro: bool
+
+
+func _init(first_visit: bool = true) -> void:
+	intro = first_visit
 
 
 func build() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = MOUSE_FILTER_PASS
-	if app.profile.reduced:
-		elapsed = 2
-	cat = _piece("tourLead", Vector2(862, 862), Vector2(1146, 458))
-	if db.locale == "zh_CN":
-		logo = _piece("tourLogo", Vector2(737, 286), Vector2(429, 207))
-	var online = btn("online", Rect2(129, 365, 497, 94), db.say("online"), "parade", GOLD, "mic", 48, -2.5)
-	var train = btn("training", Rect2(106, 483, 490, 80), db.say("training"), "parade", PAPER, "play", 41, -2.5)
-	var group = btn("collection", Rect2(86, 586, 489, 78), db.say("collection"), "parade", MINT, "collection", 40, -2.5)
-	var store = btn("store", Rect2(81, 692, 211, 63), db.say("store"), "ticket", PAPER, "disc", 30, -2.5)
-	var look = btn("watch", Rect2(311, 682, 222, 63), db.say("watch"), "ticket", PAPER, "watch", 30, -2.5)
-	var seq := [online, train, group, store, look]
-	if not app.profile.reduced:
-		for i in seq.size():
-			var b = seq[i]
-			var x: float = b.position.x
-			b.position.x -= 850
+	still = app.profile.reduced
+	elapsed = 1 if still or not intro else 0
+	for i in BILL.size():
+		var row: Array = BILL[i]
+		var box := Rect2(row[1], row[2], row[3], row[4])
+		var button = btn(row[0], box, db.say(row[0]), "flyer", row[5], "", 45 if i == 0 else 39, -2.7)
+		if intro and not still:
+			button.position.x = -530
+			var motion: Tween = button.create_tween()
 			(
-				b
-				. create_tween()
-				. tween_property(b, "position:x", x, .29)
-				. set_delay(.08 + i * .048)
+				motion
+				. tween_property(button, "position:x", box.position.x, .31)
+				. set_delay(.19 + i * .052)
 				. set_trans(Tween.TRANS_BACK)
 				. set_ease(Tween.EASE_OUT)
 			)
-	circle("exit", Vector2(56, 846), "exit", "exit", 51)
+	circle("exit", Vector2(53, 846), "exit", "exit", 51)
 	circle(
-		"mute", Vector2(1440, 63), "silent" if app.profile.muted else "vol", "unmute" if app.profile.muted else "mute"
+		"mute", Vector2(1455, 61), "silent" if app.profile.muted else "vol", "unmute" if app.profile.muted else "mute"
 	)
-	circle("settings", Vector2(1522, 63), "settings", "settings")
-
-
-func _piece(key: String, extent: Vector2, at: Vector2) -> TextureRect:
-	var obj := TextureRect.new()
-	obj.texture = art(key)
-	obj.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	obj.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	obj.size = extent
-	obj.position = at - extent / 2
-	obj.pivot_offset = extent / 2
-	obj.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(obj)
-	return obj
+	circle("settings", Vector2(1532, 61), "settings", "settings")
+	var avatar = btn("profile", Rect2(1329, 22, 79, 79), "", "avatar")
+	var band: Dictionary = app.profile.band
+	avatar.photo = db.portrait_of(band.lead, app.profile.wardrobe.clothing()) if not band.is_empty() else "player"
+	avatar.accessibility_name = db.say("profile")
 
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
-		mouse = (e.position - Vector2(800, 450)) / 800.0
+		eye = (e.position - FULL.get_center()) / Vector2(800, 450)
 
 
 func _process(delta: float) -> void:
 	if app.overlay:
 		return
-	var old := stuck
-	stuck = app.profile.reduced
-	if not stuck:
+	var refresh: bool = still != app.profile.reduced
+	still = app.profile.reduced
+	if not still:
 		time += delta
 	elapsed += delta
-	aim = aim.lerp(Vector2.ZERO if stuck else mouse, 1.0 - exp(-delta * 7))
-	var kick: float = 0.0 if stuck else app.sound.beat()
-	var entry := clampf(elapsed / .46, 0.0, 1.0)
-	var land: float = 1 - pow(1 - entry, 3)
-	cat.position = Vector2(711, 18) + Vector2((1 - land) * 620, sin(time * 3.2) * 8.0 - kick * 3) + aim * 17.0
-	cat.rotation = -.035 + .013 * sin(time * 2.2) - .22 * (1 - land)
-	if logo:
-		logo.position = Vector2(53, 59) - aim * 6.0
-		var roll := clampf((elapsed - .055) / .35, 0.0, 1.0)
-		logo.scale = Vector2.ONE * (.55 + .45 * roll + .115 * sin(roll * PI) + kick * .009)
-		logo.rotation = -.022 * (1 - roll)
-	if not stuck or old != stuck or elapsed < 2.5:
+	movement = movement.lerp(Vector2.ZERO if still else eye, 1.0 - exp(-delta * 6))
+	if not still or refresh or elapsed < 1.2 or movement.length() > .01:
 		queue_redraw()
 
 
 func _draw() -> void:
-	var kick: float = 0.0 if stuck else app.sound.beat()
-	var red := Color("#fb324d")
-	var yellow := Color("#ffe331")
-	var core := Vector2(1123, 490) - aim * 21.0
-	draw_rect(FULL, red)
-	polygon([0, 0, 1170, 0, 810, 256, 0, 500], Color("#ff5835"))
-	polygon([0, 744, 1600, 205, 1600, 900, 0, 900], Color("#d81255"))
-	for row in 36:
-		for col in 43:
-			var x := col * 18.0 + 9 * (row % 2) - 4
-			var y := 260 + row * 19.0
-			var factor := clampf((y - .48 * x - 180) / 680, 0, 1)
-			if factor > .05:
-				draw_circle(Vector2(x, y), factor * 7.9, Color("#a20d4c66"), true, -1, true)
-	for j in 32:
-		var a: float = j * TAU / 32 + .056 * sin(j * 17)
-		var ray := Vector2.from_angle(a)
-		var half := ray.orthogonal() * (16 if j % 2 else 44)
-		var end := core + ray * 1744
-		draw_colored_polygon(
-			PackedVector2Array([core + ray * 390, end + half, end - half]),
-			Color("#ff9c46aa") if j % 4 else Color("#ffe475ab")
+	var beat: float = 0.0 if still else app.sound.beat()
+	var settle := pow(1.0 - clampf(elapsed / .58, 0, 1), 3.0)
+	var zoom: float = 1.024 + settle * .065
+	draw_set_transform(FULL.get_center() * (1 - zoom) - movement * 9.0, 0, Vector2.ONE * zoom)
+	draw_texture_rect(art("rooftops"), FULL, false)
+	if not still:
+		_sky()
+		_speakers(beat)
+	var arrival := clampf((elapsed - .055) / .315, 0, 1)
+	var size_factor := .72 + .28 * arrival + sin(PI * arrival) * .13 + beat * .007
+	var center := Vector2(420, 232) + movement * 7 - Vector2(112 * (1 - arrival), 0)
+	draw_set_transform(center, -.02 - .11 * (1 - arrival), Vector2.ONE * size_factor)
+	if db.say("title") == "再来一首！":
+		var rect := Rect2(-372, -202, 744, 414)
+		draw_texture_rect(art("headliner"), rect, false, Color(1, 1, 1, arrival))
+		if elapsed > .26 and elapsed < .55 and not still:
+			var f := (elapsed - .26) / .29
+			var x := lerpf(-411, 326, f)
+			draw_line(Vector2(x, 193), Vector2(x + 125, -198), Color(Color.WHITE, .78 * sin(f * PI)), 6, true)
+	else:
+		draw_set_transform(center, -.107, Vector2.ONE * size_factor)
+		line_text(
+			db.say("logo.top"),
+			Rect2(-366, -193, 649, 168),
+			157,
+			Color.WHITE,
+			NUM,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			20,
+			BLACK
 		)
-	draw_circle(core, 518, yellow, true, -1, true)
-	draw_circle(core, 492, BLACK, true, -1, true)
-	disc(core, 476, time * .5, Color("#5fe7e6"))
-	for i in 46:
-		var a := time * .38 + i * TAU / 46.0
-		draw_arc(core, 503 + kick * 3.2, a, a + .052, 6, DARK, 10, true)
-	polygon([0, 0, 781, 0, 694, 54, 0, 321], DARK)
-	polygon([0, 12, 436, 0, 0, 175], PAPER)
-	polygon([0, 865, 715, 580, 462, 900, 0, 900], DARK)
-	polygon([0, 846, 651, 615, 617, 646, 0, 881], MINT)
-	polygon([48, 900, 440, 743, 227, 900], Color("#55204c"))
-	for i in 8:
-		var y := fposmod(time * 97.0 + i * 73, 601)
-		var p := Vector2(1530 - y * .61, 745 - y)
-		polygon([p.x, p.y, p.x + 56, p.y - 21, p.x + 62, p.y - 16, p.x + 5, p.y + 5], MINT)
-	if db.locale != "zh_CN":
-		draw_set_transform(Vector2(388, 190), -.1)
-		line_text(db.say("logo.top"), Rect2(-306, -157, 612, 182), 125, PAPER, NUM, HORIZONTAL_ALIGNMENT_CENTER, 13)
-		line_text(db.say("logo.bottom"), Rect2(-306, -59, 612, 208), 181, GOLD, NUM, HORIZONTAL_ALIGNMENT_CENTER, 15)
-		draw_set_transform(Vector2.ZERO)
-	for i in 6:
+		line_text(
+			db.say("logo.bottom"),
+			Rect2(-217, -79, 549, 232),
+			220,
+			Color.WHITE,
+			NUM,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			22,
+			BLACK
+		)
+		brush(Rect2(-282, 154, 503, 30), PINK, "streak")
+	draw_set_transform(Vector2.ZERO)
+
+
+func _speakers(beat: float) -> void:
+	for i in 2:
+		var c := Vector2(968, 390) if i == 0 else Vector2(1228, 352)
+		var r := 51.0 if i == 0 else 59.0
+		draw_set_transform(FULL.get_center() * (1 - 1.024) - movement * 9.0 + c * 1.024, -.12, Vector2(.83, 1.0))
+		if elapsed > .55:
+			draw_arc(Vector2.ZERO, r + 6.6 * beat, -1.5, .9, 32, Color(MINT, .21 * beat), 2.2, true)
+			draw_arc(Vector2.ZERO, r + 7.1 * beat, 1.1, 4.39, 32, Color(PINK, .43 * beat), 3, true)
+			if beat > .6:
+				for j in 2:
+					var d := Vector2.from_angle(-.58 - 2.28 * i + j * .5)
+					draw_line(d * r * 1.47, d * r * (1.02 + beat * .72), Color(PAPER, (beat - .6) * 1.72), 4, true)
+
+
+func _sky() -> void:
+	for j in 5:
+		var t := time + j * 1.7
+		var loc := Vector2(fposmod(722 + time * 20 + j * 47, 1840) - 167, 118 + j * 27 + sin(t) * 6.2)
+		var up := sin(time * 3 + j * .63) * 4.0
+		var pts := PackedVector2Array(
+			[
+				loc + Vector2(-10, up - 4),
+				loc + Vector2(-4, up * .7 - 2),
+				loc,
+				loc + Vector2(4, up * .6 - 4),
+				loc + Vector2(11, up - 6)
+			]
+		)
+		draw_polyline(pts, Color("#fff8e7cc"), 2, true)
+	for j in 5:
 		var p: Vector2 = [
-			Vector2(714, 344),
-			Vector2(832, 154),
-			Vector2(646, 770),
-			Vector2(1370, 666),
-			Vector2(1527, 350),
-			Vector2(1344, 83)
-		][i]
-		sparkle(p, 18 + sin(time * 3.8 + i * 5.3) * 7.4, PAPER if i % 2 == 0 else GOLD, .21, time * .13 + i)
+			Vector2(767, 350), Vector2(1078, 25), Vector2(865, 550), Vector2(1380, 458), Vector2(343, 656)
+		][j]
+		var glint := maxf(0, sin(time * 2.2 + 2.4 * j) - .8) * 100.0
+		sparkle(p, glint, Color.WHITE, .15, .08 + j * .6)

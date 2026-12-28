@@ -4,9 +4,9 @@ const Store = preload("res://content/json_store.gd")
 const Bot = preload("res://test/observer.gd")
 
 var who := 0
-var cache := ""
+var folder := ""
 var limit := 0
-var score := false
+var recording := false
 var disconnect_once := false
 var full_log := []
 var forfeit := false
@@ -16,6 +16,9 @@ func configure() -> void:
 	var args := OS.get_cmdline_user_args()
 	who = int(args[1])
 	app.link_settings = Store.read(args[0])
+	folder = args[0].get_base_dir()
+	app.ready.connect(func(): app.link.folder = folder, CONNECT_ONE_SHOT)
+	recording = "film" in args
 	app.local_cache = args[2]
 	out = args[3]
 	forfeit = "resign" in args
@@ -46,6 +49,7 @@ func reconnect() -> void:
 	app.link.shutdown()
 	await frames(35)
 	app.link = Boot.Gateway.new(app.db, app.link_settings, app.local_cache)
+	app.link.folder = folder
 	app.gig.link = app.link
 	app.link.stage.connect(app._network_stage)
 	app.link.problem.connect(app._network_error)
@@ -73,9 +77,48 @@ func run() -> void:
 	await tap("album:3" if who == 0 else "album:5")
 	await frames(14)
 	await shot("select")
-	await tap("start")
-	if not app.gig:
+	if who == 1:
+		var signal_file := out.path_join("enlisted")
+		while not FileAccess.file_exists(signal_file) and Time.get_ticks_msec() < limit:
+			await process_frame
+		if not FileAccess.file_exists(signal_file):
+			printerr("First client did not enter the queue")
+			quit(1)
+			return
+	elif not recording:
+		await tap("start")
+		while app.link.state != "waiting" and Time.get_ticks_msec() < limit:
+			await process_frame
+		await frames(28)
 		await shot("waiting")
+		if app.link.state != "waiting":
+			printerr("Could not join queue")
+			quit(1)
+			return
+		await tap("cancel")
+		await frames(10)
+		if app.screen.queued or not app.link.wanted.is_empty():
+			printerr("Cancel stuck")
+			quit(1)
+			return
+	await tap("start")
+	if who == 0:
+		while app.link.state != "waiting" and Time.get_ticks_msec() < limit:
+			await process_frame
+		await frames(89 if recording else 22)
+		await shot("waiting")
+		var signal_file := FileAccess.open(out.path_join("enlisted"), FileAccess.WRITE)
+		signal_file.close()
+	while not app.gig and Time.get_ticks_msec() < limit:
+		if app.screen.tuner and app.screen.tuner.locked:
+			await shot("tuned")
+		await process_frame
+	if recording:
+		print("ON STAGE ", Engine.get_process_frames())
+	if not full_log.has("tuned"):
+		printerr("Missed lock-on")
+		quit(1)
+		return
 	var bot = Boot.Show.Strategy.new(app.db, "groove")
 	var prev := -1
 	while Time.get_ticks_msec() < limit:
@@ -128,30 +171,34 @@ func run() -> void:
 		printerr("Live result missing at ", app.link.state)
 		quit(1)
 		return
-	await frames(17)
+	await frames(32)
 	await shot("result")
 	var end: Dictionary = app.gig.show.table
 	if not forfeit and app.gig.cause != "score" or forfeit and app.gig.cause != "resign":
 		printerr("Incorrect termination: ", app.gig.cause)
 		quit(1)
 		return
+	if app.profile.shows.size() != 1 or not app.profile.ongoing.is_empty() or app.profile.shows[0].has("moves"):
+		printerr("Missing history or stale recording")
+		quit(1)
+		return
+	if app.overlay.actions.has("live.replay") or app.overlay.actions.has("highlight"):
+		printerr("Replay control in results")
+		quit(1)
+		return
 	if not forfeit:
-		if app.profile.shows.size() != 1 or not app.profile.ongoing.is_empty():
-			printerr("Missing recording")
-			quit(1)
-			return
 		await tap("show.decks")
 		await frames(9)
 		await shot("decks")
 		await tap("close")
-		await tap("live.replay")
-		await frames(25)
-		if app.gig.mode != "replay" or app.gig.show.table.leads != end.leads:
-			printerr("Wrong replay perspective")
-			quit(1)
-			return
-		await tap("pause_menu")
 	await tap("menu")
-	await frames(20)
+	await frames(24)
+	await tap("profile")
+	await shot("history")
+	if app.profile.shows[0].hearts != end.hearts or not app.profile.shows[0].online:
+		printerr("Wrong history perspective")
+		quit(1)
+		return
+	await tap("close")
 	print("PAIR FINISH ", who, " ", end.hearts[0], " ", end.hearts[1], " ", end.winner, " ", prev)
 	app.request_exit()

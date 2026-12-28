@@ -2,7 +2,20 @@
 
 两位主唱共用一座四人舞台。请乐手登台，挑一个能接上下一句的位置。你留下的搭档，对方也能点来唱。先收满 80 颗心的一方赢。
 
-[开服与换服](Server/部署.md) · [卡牌和素材配置](改牌.md) · [试玩复盘](试玩复盘.html) · [对局实验](Report/实验.md) · [原画与提示词](Art/巡演原画.md)
+[服务器部署](Server/部署.md) · [改牌和换素材](改牌.md) · [界面约定](Art/界面约定.md) · [舞台美术](Art/舞台美术.md)
+
+![海边主舞台](Art/preview/home.webp)
+
+## 在 Ubuntu 上更新
+
+已有 `encore.service` 的服务器，在 `main` 工作区执行下面两行。更新会重启对战服务，请先结束测试对局。
+
+```sh
+git pull --ff-only
+python3 Tools/dedicated.py --install
+```
+
+首次装服请先看[部署说明](Server/部署.md)。可使用与本次客户端匹配的私钥，也可在服务器生成新的身份，再把公开证书发给客户端。仓库不含私钥。
 
 ## 试玩
 
@@ -11,10 +24,19 @@
 - **联机对战** 选自己的乐队，寻找另一位在线玩家。洗牌、换牌、出牌、随机效果、计时和胜负都由独立服务器处理。短时断线会自动回到原来的座位。
 - **排练室** 你和陪练可以各用一副自己收藏的牌。换难度、练对局，或接着上回没打完的那局继续。第一次进排练室或联机对战会有一段可跳过的彩排。
 - **我的乐队** 新建、复制、改名、更换主唱，或删除任意一副牌。删光也能从「预组乐队」重新加入。中途换曲风会先询问是否从草稿中移除不合适的牌。
-- **看一局** 有五场可以接手的演出。正常结算的联机录像会按自己的视角保留。你也能把喜欢的对手牌组带回去改。
+- **个人资料** 点首页右上角的头像，查看最近六场战绩。打完一场可在结算页看双方的牌组，选一副带回去改。
 - **唱片行** 两套四人造型和一副卡背可以用随附的十张票根兑换。全卡池开放，兑换记录保存在本机，没有真实付款。
 
+| 演出前 | 登台后 |
+| --- | --- |
+| ![组建一支乐队](Art/preview/collection.webp) | ![同台演出](Art/preview/stage.webp) |
+| ![挑选造型](Art/preview/shop.webp) | ![绝杀](Art/preview/finale.webp) |
+
+![收录机锁定对手](Art/preview/tuner.webp)
+
 ## 四种曲风
+
+乐手是方形海报，唱片从纸套里露出黑胶。牌表中，麦克风代表乐手，黑胶代表唱片。另一个标记表示曲风，中立牌用菱形。
 
 每副 18 张，同名牌最多两张。64 张通用牌，四种曲风各有 6 张专属牌，共 88 张。每位主唱可以用通用牌和本曲风的牌，在自己的第四回合选一次技能升级。
 
@@ -31,7 +53,7 @@
 
 ## 工程
 
-使用 [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) 打开 [Game/project.godot](Game/project.godot)。客户端和无窗口服务器共用 GDScript 规则。Windows 客户端不需要 .NET。首页使用 Godot 原生图层、唱片、节拍和视差动画。两首原创器乐在菜单和演出之间连续播放。
+使用 [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) 打开 [Game/project.godot](Game/project.godot)。客户端和无窗口服务器共用 GDScript 规则。Windows 客户端不需要 .NET。标题、收录机、演出和结算的动效均由 Godot 直接绘制。两首原创器乐在菜单和演出之间连续播放。
 
 | 层 | 入口 | 负责 |
 | --- | --- | --- |
@@ -55,7 +77,7 @@ python Tools/check.py "$godot" --export
 python Tools/release.py all
 ```
 
-检查脚本在临时目录启动独立服务器和两个客户端，仅使用本机回环地址。加上 `--tls Private/identity` 可使用测试证书。`--export` 会生成 `Win/再来一首！.exe`，在 Windows 上还会启动成品做握手和整局录像检查。导出前若在调整规则，请先按[实验记录](Report/实验.md)刷新录像与实验数据。
+检查脚本在本机回环地址启动独立服务器和两个客户端。加上 `--tls Private/identity` 可使用测试证书。`--export` 会生成 `Win/再来一首！.exe`，在 Windows 上启动成品检查握手、独立存档和完整演出。默认不跑胜率模拟。以前的[对局实验](Report/实验.md)和[落位示例](试玩复盘.html)仅作开发参考。
 
 `Tools/release.py` 生成玩家 ZIP 和源码 ZIP。默认保留本地 `Win/data` 里的现有试验配置，ZIP 始终取工程配置。若要主动刷新本地表，执行 `python Tools/release.py stage --refresh-data`。服务器单独按[部署说明](Server/部署.md)构建。**含私钥的 Private 目录只交给服务器管理员。**
 
@@ -68,6 +90,6 @@ python Tools/pair.py "$godot" --tls Private/identity --resign --out lab/resign
 
 ### 存档
 
-Windows 数据目录为 `%APPDATA%\OneMoreSongMixtape`。首启会尝试从 `tonight.json` 导入仍符合规则的旧乐队和偏好。原文件保留。新存档 `tour.json` 有一份 `.bak` 备份，排练进度与最近六份录像按规则指纹分开保存。`session.json` 只用于恢复在线座位，请勿随日志或工程分发。
+Windows 数据目录为 `%APPDATA%\OneMoreSongMixtape`。首启会尝试从 `tonight.json` 导入仍符合规则的旧乐队和偏好。原文件保留。`tour.json` 保留一份 `.bak` 备份，排练进度和最近六次战绩按规则指纹保存。旧对局会转为战绩摘要，旁观局不计入。`session.json` 只用于恢复在线座位，请勿随日志或工程分发。
 
 [许可证](Legal)涵盖引擎、第三方库和字体。

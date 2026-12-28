@@ -15,6 +15,8 @@ func _init() -> void:
 
 func _launch() -> void:
 	out = ProjectSettings.globalize_path("res://../lab/shots").simplify_path()
+	if root.size.x != 1600 and DisplayServer.get_name() != "headless":
+		out = out.path_join(str(root.size.x))
 	DirAccess.make_dir_recursive_absolute(out)
 	app = Boot.new()
 	app.testing = true

@@ -63,12 +63,13 @@ func play_line() -> void:
 
 func run() -> void:
 	var args = OS.get_cmdline_user_args()
-	if app.features.is_empty():
+	var features := Boot.Store.read("res://data/feature.json")
+	if features.is_empty():
 		app.request_exit(1)
 		return
-	app.feature_index = clampi(int(args[0]) if args.size() else 0, 0, app.features.size() - 1)
-	prefix = "take" + str(app.feature_index) + "_"
-	ticket = app.feature
+	var index := clampi(int(args[0]) if args.size() else 0, 0, features.size() - 1)
+	prefix = "take" + str(index) + "_"
+	ticket = features.values()[index]
 	await frames(38)
 	await snap("title")
 	if "tour" in args:
@@ -83,13 +84,19 @@ func run() -> void:
 		await frames(15)
 		await aim("store")
 		await frames(20)
+		await aim("select:festival")
+		await aim("look:3")
+		await frames(21)
 		await aim("pack:festival")
 		await aim("back")
 		await frames(28)
-	await aim("watch")
-	await frames(22)
+	var cut: Dictionary = ticket.duplicate(true)
+	if "tour" in args:
+		cut.bands[0] = app.db.dress(cut.bands[0], app.profile.wardrobe.clothing())
+	cut.moves.resize(cut.start)
+	app.enter("play", cut, true)
+	await frames(13)
 	await snap(prefix + "bill")
-	await aim("swap")
 	await frames(9)
 	await play_line()
 	await frames(43)

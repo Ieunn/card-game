@@ -8,6 +8,7 @@ const Sound = preload("res://app/sound.gd")
 const Home = preload("res://ui/home.gd")
 const Desk = preload("res://ui/desk.gd")
 const Modal = preload("res://ui/modal.gd")
+const Finale = preload("res://ui/finale.gd")
 const Library = preload("res://ui/library.gd")
 const Gateway = preload("res://net/gateway.gd")
 const Relay = preload("res://app/relay.gd")
@@ -24,7 +25,6 @@ var overlay
 var gig
 var sound
 var testing := false
-var page := 0
 var link
 var link_settings := {}
 var make_transport: Callable
@@ -36,11 +36,6 @@ var save_path := Profile.USER_PATH
 var intro_data := {}
 var previous := ""
 var debug_seed := -1
-var features := []
-var feature_index := 0
-var feature: Dictionary:
-	get:
-		return {} if features.is_empty() else features[feature_index]
 var exiting := false
 
 
@@ -56,7 +51,6 @@ func _ready() -> void:
 		link.stage.connect(_network_stage)
 		link.problem.connect(_network_error)
 	db.locale = profile.language
-	_load_features()
 	_fit()
 	get_window().title = db.say("title")
 	if profile.fullscreen and not testing:
@@ -68,21 +62,6 @@ func _ready() -> void:
 	home()
 	if OS.is_stdout_verbose():
 		print("Encore home ready ", Time.get_ticks_msec(), " ms, rules ", db.signature)
-
-
-func _load_features() -> void:
-	var data = Store.read("res://data/feature.json")
-	for key in data:
-		var t = data[key]
-		if not Show.valid_header(db, t) or not t.get("start") is int:
-			continue
-		var s = Show.new(db, t)
-		if not s.restore(t) or s.table.winner < 0 or t.start < 1 or t.start >= s.moves.size():
-			continue
-		var at: Dictionary = s.history[t.start]
-		if at.side == 0:
-			t.round = at.hearts.duplicate()
-			features.append(t)
 
 
 func _fit() -> void:
@@ -151,7 +130,7 @@ func home() -> void:
 	if not pending_stage.is_empty():
 		_join_live(pending_stage)
 	else:
-		replace(Home.new())
+		replace(Home.new(screen == null))
 
 
 func enter(how: String, ticket: Dictionary = {}, restore := false, keep_other := false) -> void:
@@ -180,7 +159,9 @@ func _network_stage(packet: Dictionary) -> void:
 	if gig and gig.mode == "online":
 		gig.receive(packet)
 		return
-	if (screen is Home and not overlay) or (screen is Lineup and screen.online):
+	if screen is Lineup and screen.online and screen.paired(packet):
+		pending_stage = packet
+	elif (screen is Home and not overlay) or (screen is Lineup and screen.online):
 		_join_live(packet)
 	else:
 		pending_stage = packet
@@ -235,18 +216,15 @@ func finish_show() -> void:
 		modal("live_end")
 	else:
 		modal("result")
-	var win: bool = gig.show.table.winner == 0 or not gig.personal
-	sound.fx("crowd", 1 if win else -4)
-	sound.fx("fanfare" if win else "miss")
 
 
 func modal(kind: String, back_to := "") -> void:
-	var same: bool = overlay != null and overlay.kind == kind
+	var same: bool = overlay != null and (overlay.kind == kind or overlay.kind == "show.decks")
 	if screen:
 		screen.allow_focus(false)
 	clear(overlay)
 	previous = back_to
-	overlay = Modal.new()
+	overlay = Finale.new() if kind in ["live_end", "result", "graduation"] else Modal.new()
 	overlay.z_index = 300
 	add_child(overlay)
 	overlay.setup(self)
@@ -287,14 +265,12 @@ func _process(dt: float) -> void:
 		return
 	if link:
 		link.tick()
-		if not pending_stage.is_empty() and screen is Home and not overlay:
-			_join_live(pending_stage)
+		if not pending_stage.is_empty() and not overlay:
+			if screen is Home or (screen is Lineup and screen.tuner and screen.tuner.completed):
+				_join_live(pending_stage)
 	if gig and (not overlay or gig.mode == "online"):
 		var elapsed: float = minf(dt, .15) * gig.get_speed()
-		if not gig.paused:
-			screen.step(elapsed)
-		else:
-			screen.inspect()
+		screen.step(elapsed)
 		gig.tick(elapsed)
 
 
@@ -320,17 +296,12 @@ func action(key: String) -> void:
 				home()
 			else:
 				link.resign()
-		"live.replay":
-			var saved: Dictionary = gig.replay.duplicate(true)
-			saved.watching = false
-			_leave_match()
-			enter("replay", saved)
 		"play", "new":
 			enter("play")
 		"resume":
 			enter("play", profile.ongoing, true)
 		"again":
-			enter("play" if gig.personal else "watch", {}, false, not gig.autosave and not profile.ongoing.is_empty())
+			enter("play")
 		"repeat":
 			enter(
 				"play",
@@ -338,51 +309,12 @@ func action(key: String) -> void:
 				false,
 				not gig.autosave or (gig.spectating() and not profile.ongoing.is_empty())
 			)
-		"highlight":
-			var hit: Dictionary = overlay.highlight
-			dismiss()
-			gig.reprise(hit)
-		"rewatch":
-			var replay: Dictionary = gig.show.ticket()
-			replay.watching = not gig.personal
-			enter("replay", replay)
-		"record":
-			enter("replay", profile.shows[int(val)])
-		"watch":
-			page = 0
-			modal("watch")
-		"more":
-			page = int(val)
-			modal("watch")
-		"prev_show", "next_show":
-			feature_index = posmod(feature_index + (1 if cmd == "next_show" else -1), features.size())
-			modal("watch")
-		"featured":
-			enter("replay", feature)
-		"swap":
-			var cut := feature.duplicate(true)
-			cut.moves.resize(cut.start)
-			enter("play", cut, true, not profile.ongoing.is_empty())
-		"retry":
-			var cut: Dictionary = gig.show.ticket()
-			cut.moves.resize(gig.show.last_play(0, true))
-			enter("play", cut, true, not gig.autosave)
-		"new_watch":
-			enter("watch")
 		"menu":
 			home()
 		"pause_menu":
-			if gig.mode == "spotlight":
-				gig.return_to_result()
-			else:
-				modal("pause")
-		"pause":
-			gig.paused = not gig.paused
-			screen.controls()
-		"stepback", "stepnext":
-			gig.replay_move(1 if cmd == "stepnext" else -1)
-		"take":
-			gig.take()
+			modal("pause")
+		"profile":
+			modal("profile")
 		"undo":
 			dismiss()
 			gig.undo()
@@ -420,8 +352,7 @@ func _update_mute() -> void:
 	if screen.actions.has("mute"):
 		var b = screen.actions.mute
 		b.icon = "silent" if profile.muted else "vol"
-		b.tooltip_text = db.say("unmute" if profile.muted else "mute")
-		b.accessibility_name = b.tooltip_text
+		b.accessibility_name = db.say("unmute" if profile.muted else "mute")
 		b.queue_redraw()
 
 
@@ -470,11 +401,6 @@ func _input(e: InputEvent) -> void:
 		elif screen is Shop:
 			home()
 		return
-	if overlay or not gig or not gig.spectating() or gig.finished:
-		return
-	if e.keycode in [KEY_SPACE, KEY_LEFT, KEY_RIGHT]:
-		get_viewport().set_input_as_handled()
-		screen.key_input(e.keycode)
 
 
 func _unhandled_key_input(e: InputEvent) -> void:

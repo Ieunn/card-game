@@ -5,6 +5,29 @@ var album_page := 0
 var sheet_count := 0
 
 
+func wall() -> void:
+	draw_texture_rect(art("backstage"), FULL, false)
+	draw_rect(FULL, Color("#0c081b45"))
+
+
+func setlist(tint: Color, ruled := true) -> void:
+	var x := 1103.0
+	polygon([x + 7, 21, 1583, 2, 1568, 846, 1541, 885, 1111, 869], BLACK, 4)
+	polygon([x + 13, 23, 1574, 9, 1563, 860, 1547, 879, 1109, 866], PAPER, 2)
+	polygon([x + 19, 31, 1569, 14, 1557, 859, 1539, 870, 1116, 861], Color("#1b142a"), 2)
+	if ruled:
+		brush(Rect2(1131, 92, 402, 12), tint, "swipe")
+	for i in 2:
+		var pos := Vector2(1167 + 303 * i, 22)
+		draw_set_transform(pos, -.12 + .19 * i)
+		brush(Rect2(-53, -13, 106, 26), Color(tint, .88), "tear")
+	draw_set_transform(Vector2.ZERO)
+	for i in 9:
+		var y := 116 + 81 * i
+		draw_circle(Vector2(1119, y), 4.2, BLACK, true, -1, true)
+		draw_line(Vector2(1099, y + 1), Vector2(1119, y), FAINT, 3.7, true)
+
+
 func _invisible(key: String, r: Rect2, label: String):
 	var b = btn(key, r, "", "label", DARK)
 	b.accessibility_name = label
@@ -44,12 +67,14 @@ func draw_album(b: Dictionary, index: int, chosen: int, clock: float) -> void:
 	draw_set_transform(pos - Vector2(0, 7 if over else 0), angle, Vector2.ONE * album_scale())
 	disc(Vector2(45, 1), 116, clock * (1.25 if selected else .31), tone)
 	var jacket := Rect2(-146, -126, 246, 246)
-	round_box(Rect2(jacket.position + Vector2(5, 10), jacket.size), BLACK, 6)
-	round_box(jacket.grow(5 if selected else 2), edge, 5)
+	pasted(Rect2(jacket.position + Vector2(4, 10), jacket.size), BLACK, BLACK, 8)
+	pasted(jacket.grow(5 if selected else 2), edge, BLACK, 9)
 	draw_texture_rect(art(db.cards[cover].art), jacket.grow(-5), false)
-	slash(Rect2(-165, 65, 296, 66), DARK, 14, 3, edge)
-	line_text(db.title(b), Rect2(-89, 64, 198, 65), 37, edge)
+	brush(Rect2(-166, 60, 318, 85), edge, "swipe")
+	brush(Rect2(-168, 55, 319, 84), BLACK, "paint")
+	line_text(db.title(b), Rect2(-88, 64, 183, 65), 38, edge)
 	portrait(db.portrait_of(b.lead, app.profile.wardrobe.clothing()), Vector2(-127, 90), 34, edge)
+	seal(db, db.rules.leads[b.lead].genre, Vector2(-120, -99), 23)
 	if selected:
 		draw_circle(Vector2(99, -114), 24, DARK, true, -1, true)
 		draw_circle(Vector2(99, -114), 20, GOLD, true, -1, true)

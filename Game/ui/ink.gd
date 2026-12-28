@@ -1,175 +1,4 @@
-extends Control
-
-# Shared print primitives. Coordinates are in the 1600 x 900 stage space.
-const Media = preload("res://content/media.gd")
-const DARK := Color("#1c102a")
-const BLACK := Color("#100b1b")
-const PAPER := Color("#fff5df")
-const GOLD := Color("#ffe432")
-const PINK := Color("#ff3973")
-const MINT := Color("#54f4d6")
-const BLUE := Color("#7793ff")
-const CREAM := Color("#ffe4a8")
-const FAINT := Color("#c4b4cf")
-const FULL := Rect2(0, 0, 1600, 900)
-const FACE := preload("res://assets/fonts/SmileySans-Oblique.ttf")
-const NUM := preload("res://assets/fonts/BarlowCondensed-BlackItalic.ttf")
-const BODY := preload("res://assets/fonts/NotoSansSC.ttf")
-static var _bold: FontVariation
-static var _art: Dictionary = {}
-static var _folder := ""
-static var _boxes: Dictionary = {}
-static var _paragraphs := {}
-
-
-static func bold() -> Font:
-	if _bold == null:
-		_bold = FontVariation.new()
-		_bold.base_font = BODY
-		_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
-	return _bold
-
-
-static func art(id: String) -> Texture2D:
-	if not _art.has(id):
-		var custom := Media.texture(_folder, id)
-		var path := "res://assets/art/" + id + (".png" if id == "logo" else ".webp")
-		if custom:
-			_art[id] = custom
-		elif ResourceLoader.exists(path):
-			_art[id] = load(path)
-		else:
-			push_warning("Missing image: " + id)
-			_art[id] = preload("res://assets/art/star.webp")
-	return _art[id]
-
-
-static func warm(db) -> void:
-	_folder = db.folder
-	_art.clear()
-	_paragraphs.clear()
-	for key in db.cards:
-		art(db.cards[key].art)
-	for id in ["stage", "tourLead", "tourLogo", "player"]:
-		art(id)
-	var faces := ["player"]
-	for key in db.rules.leads:
-		faces.append(db.rules.leads[key].portrait)
-	for face in faces:
-		art(face)
-		for suffix in ["_whoa", "_cheer"]:
-			var key: String = face + suffix
-			if (
-				ResourceLoader.exists("res://assets/art/" + key + ".webp")
-				or Media.locate(_folder, "art", key, ["webp", "png"]) != ""
-			):
-				art(key)
-
-
-func round_box(r: Rect2, fill: Color, corner := 12, border := 0, rim := DARK) -> void:
-	var key := hash([fill, corner, border, rim])
-	var box: StyleBoxFlat
-	if _boxes.has(key):
-		box = _boxes[key]
-	else:
-		box = StyleBoxFlat.new()
-		box.bg_color = fill
-		box.set_corner_radius_all(corner)
-		box.corner_detail = 10
-		box.anti_aliasing_size = 1.3
-		if border > 0:
-			box.set_border_width_all(border)
-			box.border_color = rim
-		if _boxes.size() < 180:
-			_boxes[key] = box
-	draw_style_box(box, r)
-
-
-func polygon(coords: Array, fill: Color, outline := 0.0, edge := DARK) -> void:
-	var pts := PackedVector2Array()
-	for i in range(0, coords.size(), 2):
-		pts.append(Vector2(coords[i], coords[i + 1]))
-	draw_colored_polygon(pts, fill)
-	if outline > 0:
-		pts.append(pts[0])
-		draw_polyline(pts, edge, outline, true)
-
-
-func slash(r: Rect2, ink: Color, slope := 13.0, weight := 0.0, outline := DARK) -> void:
-	polygon(
-		[r.position.x + slope, r.position.y, r.end.x, r.position.y, r.end.x - slope, r.end.y, r.position.x, r.end.y],
-		ink,
-		weight,
-		outline
-	)
-
-
-func line_text(
-	t: String,
-	r: Rect2,
-	fs: int,
-	color := PAPER,
-	f: Font = FACE,
-	align := HORIZONTAL_ALIGNMENT_CENTER,
-	stroke := 0,
-	outline := DARK
-) -> void:
-	if t == "":
-		return
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	if w > r.size.x and r.size.x > 0:
-		fs = maxi(10, floori(fs * r.size.x / w))
-		w = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var x = r.position.x
-	if align == HORIZONTAL_ALIGNMENT_CENTER:
-		x += (r.size.x - w) * .5
-	if align == HORIZONTAL_ALIGNMENT_RIGHT:
-		x += r.size.x - w
-	var p := Vector2(x, r.get_center().y + (f.get_ascent(fs) - f.get_descent(fs)) * .5).round()
-	if stroke > 0:
-		draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, stroke, outline)
-	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
-
-
-static func compose(t: String, area: Vector2, fs: int, max_lines: int, gap: int) -> Dictionary:
-	var key := [t, area, fs, max_lines, gap]
-	if _paragraphs.has(key):
-		return _paragraphs[key]
-	var f := bold()
-	var lines := PackedStringArray()
-	var step := fs
-	while fs >= 11:
-		var body := TextParagraph.new()
-		body.width = area.x - 1
-		body.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-		body.add_string(t, f, fs)
-		lines.clear()
-		for i in body.get_line_count():
-			var seg := body.get_line_range(i)
-			lines.append(t.substr(seg.x, seg.y - seg.x).strip_edges())
-		step = roundi(fs * 1.13) + gap
-		if lines.size() <= max_lines and step * lines.size() <= area.y + 3:
-			break
-		fs -= 1
-	if _paragraphs.size() >= 1024:
-		_paragraphs.clear()
-	var layout := {"lines": lines, "size": fs, "step": step}
-	_paragraphs[key] = layout
-	return layout
-
-
-func paragraph(t: String, r: Rect2, fs: int, color := DARK, max_lines := 2, gap := 1) -> void:
-	draw_paragraph(compose(t, r.size, fs, max_lines, gap), r, color)
-
-
-func draw_paragraph(layout: Dictionary, r: Rect2, color := DARK) -> void:
-	var f := bold()
-	var lines: PackedStringArray = layout.lines
-	var step: int = layout.step
-	var fs: int = layout.size
-	var y := r.get_center().y - step * lines.size() * .5
-	for i in lines.size():
-		line_text(lines[i], Rect2(r.position.x, y + i * step, r.size.x, step), fs, color, f)
+extends "res://ui/print.gd"
 
 
 func sparkle(c: Vector2, radius: float, color: Color, thick := .26, rot := 0.0, count := 4) -> void:
@@ -235,15 +64,17 @@ func portrait(id: String, c: Vector2, r: float, rim: Color) -> void:
 
 
 func beat_badge(mid: Vector2, cost: int, col := GOLD, radius := 29.0) -> void:
-	var unit := radius / 29
-	draw_circle(mid + Vector2(0, 2), radius + 4, DARK, true, -1, true)
+	var unit := radius / 29.0
+	draw_circle(mid + Vector2(0, 3 * unit), radius + 4 * unit, BLACK, true, -1, true)
+	draw_circle(mid, radius + 3 * unit, BLACK, true, -1, true)
 	draw_circle(mid, radius, col, true, -1, true)
-	draw_arc(mid, radius - 3.4 * unit, 3.39, 5.10, 22, Color(PAPER, .64), 2.9 * unit, true)
+	draw_arc(mid + Vector2(-2, -1) * unit, radius * 1.014, 3.24, 5.57, 24, col, 2.4 * unit, true)
+	draw_arc(mid - Vector2(2, 1) * unit, radius * .88, 3.43, 4.45, 14, Color(PAPER, .87), 3.2 * unit, true)
 	line_text(
 		str(cost),
-		Rect2(mid - Vector2(radius, radius * 1.13), Vector2(radius * 2, radius * 2.13)),
-		roundi(radius * 1.55),
-		DARK,
+		Rect2(mid - Vector2(radius, radius * 1.04), Vector2.ONE * radius * 2),
+		roundi(radius * 1.57),
+		BLACK,
 		NUM
 	)
 
@@ -278,11 +109,6 @@ func pict(kind: String, p: Vector2, radius: float, col := PAPER) -> void:
 		"pause":
 			for dx in [-.34, .34]:
 				draw_rect(Rect2(x + (dx - .15) * t, y - .72 * t, t * .30, t * 1.44), col)
-		"watch":
-			round_box(Rect2(x - t * .86, y - t * .61, t * 1.72, t * 1.2), col, int(t * .21))
-			polygon(
-				[x - t * .19, y - t * .38, x + t * .45, y, x - t * .19, y + t * .38], PAPER if col == DARK else DARK
-			)
 		"settings":
 			draw_arc(p, .58 * t, 0, TAU, 32, col, t * .25, true)
 			for i in 8:
@@ -403,45 +229,129 @@ func pict(kind: String, p: Vector2, radius: float, col := PAPER) -> void:
 			sparkle(p, t * .87, col, .48, .20, 5)
 
 
+func genre_color(catalog, genre: String) -> Color:
+	return Color(catalog.rules.genres[genre]) if catalog.rules.genres.has(genre) else PAPER
+
+
+func insignia(genre: String, c: Vector2, radius: float, tone: Color) -> void:
+	var x := c.x
+	var y := c.y
+	var r := radius
+	match genre:
+		"rock":
+			polygon(
+				[
+					x + .13 * r,
+					y - r,
+					x + .88 * r,
+					y - r,
+					x + .09 * r,
+					y - .16 * r,
+					x + .71 * r,
+					y - .2 * r,
+					x - .67 * r,
+					y + 1.09 * r,
+					x - .22 * r,
+					y + .16 * r,
+					x - .85 * r,
+					y + .26 * r
+				],
+				tone
+			)
+		"jazz":
+			draw_line(c + Vector2(.18, -.81) * r, c + Vector2(.05, .45) * r, tone, .31 * r, true)
+			draw_circle(c + Vector2(-.26, .5) * r, .46 * r, tone, true, -1, true)
+			polygon(
+				[x + .13 * r, y - r, x + .96 * r, y - .4 * r, x + .71 * r, y + .12 * r, x + .12 * r, y - .31 * r], tone
+			)
+		"electro":
+			for i in 5:
+				var v: float = r * [.25, .55, .92, .43, .25][i]
+				var p := c + Vector2((i - 2) * r * .44, 0)
+				draw_line(p + Vector2(.05 * r, -v), p + Vector2(-.05 * r, v), tone, r * .285, true)
+		"pop":
+			for i in 5:
+				draw_circle(c + Vector2.UP.rotated(TAU * i / 5.0) * r * .55, r * .45, tone, true, -1, true)
+			draw_circle(c, r * .25, BLACK, true, -1, true)
+		_:
+			var pts := PackedVector2Array(
+				[
+					c + Vector2.UP * r * .81,
+					c + Vector2.RIGHT * r * .78,
+					c + Vector2.DOWN * r * .81,
+					c + Vector2.LEFT * r * .78,
+					c + Vector2.UP * r * .81
+				]
+			)
+			draw_polyline(pts, tone, r * .37, true)
+
+
+func seal(catalog, genre: String, c: Vector2, radius: float, named := false) -> void:
+	var tone := genre_color(catalog, genre)
+	if named:
+		var text: String = catalog.say("genre." + ("neutral" if genre.is_empty() else genre))
+		var w := clampf(FACE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 24, 62, 98)
+		var p := Rect2(c.x - w - radius * .8, c.y - 17, w + radius, 34)
+		brush(p.grow(4), BLACK, "tear")
+		line_text(text, p.grow_individual(-7, 0, -radius * .93, 0), 22, tone)
+	draw_circle(c, radius + 2, BLACK, true, -1, true)
+	draw_arc(c, radius - .9, .88, 6.73, 39, tone, maxf(1.5, radius * .09), true)
+	insignia(genre, c, radius * .66, tone)
+
+
+func kind_stamp(record: bool, center: Vector2, r: float, front: Color, back: Color) -> void:
+	if record:
+		draw_circle(center, r, front, true, -1, true)
+		draw_arc(center, r * .78, -1.48, -.34, 12, back, r * .13, true)
+		draw_arc(center, r * .78, 1.73, 2.79, 12, back, r * .13, true)
+		draw_circle(center, r * .42, back, true, -1, true)
+		draw_circle(center, r * .19, front, true, -1, true)
+	else:
+		pict("mic", center, r * 1.06, front)
+		draw_arc(center + Vector2(-.43, .74) * r, r * .24, .07, 3.68, 12, front, r * .15, true)
+		draw_line(center + Vector2(-.32, -.37) * r, center + Vector2(.42, .34) * r, back, r * .14, true)
+
+
 func card_row(
 	catalog, k: String, p: Rect2, base: Color, active: bool, copies: int, editing := false, swapping := false
 ) -> void:
 	var data: Dictionary = catalog.cards[k]
-	round_box(p, base, 7)
+	var genre: String = data.get("genre", "")
+	var record := not data.has("value")
 	var cy := p.get_center().y
-	var height := p.size.y
+	var h := p.size.y
+	var x := p.position.x
+	var y := p.position.y
+	var front := BLACK if active else PAPER
+	var edge := genre_color(catalog, genre)
+	slash(p, base, 6)
 	var photo := art(data.art)
-	var rect := Rect2(p.end.x - 152, p.position.y, 83, height)
-	var source := Rect2(0, photo.get_height() * .23, photo.get_width(), photo.get_width() * height / 83.0)
+	var rect := Rect2(p.end.x - 127, y, 81, h)
+	var source := Rect2(0, photo.get_height() * .23, photo.get_width(), photo.get_width() * h / 81.0)
 	draw_texture_rect_region(photo, rect, source)
-	slash(Rect2(rect.position.x - 15, p.position.y, 23, height), base, 8)
-	slash(Rect2(rect.end.x - 7, p.position.y, 21, height), base, 8)
-	slash(Rect2(p.position.x + 6, p.position.y, 41, height), GOLD if not active else DARK, 7)
-	line_text(
-		str(data.cost),
-		Rect2(p.position.x + 7, p.position.y - 1, 38, height),
-		mini(29, int(height)),
-		DARK if not active else PAPER,
-		NUM
-	)
+	slash(Rect2(rect.position.x - 10, y, 20, h), base, 9)
+	slash(Rect2(rect.end.x - 6, y, 16, h), base, 8)
+	var tag := Rect2(x + 1, y, 42, h)
+	slash(tag, GOLD if not active else DARK, 6)
+	line_text(str(data.cost), tag, mini(32, int(h * 1.08)), BLACK if not active else PAPER, NUM)
+	var r := minf(13, h * .381)
+	kind_stamp(record, Vector2(x + 62, cy), r, front, base)
 	line_text(
 		catalog.name_of(k),
-		Rect2(p.position.x + 60, p.position.y, 161, height),
-		mini(26, int(height * .81)),
-		DARK if active else PAPER,
+		Rect2(x + 86, y, p.size.x - 242, h),
+		mini(26, int(h * .83)),
+		front,
 		FACE,
 		HORIZONTAL_ALIGNMENT_LEFT
 	)
+	slash(Rect2(p.end.x - 161, y, 41, h), BLACK, 6)
+	insignia(genre, Vector2(p.end.x - 141, cy), r, edge)
 	if active and editing:
 		if swapping:
-			pict("swap", Vector2(p.end.x - 30, cy), mini(14, int(height * .4)), DARK)
+			pict("swap", Vector2(p.end.x - 25, cy), r, DARK)
 		else:
-			draw_line(Vector2(p.end.x - 41, cy), Vector2(p.end.x - 19, cy), DARK, 4, true)
+			draw_line(Vector2(p.end.x - 35, cy), Vector2(p.end.x - 16, cy), DARK, 4, true)
 	elif copies > 1:
 		line_text(
-			"×" + str(copies),
-			Rect2(p.end.x - 58, p.position.y, 51, height),
-			mini(26, int(height)),
-			DARK if active else GOLD,
-			NUM
+			"×" + str(copies), Rect2(p.end.x - 48, y, 44, h), mini(27, int(h * .85)), BLACK if active else GOLD, NUM
 		)

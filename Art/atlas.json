@@ -155,5 +155,8 @@
     "flame_night",
     "tofu_night",
     "nova_night"
-  ]
+  ],
+  "ovation": ["player_live", "flame_live", "tofu_live", "nova_live"],
+  "sunSolo": ["player_sun_live", "flame_sun_live", "tofu_sun_live", "nova_sun_live"],
+  "nightSolo": ["player_night_live", "flame_night_live", "tofu_night_live", "nova_night_live"]
 }

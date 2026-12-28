@@ -5,7 +5,6 @@ var inbox := []
 var revision := -1
 var held := false
 var cause := ""
-var replay := {}
 
 
 func _init(root, packet: Dictionary) -> void:
@@ -29,10 +28,11 @@ func _commit(packet: Dictionary) -> void:
 			and saved.table.winner == show.table.winner
 			and saved.table.hearts == show.table.hearts
 		):
-			replay = oriented
-			show.header = {"bands": replay.bands}
-			app.profile.record(saved, false)
-			app.profile.save()
+			show.header = {"bands": oriented.bands}
+	if cause != "" and show.table.winner >= 0 and not archived:
+		archived = true
+		app.profile.record(show, true)
+		app.profile.save()
 
 
 func receive(packet: Dictionary) -> void:

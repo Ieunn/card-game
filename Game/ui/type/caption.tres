@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/ZCOOLKuaiLe-Regular.ttf" id="1_ink"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC.ttf" id="2_cover"]
+
+[resource]
+base_font = ExtResource("1_ink")
+variation_embolden = 0.12
+variation_transform = Transform2D(1, 0, 0, 1, 0, 0)
+fallbacks = Array[Font]([ExtResource("2_cover")])

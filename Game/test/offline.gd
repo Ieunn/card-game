@@ -26,8 +26,9 @@ func run() -> void:
 	)
 	await tap("back")
 	app.profile = Boot.Profile.new(app.db, true, path)
+	check(app.profile.soundcheck, "rehearsal flag preserved on disk")
 	app.home()
-	await frames(8)
+	await frames(1)
 	await tap("training")
 	if not check(app.screen is Boot.Lineup and not app.screen.online, "skip saved after restart"):
 		return

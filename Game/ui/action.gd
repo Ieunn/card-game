@@ -4,6 +4,7 @@ signal activated
 signal entered
 
 var title := ""
+var latin := false
 var icon := ""
 var fill := PAPER
 var ink := DARK
@@ -15,9 +16,6 @@ var over := false
 var down := false
 var locked := false
 var photo := ""
-var partner := ""
-var tag := ""
-var quote := ""
 var _motion := 1.0
 
 
@@ -85,76 +83,92 @@ func _gui_input(e: InputEvent) -> void:
 
 func _draw() -> void:
 	var c := size * .5
-	var active := over or has_focus()
-	var bg := fill.lightened(.13) if active else fill
+	var active := (over or has_focus()) and not locked
+	var bg := fill.lightened(.09) if active else fill
 	var front := ink
 	var r := Rect2(Vector2.ZERO, size)
-	if locked:
-		modulate = Color(1, 1, 1, .42)
-	if skin == "duo":
-		portrait(photo, Vector2(91, 91), 83, GOLD)
-		portrait(partner, Vector2(177, 155), 64, GOLD if active else PAPER)
-		sparkle(Vector2(28, 27), 17, GOLD, .38, .23)
-		var badge := Vector2(215, 199)
-		draw_circle(badge, 26, DARK, true, -1, true)
-		draw_circle(badge, 22, PAPER if active else GOLD, true, -1, true)
-		pict("play", badge + Vector2(1, 0), 15, DARK)
-		return
-	if skin == "circle":
-		draw_circle(c + Vector2(0, 4), c.x + 1, BLACK, true, -1, true)
-		draw_circle(c, c.x, GOLD if active else PAPER, true, -1, true)
-		draw_circle(c, c.x - 3.1, DARK, true, -1, true)
-		pict(icon, c, c.x * .7, GOLD if active else PAPER)
-		return
-	if skin == "tag":
-		if active:
-			slash(r.grow(2), GOLD, 10.0)
-		front = DARK if active else PAPER
-	elif skin == "label":
-		front = GOLD if active else PAPER
-	elif skin == "parade":
-		var sh := r
-		sh.position += Vector2(1, 7)
-		slash(sh, BLACK, 18, 5)
-		slash(r, bg, 18, 5)
-		for k in range(3) if size.x > 280 else []:
-			var x: float = size.x - 28 - k * 9
-			polygon(
-				[
-					x,
-					c.y - size.y * .25,
-					x + 4,
-					c.y - size.y * .25,
-					x - 6,
-					c.y + size.y * .25,
-					x - 10,
-					c.y + size.y * .25
-				],
-				Color(ink, .24)
-			)
-	elif skin == "profile":
-		round_box(Rect2(2, 6, size.x, size.y), BLACK, 17)
-		round_box(r, bg, 17, 4, DARK)
-		portrait(photo, Vector2(size.x * .5, size.y * .322), size.y * .251, DARK)
-		slash(Rect2(size.x * .5 - 54, size.y * .487, 108, 36), DARK, 9)
-		line_text(tag, Rect2(size.x * .5 - 48, size.y * .487, 96, 36), 21, PAPER, bold())
-		line_text(title, Rect2(0, .62 * size.y, size.x, .18 * size.y), fs, ink)
-		line_text(quote, Rect2(13, .812 * size.y, size.x - 26, .12 * size.y), 22, ink, bold())
-		return
-	else:
-		round_box(Rect2(1, 5, size.x, size.y), BLACK, 16)
-		round_box(r, bg, 16, 3, DARK)
-		if active:
-			round_box(r.grow(1), Color.TRANSPARENT, 17, 3, GOLD)
+	modulate.a = .52 if locked else 1.0
+	match skin:
+		"avatar":
+			portrait(photo, c, c.x - 5, GOLD if active else PAPER)
+			if active:
+				draw_arc(c, c.x + 2, .4, 4.36, 30, GOLD, 3, true)
+			return
+		"circle":
+			vinyl_shadow(c, c.x - 1, GOLD if active else PAPER)
+			draw_circle(c, c.x - 3, DARK, true, -1, true)
+			pict(icon, c, c.x * .71, GOLD if active else PAPER)
+			return
+		"flyer":
+			_flyer(r, active)
+			return
+		"filter":
+			var selected := fill != DARK
+			front = BLACK if selected else GOLD if active else PAPER
+			if selected or active:
+				brush(r.grow(2), fill if selected else Color("#493153"), "paint")
+			if icon != "" and (icon.begins_with("genre.") or icon in ["record", "singer"]):
+				var p := Vector2(25, c.y)
+				if icon.begins_with("genre."):
+					insignia(icon.get_slice(".", 1), p, 13, front)
+				else:
+					kind_stamp(icon == "record", p, 12, front, fill)
+				line_text(title, Rect2(41, 0, size.x - 49, size.y), fs, front, NUM if latin else FACE)
+				return
+		"tag":
+			if active:
+				brush(r.grow(3), GOLD, "swipe")
+			front = DARK if active else PAPER
+		"label":
+			front = GOLD if active else PAPER
+		"parade":
+			var back := Rect2(1, 6, size.x, size.y)
+			brush(back.grow(8), BLACK, "streak")
+			brush(back.grow(3), PINK if active else BLACK, "paint")
+			brush(r.grow(5), bg, "paint")
+			if active:
+				for i in 3:
+					var v := Vector2.from_angle(-.91 + i * .38)
+					var p := Vector2(size.x - 13, size.y * .25)
+					draw_line(p + v * 15, p + v * (38 - 6 * i), GOLD, 3.4, true)
+		_:
+			brush(Rect2(1, 4, size.x, size.y).grow(3), BLACK, "tear")
+			brush(r.grow(1), GOLD if active and fill != GOLD else bg, "tear")
+			if active:
+				front = BLACK
+	var face := NUM if title.is_valid_int() or latin and skin != "label" else FACE
+	var margin := minf(16, size.x * .09)
 	if icon != "":
 		if title == "":
 			pict(icon, c, size.y * .33, front)
 			return
-		var iw := minf(fs * .61, size.y * .33)
-		var tw := minf(size.x - iw * 2 - 26, FACE.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
-		var center_x := c.x - tw * .5 - 5 - (9 if skin == "parade" and size.x > 280 else 0)
+		var iw := minf(fs * .57, size.y * .302)
+		var tw := minf(
+			size.x - iw * 2 - margin * 2 - 10, face.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		)
+		var center_x := c.x - tw * .5 - 5
 		pict(icon, Vector2(center_x, c.y), iw, front)
 		r = Rect2(center_x + iw + 9, 0, tw + 4, size.y)
 	else:
-		r = r.grow_individual(-10, 0, -10, 0)
-	line_text(title, r, fs, front)
+		r = r.grow_individual(-margin, 0, -margin, 0)
+	line_text(title, r, fs, front, face)
+
+
+func _flyer(r: Rect2, active: bool) -> void:
+	var primary := fill == GOLD
+	var front := BLACK if active or primary else Color.WHITE
+	var paint := GOLD if primary or active else BLACK
+	var wide := r.grow_individual(17, 4, 17, 4)
+	var offset := Vector2(6 if primary else 3, 5)
+	brush(Rect2(wide.position + offset, wide.size), BLACK if primary or active else PINK, "streak")
+	brush(wide, paint, "paint")
+	lettering(title, r.grow_individual(-30, 0, -30, 0), front, size.y * .55)
+	if primary or active:
+		var side := Vector2(19, size.y * .48)
+		impact(side, Vector2(31, 36), PINK, 8, -.3)
+		draw_circle(side, 16, BLACK, true, -1, true)
+		pict("play", side, 12, Color.WHITE)
+		var tip := Vector2(size.x - 23, size.y * .58)
+		for i in 3:
+			var p := tip - Vector2(i * 10, 0)
+			draw_line(p + Vector2(6, -13), p + Vector2(-3, 10), BLACK, 4.5, true)

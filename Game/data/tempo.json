@@ -17,5 +17,9 @@
   "finale": 0.87,
   "beat": 0.16,
   "climax": 12,
+  "big_finish": 24,
+  "clutch_margin": 10,
+  "tune_brake": 0.82,
+  "tune_hold": 0.55,
   "peek": 0.27
 }

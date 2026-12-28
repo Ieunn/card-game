@@ -1,7 +1,6 @@
 extends RefCounted
 
 const SKILL := Rect2(34, 374, 198, 180)
-const LAST := Rect2(44, 152, 178, 185)
 const BACKS := Rect2(1362, 144, 210, 150)
 const DRAW := Rect2(1470, 754, 121, 128)
 const ACTION := Rect2(1363, 446, 211, 79)

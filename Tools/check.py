@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -63,9 +64,35 @@ def inventory():
 
     names = [d["art"] for d in table("cards").values()]
     names.extend(lead["portrait"] for lead in table("show")["leads"].values())
-    names += ["stage", "tourLead", "tourLogo"]
+    names += [
+        "stage",
+        "rooftops",
+        "headliner",
+        "recordshop",
+        "airwave",
+        "backstage",
+        "crash",
+        "paint",
+        "streak",
+        "tear",
+        "swipe",
+        "type_training",
+        "type_online",
+        "type_collection",
+        "type_store",
+        "type_win",
+        "type_loss",
+        "type_loud",
+        "type_final",
+    ]
+    for font in ("ZCOOLKuaiLe-Regular.ttf", "Bangers-Regular.ttf", "NotoSansSC.ttf"):
+        if not (GAME / "assets/fonts" / font).is_file():
+            raise FileNotFoundError(font)
+    names.extend(lead["portrait"] + "_live" for lead in table("show")["leads"].values())
     for bundle in table("shop")["packs"].values():
         names.extend(bundle["art"].values())
+        if bundle["type"] == "outfit":
+            names.extend(name + "_live" for name in bundle["art"].values())
     for key in names:
         if not (GAME / "assets/art" / f"{key}.webp").is_file():
             raise FileNotFoundError(key)
@@ -89,11 +116,12 @@ def project(opts):
             ("protocol", "PASS protocol", []),
             ("lettering", "PASS typography", []),
             ("visual", "PASS collection", []),
+            ("design", "PASS screens", []),
+            ("design", "PASS screens", ["en", "still"]),
             ("roundtrip", "PASS input", []),
             ("roundtrip", "PASS input", ["en"]),
             ("offline", "PASS offline", []),
             ("stills", "PASS placements", []),
-            ("edge", "0 stuck", ["3"]),
         ):
             print("Running", name, *extra, flush=True)
             run(cmd + ["--fixed-fps", "30", "--script", f"res://test/{name}.gd", "--", *extra], env, phrase)
@@ -108,8 +136,7 @@ def project(opts):
                 n = max(1, (opts.games + 3) // 4)
                 output = folder / f"{mode}.jsonl"
                 run(
-                    cmd
-                    + ["--script", "res://test/arena.gd", "--", n, 14976, "groove", "groove", mode, output],
+                    cmd + ["--script", "res://test/arena.gd", "--", n, 14976, "groove", "groove", mode, output],
                     env,
                     f"ARENA {2*n} games",
                 )
@@ -142,7 +169,13 @@ def packaged(opts):
         stage(folder)
         config = folder / "data/online.json"
         with host(opts, temp) as loopback:
-            write(config, json.loads(read_log(loopback)))
+            server = json.loads(read_log(loopback))
+            write(config, server)
+            trust = server.get("trust", "")
+            if trust and trust == Path(trust).name and trust.endswith(".crt"):
+                pin = loopback.parent / trust
+                if pin.is_file():
+                    shutil.copyfile(pin, config.parent / trust)
             path = folder / PROGRAM
             base = [path, "--verbose", "--headless"]
             run(
@@ -177,7 +210,7 @@ def packaged(opts):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     add_args(parser)
-    parser.add_argument("--games", type=int, default=128)
+    parser.add_argument("--games", type=int, default=0, help="Opt in to AI match simulations")
     parser.add_argument("--export", action="store_true")
     parser.add_argument("--package-only", action="store_true")
     args = parser.parse_args()

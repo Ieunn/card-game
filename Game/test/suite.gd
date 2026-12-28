@@ -620,6 +620,18 @@ func storage() -> void:
 	model.rivals()
 	model.opponent = group.rid
 	model.record(show, false)
+	var legacy: Dictionary = show.ticket()
+	legacy.winner = show.table.winner
+	legacy.hearts = show.table.hearts.duplicate()
+	legacy.watching = false
+	var converted := Profile._read_summary(db, legacy)
+	expect(converted == model.shows[0] and not converted.has("moves"), "old match becomes a summary")
+	legacy.watching = true
+	expect(Profile._read_summary(db, legacy).is_empty(), "skip spectator tickets")
+	for damaged in [
+		null, {}, {"winner": 0, "hearts": [1], "leads": []}, {"winner": 1, "hearts": [1, -1], "leads": ["sun", "dj"]}
+	]:
+		expect(Profile._read_summary(db, damaged).is_empty(), "ignore damaged history")
 	model.save()
 	var a: Dictionary = show.ticket()
 	a.moves.resize(3)
@@ -637,6 +649,9 @@ func storage() -> void:
 		"private band persisted"
 	)
 	expect(after.shows.size() == 1 and after.ongoing == a, "archive and current")
+	for i in 9:
+		after.record(show, i == 8)
+	expect(after.shows.size() == 6 and after.shows[0].online and not after.shows[1].online, "six recent results")
 	expect(after.opponent == group.rid and after.rivals()[after.opponent] == group, "rival survives restart")
 	var rival: Dictionary = after.rivals()[after.opponent]
 	var h := Show.pairing(db, 87, after.band, "groove", rival, 0, "dj")

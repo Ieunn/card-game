@@ -12,6 +12,7 @@ from rack import add_args, GAME, host, read_log, ROOT, sandbox, FLAGS
 def play(cli, folder):
     out = cli.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    (out / "enlisted").unlink(missing_ok=True)
     startup = None
     if FLAGS:
         startup = subprocess.STARTUPINFO()
@@ -34,7 +35,7 @@ def play(cli, folder):
                     "--audio-driver",
                     "Dummy",
                     "--fixed-fps",
-                    "28",
+                    "30",
                     "--script",
                     "res://test/pair.gd",
                     "--log-file",
@@ -45,6 +46,10 @@ def play(cli, folder):
                     str(folder / f"profile{side}.json"),
                     str(out),
                 ]
+                if cli.film:
+                    args.append("film")
+                    if side == 0:
+                        args[1:1] = ["--write-movie", str(out / "match.avi")]
                 if cli.resign:
                     args.append("resign")
                 with log.open("w", encoding="utf8") as stream:
@@ -89,5 +94,6 @@ if __name__ == "__main__":
     add_args(cli)
     cli.add_argument("--out", type=Path, default=ROOT / "lab/match")
     cli.add_argument("--resign", action="store_true")
+    cli.add_argument("--film", action="store_true", help="Record player 1 to match.avi")
     with sandbox() as tmp:
         play(cli.parse_args(), tmp)

@@ -77,6 +77,10 @@ func _init() -> void:
 	elif cfg.bind not in ["127.0.0.1", "::1"]:
 		_fail("Plain WebSocket transport is restricted to the loopback interface")
 		return
+	if "--check" in args:
+		print("CHECK port=", cfg.port, " protocol=", Wire.PROTOCOL, " rules=", db.signature, " tls=", tls != null)
+		quit(0)
+		return
 	if tcp.listen(cfg.port, cfg.bind) != OK:
 		_fail("Could not listen on port " + str(cfg.port))
 		return

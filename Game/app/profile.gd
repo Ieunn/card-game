@@ -102,8 +102,9 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 		next_first = shelf.first
 	if shelf.get("shows") is Array:
 		for v in shelf.shows.slice(0, 6):
-			if validate(db, v, true):
-				shows.append(v)
+			var entry := _read_summary(db, v)
+			if not entry.is_empty():
+				shows.append(entry)
 	if validate(db, shelf.get("ongoing"), false):
 		ongoing = shelf.ongoing
 
@@ -158,14 +159,36 @@ func remove_band(index: int) -> void:
 	save()
 
 
-func record(show, watching: bool) -> void:
-	var t: Dictionary = show.ticket()
-	t.hearts = show.table.hearts.duplicate()
-	t.winner = show.table.winner
-	t.watching = watching
-	if not shows.is_empty() and shows.front() == t:
+static func _read_summary(db, saved: Variant) -> Dictionary:
+	if (
+		not saved is Dictionary
+		or saved.get("watching", false)
+		or not saved.get("winner") is int
+		or saved.winner not in [0, 1]
+	):
+		return {}
+	if saved.has("moves"):
+		saved = saved.duplicate(true)
+		if not validate(db, saved, true):
+			return {}
+		saved.leads = [saved.bands[0].lead, saved.bands[1].lead]
+	for key in ["leads", "hearts"]:
+		if not saved.get(key) is Array or saved[key].size() != 2:
+			return {}
+	for i in 2:
+		if not db.rules.leads.has(saved.leads[i]) or not saved.hearts[i] is int or saved.hearts[i] < 0:
+			return {}
+	return _summary(saved, saved.get("online") == true)
+
+
+static func _summary(t: Dictionary, online: bool) -> Dictionary:
+	return {"leads": t.leads.duplicate(), "hearts": t.hearts.duplicate(), "winner": t.winner, "online": online}
+
+
+func record(show, online: bool) -> void:
+	if show.table.winner < 0:
 		return
-	shows.push_front(t)
+	shows.push_front(_summary(show.table, online))
 	shows.resize(mini(shows.size(), 6))
 
 

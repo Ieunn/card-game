@@ -26,6 +26,7 @@ func btn(
 	var button := Action.new()
 	add_child(button)
 	button.name = key.replace(".", "_").replace(":", "_")
+	button.latin = db.locale == "en"
 	button.setup(r, text, mode, color, mark, fs, tilt)
 	button._motion = 0.0 if app.profile.reduced else 1.0
 	button.activated.connect(_activate.bind(key))
@@ -39,7 +40,6 @@ func circle(key: String, pos: Vector2, mark: String, hint: String, diameter := 6
 		key, Rect2(pos.x - diameter * .5, pos.y - diameter * .5, diameter, diameter), "", "circle", DARK, mark
 	)
 	button.accessibility_name = db.say(hint)
-	button.tooltip_text = db.say(hint)
 	return button
 
 

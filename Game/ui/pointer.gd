@@ -91,8 +91,6 @@ func _hint(p: Vector2) -> String:
 		return "hero1"
 	if v.skill_box.has_point(p):
 		return "skill"
-	if v.last_box.has_point(p) and v.state.last != "":
-		return "last"
 	if v.back_box.has_point(p):
 		return "enemy"
 	if v.pile_box.has_point(p) and _can_inspect():

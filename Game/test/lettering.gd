@@ -8,9 +8,17 @@ func _init() -> void:
 	var db := Catalog.new()
 	var failures := 0
 	var checked := 0
+	var shortcut := RegEx.new()
+	shortcut.compile(r"(?:[（(【\[]|[ \t　]+)(?:[A-Z]|Esc|Tab|Space|Enter|Ctrl)(?:[）)】\]]|$)")
+
 	for language in db.LANGUAGES:
 		db.locale = language
 		var chinese: bool = language == "zh_CN"
+		for key in db.words[language]:
+			var text: String = db.words[language][key]
+			if shortcut.search(text) or key in ["watch", "rewatch", "new_watch", "replay.turn"]:
+				printerr("FAILED ", language, " unnecessary control label ", key)
+				failures += 1
 		var sizes := {}
 		for id in db.cards.keys() + db.rules.talents.keys():
 			var line := db.line(id)

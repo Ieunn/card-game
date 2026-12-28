@@ -6,7 +6,8 @@ var queued := false
 var clock := 0.0
 var choice := 0
 var opponent := -1
-var ticked := 0
+const Tuner = preload("res://ui/tuner.gd")
+var tuner
 var note := ""
 var level := ""
 var selected: int:
@@ -32,15 +33,20 @@ func rebuild() -> void:
 		remove_child(c)
 		c.queue_free()
 	actions.clear()
+	queue_redraw()
+	tuner = null
 	if queued:
-		btn("cancel", Rect2(665, 665, 270, 72), db.say("cancel.queue"), "ticket", PAPER, "", 32)
+		tuner = Tuner.new()
+		add_child(tuner)
+		tuner.setup(app)
+		btn("cancel", Rect2(662, 757, 276, 69), db.say("cancel.queue"), "ticket", PAPER, "", 32, -2)
 		return
 	circle("back", Vector2(63, 62), "back", "back", 58)
 	bind_albums(app.profile.bands)
 	btn("collection", Rect2(78, 790, 224, 64), db.say("collection"), "ticket", PAPER, "collection", 28, -1)
 	if not online:
-		_invisible("mine", Rect2(1144, 113, 388, 145), db.say("my_sets"))
-		_invisible("their", Rect2(1144, 348, 388, 145), db.say("choose.rival"))
+		_invisible("mine", Rect2(1144, 99, 388, 166), db.say("my_sets"))
+		_invisible("their", Rect2(1144, 359, 388, 166), db.say("choose.rival"))
 		if rival:
 			btn(
 				"any",
@@ -58,7 +64,7 @@ func rebuild() -> void:
 			var key: String = all[i]
 			btn(
 				"bot:" + key,
-				Rect2(1145 + i * w, 530, w - 9, 52),
+				Rect2(1145 + i * w, 553, w - 9, 63),
 				db.say(key),
 				"ticket",
 				GOLD if level == key else Color("#55325f"),
@@ -66,7 +72,7 @@ func rebuild() -> void:
 				24
 			)
 		if not app.profile.ongoing.is_empty():
-			btn("resume", Rect2(1163, 639, 351, 64), db.say("resume"), "ticket", MINT, "play", 30, -1)
+			btn("resume", Rect2(1163, 646, 351, 64), db.say("resume"), "ticket", MINT, "play", 30, -1)
 	var start = btn(
 		"start",
 		Rect2(1151, 741, 380, 82),
@@ -100,7 +106,18 @@ func back() -> void:
 	app.home()
 
 
+func paired(packet: Dictionary) -> bool:
+	if not queued or not tuner or packet.cause != "" or not packet.state.opening:
+		return false
+	actions.cancel.locked = true
+	actions.cancel.visible = false
+	tuner.tune(packet.state)
+	return true
+
+
 func cancel() -> void:
+	if tuner and tuner.braking:
+		return
 	queued = false
 	app.link.cancel()
 	rebuild()
@@ -150,9 +167,8 @@ func begin_search() -> void:
 		return
 	queued = true
 	note = ""
-	ticked = Time.get_ticks_msec()
-	app.link.queue(db.dress(app.profile.band, app.profile.wardrobe.clothing()))
 	rebuild()
+	app.link.queue(db.dress(app.profile.band, app.profile.wardrobe.clothing()))
 
 
 func fail(reason: String) -> void:
@@ -162,34 +178,27 @@ func fail(reason: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if queued:
+		return
 	if not app.profile.reduced:
 		clock += delta
 	queue_redraw()
 
 
 func _draw() -> void:
-	draw_texture_rect(art("stage"), FULL, false)
-	draw_rect(FULL, Color("#110923c2"))
+	wall()
 	if queued:
-		_wait()
 		return
-	line_text(
-		db.say("online" if online else "choose.rival" if rival else "training"),
-		Rect2(119, 20, 630, 87),
-		52,
-		PAPER,
-		FACE,
-		HORIZONTAL_ALIGNMENT_LEFT
-	)
+	page_title(db.say("online" if online else "choose.rival" if rival else "training"))
 	draw_albums(app.profile.bands, selected, clock)
-	round_box(Rect2(1104, 41, 467, 823), BLACK, 27, 3, DARK)
-	round_box(Rect2(1104, 34, 467, 823), Color("#281436"), 27, 3, Color("#70476a"))
+	setlist(MINT if online else PINK, false)
 	if online:
 		_show_band()
 	else:
 		_seat(false)
 		_seat(true)
-		line_text("VS", Rect2(1248, 264, 180, 71), 54, PINK, NUM)
+		brush(Rect2(1269, 271, 145, 77), PINK, "streak")
+		line_text("VS", Rect2(1248, 266, 180, 84), 61, PAPER, NUM, HORIZONTAL_ALIGNMENT_CENTER, 6)
 
 
 func _seat(other: bool) -> void:
@@ -199,19 +208,21 @@ func _seat(other: bool) -> void:
 	var selected_tint := (
 		GOLD if actions["their" if other else "mine"].over else tint if rival == other else Color("#68436a")
 	)
-	round_box(rect, Color("#120921"), 18, 3, selected_tint)
-	var c := rect.position
+	brush(rect.grow(8), selected_tint, "tear")
+	brush(rect.grow(1), BLACK, "tear")
+	var c := rect.position + Vector2(0, 11)
 	line_text(
 		db.say("bot" if other else "you"),
-		Rect2(c + Vector2(147, 15), Vector2(208, 38)),
-		24,
+		Rect2(c + Vector2(147, 15), Vector2(181, 38)),
+		25,
 		tint,
-		FACE,
+		NUM if db.locale == "en" else FACE,
 		HORIZONTAL_ALIGNMENT_LEFT
 	)
 	if index >= 0:
 		var band: Dictionary = app.profile.bands[index]
 		portrait(face_of(band, other), c + Vector2(71, 71), 50, selected_tint)
+		seal(db, db.rules.leads[band.lead].genre, c + Vector2(106, 102), 18)
 		line_text(
 			db.title(band), Rect2(c + Vector2(147, 51), Vector2(220, 62)), 35, PAPER, FACE, HORIZONTAL_ALIGNMENT_LEFT
 		)
@@ -236,9 +247,10 @@ func _show_band() -> void:
 	var band: Dictionary = app.profile.bands[choice]
 	var lead: Dictionary = db.rules.leads[band.lead]
 	var tone := Color(db.rules.genres[lead.genre])
-	var center := Vector2(1337, 247)
-	disc(center, 151, clock * .7, tone)
-	portrait(face_of(band), center, 108, PAPER)
+	var center := Vector2(1337, 233)
+	disc(center, 166, clock * .7, tone)
+	portrait(face_of(band), center, 121, PAPER)
+	seal(db, lead.genre, center + Vector2(101, 96), 33)
 	line_text(db.title(band), Rect2(1141, 418, 393, 64), 47, PAPER)
 	var name_width := minf(148, FACE.get_string_size(db.say(band.lead), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x)
 	var genre_width := maxf(
@@ -247,7 +259,7 @@ func _show_band() -> void:
 	var left := center.x - (name_width + genre_width + 21) * .5
 	line_text(db.say(band.lead), Rect2(left, 488, name_width + 3, 46), 30, tone)
 	var badge := Rect2(left + name_width + 21, 491, genre_width, 40)
-	round_box(badge, tone, 8)
+	brush(badge.grow(5), tone, "paint")
 	line_text(db.say("genre." + lead.genre), badge, 25, DARK)
 	paragraph(db.line(band.lead), Rect2(1151, 549, 370, 75), 24, FAINT, 3)
 	var code: String = app.link.state if app.link else "offline"
@@ -255,16 +267,3 @@ func _show_band() -> void:
 		line_text(
 			note if note != "" and code == "ready" else db.say("net." + code), Rect2(1135, 648, 405, 52), 25, GOLD
 		)
-
-
-func _wait() -> void:
-	var band: Dictionary = app.profile.bands[choice]
-	var c := Vector2(800, 354)
-	var elapsed := floori((Time.get_ticks_msec() - ticked) / 1000.0)
-	var waiting: bool = app.link.state == "waiting"
-	disc(c, 170, clock * 2, MINT)
-	draw_arc(c, 182, clock * 2, clock * 2 + 3.8, 70, GOLD, 6, true)
-	portrait(face_of(band), c, 122, PAPER)
-	line_text(db.say("net." + app.link.state), Rect2(414, 552, 772, 63), 41, PAPER)
-	if waiting:
-		line_text("%02d:%02d" % [floori(elapsed / 60.0), elapsed % 60], Rect2(657, 608, 286, 44), 31, MINT, NUM)

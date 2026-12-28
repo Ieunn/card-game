@@ -9,7 +9,6 @@ const Cheers = preload("res://ui/cheers.gd")
 const Pointer = preload("res://ui/pointer.gd")
 const Stand = preload("res://ui/stand.gd")
 const skill_box := Formation.SKILL
-const last_box := Formation.LAST
 const back_box := Formation.BACKS
 const pile_box := Formation.DRAW
 var gig
@@ -29,22 +28,16 @@ var time := 0.0
 var flick := 0.0
 var source := -1
 var focused := -1
-var banner := ""
-var banner_time := 0.0
 var message := ""
 var message_time := 0.0
 var message_pos := Vector2.ZERO
-var account := []
 var hero_fx := 0.0
-var climax := false
 var temp_card
 var ghost
 var old_pos := {}
 var temporary := []
-var transport := []
-var peek_card
 var reveal := false
-var animated := true
+var beat_fx := 0.0
 
 
 func build() -> void:
@@ -71,8 +64,7 @@ func _layer(node, level: int) -> void:
 func header() -> void:
 	for k in ["pause_menu", "skip", "mute"]:
 		_remove(k)
-	var clip: bool = gig.mode == "spotlight"
-	circle("pause_menu", Vector2(63, 61), "back" if clip else "menu", "back" if clip else "pause")
+	circle("pause_menu", Vector2(63, 61), "menu", "pause")
 	if gig.mode == "lesson":
 		btn("skip", Rect2(1316, 32, 165, 56), db.say("skip"), "ticket", PAPER, "", 27, -1)
 	circle(
@@ -97,27 +89,13 @@ func _destroy(c) -> void:
 
 
 func controls() -> void:
-	if gig.spectating() and not gig.finished and gig.state != "end":
-		var current := [gig.mode, gig.taking, gig.paused, gig.speed, db.locale]
-		if transport == current:
-			return
-		transport = current
-	else:
-		transport = []
 	for k in temporary:
 		_remove(k)
 	temporary = []
 	if state.is_empty() or gig.finished or gig.state == "end":
 		return
 	if gig.spectating():
-		var in_clip: bool = gig.mode == "spotlight"
-		if not in_clip:
-			if not gig.taking:
-				btn("take", Formation.ACTION, db.say("take"), "parade", GOLD, "play", 36, -2)
-			circle("stepback", Vector2(134, 61), "left", "stepback", 44)
-			circle("stepnext", Vector2(252, 61), "right", "stepnext", 44)
-		circle("pause", Vector2(193, 61), "play" if gig.paused else "pause", "continue" if gig.paused else "pause", 56)
-		_speed()
+		return
 	elif opening() and playable():
 		var s: String = db.say("keep") if tossed.is_empty() else db.say("swap.n", {"n": db.number(tossed.size())})
 		btn("keep", Rect2(633, 714, 334, 80), s, "parade", GOLD, "", 40, -1)
@@ -126,19 +104,11 @@ func controls() -> void:
 			btn("pass", Formation.ACTION, db.say("pass"), "parade", GOLD, "mic", 39, -2)
 		if gig.can_undo():
 			circle("undo", Vector2(70, 820), "back", "undo", 55)
-		if gig.mode != "lesson" and (state.side == 1 or gig.get_speed() > 1.0):
-			_speed()
 	for k in actions:
 		if k in ["pause_menu", "skip", "mute"]:
 			continue
 		actions[k].z_index = 79
 		temporary.append(k)
-
-
-func _speed() -> void:
-	var s := str(gig.get_speed()).trim_suffix(".0") + "×"
-	var b = btn("speed", Rect2(1410, 546, 116, 44), s, "ticket", PAPER, "", 27)
-	b.tooltip_text = db.say("speed")
 
 
 func ignore_pointer(flag: bool) -> void:
@@ -168,12 +138,7 @@ func _input(e: InputEvent) -> void:
 
 func key_input(code: Key) -> void:
 	if gig.spectating():
-		if code == KEY_SPACE:
-			app.action("pause")
-			return
-		if code in [KEY_LEFT, KEY_RIGHT] and gig.mode != "spotlight":
-			app.action("stepback" if code == KEY_LEFT else "stepnext")
-			return
+		return
 	match code:
 		KEY_Z:
 			if gig.can_undo():
@@ -236,8 +201,18 @@ func _instance(id: String, uid: int, zone: String, w: float):
 	return c
 
 
-func _clear_temp() -> void:
-	_destroy(temp_card)
+func _clear_temp(fade := false) -> void:
+	if fade and temp_card and temp_card.record and not app.profile.reduced:
+		var sleeve = temp_card
+		var out: Tween = sleeve.create_tween().set_parallel()
+		var duration: float = .16 / gig.get_speed()
+		out.tween_property(sleeve, "modulate:a", .0, duration)
+		out.tween_property(sleeve, "position:y", sleeve.position.y - 41, duration)
+		out.tween_property(sleeve, "rotation", -.19, duration)
+		out.tween_property(sleeve, "scale", sleeve.scale * .76, duration)
+		out.chain().tween_callback(sleeve.queue_free)
+	else:
+		_destroy(temp_card)
 	temp_card = null
 	_destroy(ghost)
 	ghost = null
@@ -262,7 +237,6 @@ func reset(snapshot: Dictionary) -> void:
 	old_pos.clear()
 	pointer.clear()
 	message_time = 0.0
-	banner_time = 0.0
 	state = snapshot
 	meter.reset(snapshot)
 	effects.reset()
@@ -271,7 +245,6 @@ func reset(snapshot: Dictionary) -> void:
 	flick = 0
 	source = -1
 	focused = -1
-	account = []
 	_sync(true)
 
 
@@ -323,7 +296,7 @@ func _sync(immediate := false) -> void:
 
 
 func _pose(dt: float, immediate := false) -> void:
-	var t := 1.0 if immediate or app.profile.reduced or gig.paused else 1 - exp(-dt * 22.0)
+	var t := 1.0 if immediate or app.profile.reduced else 1 - exp(-dt * 22.0)
 	var pick: bool = playable() and offers.is_empty()
 	var hold: int = pointer.held
 	var selected: int = pointer.selected if pointer.selected != -1 else hold
@@ -483,8 +456,7 @@ func begin_move(m: Array) -> void:
 	_clear_offer()
 	message_time = 0.0
 	for k in temporary:
-		if not k in ["speed", "pause", "take", "stepback", "stepnext"]:
-			actions[k].visible = false
+		actions[k].visible = false
 	if m[0] == "pass":
 		app.sound.fx("swipe", -3)
 	if m[0] == "open":
@@ -499,7 +471,7 @@ func begin_move(m: Array) -> void:
 
 func settle(snapshot: Dictionary) -> void:
 	state = snapshot
-	_clear_temp()
+	_clear_temp(true)
 	_sync()
 	if state.turn != meter.turn:
 		meter.reset(state)
@@ -516,7 +488,7 @@ func _display_card(e: Dictionary, from: Vector2, to: Vector2) -> void:
 	temp_card.z_index = 36
 	temp_card.place(to)
 	old_pos[e.card.uid] = to
-	if app.profile.reduced or gig.paused:
+	if app.profile.reduced:
 		return
 	temp_card.place(from, -7)
 	temp_card.modulate.a = .5
@@ -549,12 +521,6 @@ func perform(e: Dictionary) -> float:
 		"open":
 			app.sound.fx("deal", -1)
 			hold = tempo.start
-			banner = (
-				db.say("your_turn")
-				if state.side == 0 and not gig.spectating()
-				else db.say("band_act", {"a": db.say(state.leads[who])})
-			)
-			banner_time = .63
 			stand.queue_redraw()
 		"reopen":
 			app.sound.fx("deal", -1)
@@ -583,15 +549,13 @@ func perform(e: Dictionary) -> float:
 			app.sound.fx("swipe", 0, 1.17)
 			hold = tempo.swap
 		"talent":
-			banner = db.say("solo.chosen", {"name": db.say(state.leads[who]), "song": db.say("skill." + id)})
-			banner_time = 1.4
+			hero_fx = .94
 			app.sound.fx("claps", -3)
 			effects.burst(where(0), GOLD)
 			hold = tempo.skill + .25
 		"skill":
 			source = 0
 			hero_fx = .68
-			account = [id, who]
 			app.sound.fx(db.skills[id].sound)
 			if e.target > 0:
 				effects.note(where(0), where(e.target), tint)
@@ -643,6 +607,8 @@ func perform(e: Dictionary) -> float:
 				effects.burst(p, tint)
 			hold = tempo.score if e.n >= 3 else tempo.score * .75
 		"beat", "discount":
+			if e.kind == "beat":
+				beat_fx = 1.0
 			effects.note(pos, Formation.BEATS if e.kind == "beat" else Vector2(785, 672), GOLD)
 			app.sound.fx("beat", -2, 1.21)
 			hold = tempo.beat + .08
@@ -661,12 +627,6 @@ func perform(e: Dictionary) -> float:
 			hold = delta + .03 if e.get("hold", false) else tempo.heads
 		"change":
 			_clear_temp()
-			banner = (
-				db.say("your_turn")
-				if who == 0 and not gig.spectating()
-				else db.say("band_act", {"a": db.say(state.leads[who])})
-			)
-			banner_time = .69
 			app.sound.fx("beat", -2, 1.25 if who == 0 else .92)
 			hold = tempo.change
 		"draw":
@@ -694,30 +654,6 @@ func celebrate() -> void:
 	app.sound.fx("crowd", -3)
 
 
-func _inspect() -> void:
-	var should_peek: bool = (
-		pointer.area == "last"
-		and pointer.dwell >= db.tempo.peek
-		and state.last != ""
-		and not pointer.dragging
-		and not temp_card
-	)
-	if not should_peek:
-		_destroy(peek_card)
-		peek_card = null
-	elif not peek_card:
-		peek_card = _instance(state.last, -100, "show", 252)
-		peek_card.z_index = 63
-		peek_card.place(Vector2(166, 292))
-	stand.queue_redraw()
-
-
-func inspect() -> void:
-	pointer.dwell += get_process_delta_time()
-	_inspect()
-	_pose(.025, true)
-
-
 func step(dt: float) -> void:
 	time += dt if not app.profile.reduced else 0
 	pulse = 0.0 if app.profile.reduced else app.sound.beat()
@@ -726,9 +662,9 @@ func step(dt: float) -> void:
 	lights.tick(dt)
 	pointer.dwell += dt / gig.get_speed()
 	flick = maxf(0, flick - dt * 2.6)
+	beat_fx = maxf(0, beat_fx - dt * 2.1)
 	hero_fx = maxf(0, hero_fx - dt)
-	banner_time = maxf(0, banner_time - dt)
 	message_time = maxf(0, message_time - dt)
 	_pose(dt)
-	_inspect()
+	stand.queue_redraw()
 	queue_redraw()
