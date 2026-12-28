@@ -1,32 +1,47 @@
-extends "res://test/visual.gd"
+extends SceneTree
+
+const Store = preload("res://content/json_store.gd")
+const Catalog = preload("res://content/catalog.gd")
+const Show = preload("res://core/show.gd")
+var db
 
 
-func run() -> void:
-	var args=OS.get_cmdline_user_args()
-	if "en" in args:
-		app.action("settings")
-		app.action("lang")
-		app.action("close")
-		out=out.path_join("en")
-		DirAccess.make_dir_recursive_absolute(out)
-	app.enter("replay",app.features[1])
-	var g=app.gig
-	for m in g.film: g.show.act(m)
-	app.screen.reset(g.Resolve.view(g.show.table))
-	g.finished=true
-	app.finish_show()
-	await grab("closing")
-	await tap("show.decks")
-	await move_to(Vector2(1193,563))
-	await frames(18)
-	await snap("pair")
-	await tap("remix:0")
-	await grab("custom")
-	await tap("save")
-	await grab("copy")
-	await tap("use")
-	await tap("level")
-	await tap("rival_next:1")
-	await tap("opponent:"+app.profile.band.rid)
-	await grab("challenge")
-	app.request_exit()
+func _init() -> void:
+	db = Catalog.new()
+	var args := OS.get_cmdline_user_args()
+	if args.size() < 2:
+		printerr("Usage: albums.gd -- input.json output.json")
+		quit(1)
+		return
+	var program = Store.read(args[0])
+	var setlist := {}
+	for name in program:
+		var data: Array = program[name]
+		var header := Show.pairing(db, data[2], db.starter(data[0]), db.rules.autoplay, data[1], data[3])
+		var show := Show.new(db, header)
+		while show.table.winner < 0 and show.moves.size() < 200:
+			if not show.act(show.plan()):
+				quit(1)
+				return
+		var ticket := show.ticket()
+		ticket.start = show.last_play(0, true)
+		if ticket.start <= 0 or show.table.winner != 0:
+			printerr("Recording diverged for ", name)
+			quit(1)
+			return
+		var at: Dictionary = show.history[ticket.start]
+		print(name, " ", at.hearts, " -> ", show.table.hearts, " ", at.beats, " beats, skill ", at.skills[0])
+		print("onstage ", cards(at.stage), " hand ", cards(at.hands[0]), " moves ", ticket.moves.slice(ticket.start))
+		setlist[name] = ticket
+	var f := FileAccess.open(args[1], FileAccess.WRITE)
+	if not f:
+		quit(1)
+		return
+	f.store_string(JSON.stringify(setlist, "  ", false) + "\n")
+	f.close()
+	print("PASS albums ", setlist.size())
+	quit()
+
+
+func cards(row: Array) -> Array:
+	return row.map(func(c): return str(c.uid) + "/" + c.id)

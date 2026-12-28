@@ -1,773 +1,379 @@
 {
-  "studies": {
-    "live": {
-      "n": 4608,
-      "left": 2333,
-      "first": 2201,
-      "turns": 10.81,
-      "plays": 135699,
-      "stage": 39956,
-      "other": 15591,
-      "neutral": 4391,
-      "refills": 0,
-      "behind15": 975,
-      "behind10": 2275,
-      "high": 3643,
-      "median_peak": 23.0,
-      "median_gap": 12.0
-    },
-    "stock": {
-      "n": 2304,
-      "left": 1140,
-      "first": 1082,
-      "turns": 10.76,
-      "plays": 66811,
-      "stage": 19702,
-      "other": 7760,
-      "neutral": 2210,
-      "refills": 0,
-      "behind15": 456,
-      "behind10": 1151,
-      "high": 1845,
-      "median_peak": 23.0,
-      "median_gap": 13.0
-    },
-    "curve": {
-      "n": 2304,
-      "left": 873,
-      "first": 1103,
-      "turns": 11.05,
-      "plays": 67703,
-      "stage": 20031,
-      "other": 7507,
-      "neutral": 2178,
-      "refills": 0,
-      "behind15": 408,
-      "behind10": 1036,
-      "high": 1701,
-      "median_peak": 22.0,
-      "median_gap": 13.0
-    },
-    "speed": {
-      "n": 2304,
-      "left": 1900,
-      "first": 1092,
-      "turns": 11.27,
-      "plays": 67364,
-      "stage": 19938,
-      "other": 8344,
-      "neutral": 2189,
-      "refills": 0,
-      "behind15": 281,
-      "behind10": 730,
-      "high": 1592,
-      "median_peak": 22.0,
-      "median_gap": 16.0
-    },
-    "point": {
-      "n": 1152,
-      "left": 1031,
-      "first": 559,
-      "turns": 11.31,
-      "plays": 31184,
-      "stage": 8384,
-      "other": 3512,
-      "neutral": 1104,
-      "refills": 0,
-      "behind15": 112,
-      "behind10": 314,
-      "high": 778,
-      "median_peak": 21.0,
-      "median_gap": 20.0
-    },
-    "casual": {
-      "n": 1152,
-      "left": 877,
-      "first": 561,
-      "turns": 11.3,
-      "plays": 33977,
-      "stage": 10203,
-      "other": 4285,
-      "neutral": 1185,
-      "refills": 0,
-      "behind15": 150,
-      "behind10": 392,
-      "high": 804,
-      "median_peak": 22.0,
-      "median_gap": 15.0
-    },
-    "expert": {
-      "n": 1152,
-      "left": 662,
-      "first": 564,
-      "turns": 10.48,
-      "plays": 33466,
-      "stage": 9897,
-      "other": 3828,
-      "neutral": 1075,
-      "refills": 0,
-      "behind15": 226,
-      "behind10": 557,
-      "high": 925,
-      "median_peak": 23.0,
-      "median_gap": 13.0
-    },
-    "planner": {
-      "n": 1152,
-      "left": 717,
-      "first": 551,
-      "turns": 10.33,
-      "plays": 33067,
-      "stage": 9339,
-      "other": 3662,
-      "neutral": 1004,
-      "refills": 0,
-      "behind15": 224,
-      "behind10": 516,
-      "high": 916,
-      "median_peak": 23.0,
-      "median_gap": 13.0
-    },
-    "pro": {
-      "n": 576,
-      "left": 287,
-      "first": 271,
-      "turns": 10.22,
-      "plays": 16781,
-      "stage": 4910,
-      "other": 1839,
-      "neutral": 520,
-      "refills": 0,
-      "behind15": 137,
-      "behind10": 304,
-      "high": 488,
-      "median_peak": 24.0,
-      "median_gap": 14.0
-    }
+  "games": 12288,
+  "first": 0.5066731770833334,
+  "turns": 10.105794270833334,
+  "peak": 28.0,
+  "gap": 17.0,
+  "behind15": 0.3116861979166667,
+  "limit": 0,
+  "talents": {
+    "cheer": 4701,
+    "remix": 4362,
+    "audition": 1311,
+    "improv": 4578,
+    "roar": 3435,
+    "swing": 1397,
+    "sample": 1558,
+    "smash": 2588,
+    "": 646
   },
-  "plan": {
-    "live": [
-      2304,
-      34560,
-      "groove",
-      "groove",
-      "leads"
-    ],
-    "stock": [
-      1152,
-      34560,
-      "groove",
-      "groove",
-      "base"
-    ],
-    "curve": [
-      1152,
-      34560,
-      "groove",
-      "groove",
-      "curve"
-    ],
-    "speed": [
-      1152,
-      34560,
-      "groove",
-      "efficient",
-      "base"
-    ],
-    "point": [
-      576,
-      34560,
-      "groove",
-      "rush_now",
-      "base"
-    ],
-    "casual": [
-      576,
-      34560,
-      "groove",
-      "chill",
-      "base"
-    ],
-    "expert": [
-      576,
-      34560,
-      "ace",
-      "groove",
-      "base"
-    ],
-    "planner": [
-      576,
-      34560,
-      "ace",
-      "planner",
-      "base"
-    ],
-    "pro": [
-      288,
-      34560,
-      "ace",
-      "ace",
-      "base"
-    ]
-  },
-  "swap_plan": {
-    "summer": [
-      576,
-      72000,
-      "groove",
-      "groove",
-      "lead_summer"
-    ],
-    "sun": [
-      576,
-      72000,
-      "groove",
-      "groove",
-      "lead_sun"
-    ],
-    "dj": [
-      576,
-      72000,
-      "groove",
-      "groove",
-      "lead_dj"
-    ],
-    "snow": [
-      576,
-      72000,
-      "groove",
-      "groove",
-      "lead_snow"
-    ]
+  "used": {
+    "cheer": 4319,
+    "remix": 2818,
+    "audition": 1057,
+    "improv": 3569,
+    "roar": 2511,
+    "sample": 850,
+    "swing": 1039,
+    "smash": 1473
   },
   "decks": {
     "rush": {
-      "wins": 791,
-      "n": 1536,
-      "p": 15.17,
-      "s": 5.0,
-      "d": 2.49,
-      "skill": 0.71,
-      "best": 20.49,
-      "reply": 2.66,
-      "borrowed": 1.54,
-      "draw": 0.15,
-      "many": 4.75
+      "victory": 0.488,
+      "behind": 15.3418,
+      "b": 0.0049,
+      "best": 24.9388,
+      "skill": 1.6921,
+      "stale": 0,
+      "draw": 0.7116,
+      "p": 12.4688,
+      "d": 1.8997,
+      "s": 3.568,
+      "mature": 1.2884,
+      "lucky": 3.3678,
+      "school": 2.0719,
+      "expensive": 0.9176,
+      "placed": 0.7536,
+      "borrowed": 0.9977,
+      "activated": 0.9116,
+      "vs_rush": 0.5,
+      "vs_radio": 0.4323,
+      "vs_curtain": 0.5182,
+      "vs_late": 0.4948,
+      "vs_coinclub": 0.4062,
+      "vs_session": 0.3125,
+      "vs_stars": 0.6146,
+      "vs_guitar": 0.625
     },
     "radio": {
-      "wins": 788,
-      "n": 1536,
-      "p": 15.98,
-      "s": 3.02,
-      "d": 7.66,
-      "skill": 1.12,
-      "best": 22.6,
-      "reply": 2.25,
-      "borrowed": 1.43,
-      "draw": 1.86,
-      "many": 4.98
+      "victory": 0.5026,
+      "behind": 17.2204,
+      "b": 0.0605,
+      "best": 29.8805,
+      "skill": 1.4694,
+      "stale": 0,
+      "draw": 2.2783,
+      "p": 14.2904,
+      "d": 6.9873,
+      "s": 2.3988,
+      "mature": 0.7676,
+      "lucky": 4.9469,
+      "school": 1.9391,
+      "expensive": 1.4684,
+      "placed": 0.5697,
+      "borrowed": 1.0062,
+      "activated": 0.6214,
+      "vs_rush": 0.5677,
+      "vs_radio": 0.5,
+      "vs_curtain": 0.4714,
+      "vs_late": 0.4583,
+      "vs_coinclub": 0.5469,
+      "vs_session": 0.4453,
+      "vs_stars": 0.5599,
+      "vs_guitar": 0.4714
     },
     "curtain": {
-      "wins": 800,
-      "n": 1536,
-      "p": 14.6,
-      "s": 4.63,
-      "d": 2.22,
-      "skill": 1.41,
-      "best": 19.47,
-      "reply": 2.58,
-      "borrowed": 2.02,
-      "draw": 0.52,
-      "many": 3.67
+      "victory": 0.4707,
+      "behind": 15.2643,
+      "b": 0.2995,
+      "best": 24.4163,
+      "skill": 1.8184,
+      "stale": 0,
+      "draw": 0.1136,
+      "p": 12.443,
+      "d": 2.5869,
+      "s": 3.3154,
+      "mature": 1.4072,
+      "lucky": 1.6292,
+      "school": 2.3047,
+      "expensive": 1.1198,
+      "placed": 1.3047,
+      "borrowed": 1.1484,
+      "activated": 0.886,
+      "vs_rush": 0.4818,
+      "vs_radio": 0.5286,
+      "vs_curtain": 0.5,
+      "vs_late": 0.3255,
+      "vs_coinclub": 0.5755,
+      "vs_session": 0.5052,
+      "vs_stars": 0.3724,
+      "vs_guitar": 0.4766
     },
     "late": {
-      "wins": 721,
-      "n": 1536,
-      "p": 14.26,
-      "s": 5.23,
-      "d": 3.25,
-      "skill": 1.26,
-      "best": 18.69,
-      "reply": 3.29,
-      "borrowed": 2.18,
-      "draw": 0.85,
-      "many": 4.03
+      "victory": 0.5479,
+      "behind": 15.2181,
+      "b": 0.1947,
+      "best": 28.4596,
+      "skill": 0.7624,
+      "stale": 0,
+      "draw": 0.0241,
+      "p": 9.4479,
+      "d": 2.7624,
+      "s": 2.4642,
+      "mature": 0.5511,
+      "lucky": 0.5059,
+      "school": 2.6562,
+      "expensive": 1.9801,
+      "placed": 1.1276,
+      "borrowed": 1.0524,
+      "activated": 0.488,
+      "vs_rush": 0.5052,
+      "vs_radio": 0.5417,
+      "vs_curtain": 0.6745,
+      "vs_late": 0.5,
+      "vs_coinclub": 0.4922,
+      "vs_session": 0.3802,
+      "vs_stars": 0.5885,
+      "vs_guitar": 0.7005
     },
     "coinclub": {
-      "wins": 752,
-      "n": 1536,
-      "p": 16.19,
-      "s": 4.43,
-      "d": 4.39,
-      "skill": 1.57,
-      "best": 22.1,
-      "reply": 2.46,
-      "borrowed": 1.54,
-      "draw": 1.17,
-      "many": 4.89
+      "victory": 0.514,
+      "behind": 15.8122,
+      "b": 0.0713,
+      "best": 27.4961,
+      "skill": 1.487,
+      "stale": 0,
+      "draw": 0.1126,
+      "p": 12.68,
+      "d": 4.4678,
+      "s": 2.8538,
+      "mature": 0.8132,
+      "lucky": 9.2324,
+      "school": 1.9411,
+      "expensive": 1.4642,
+      "placed": 0.7907,
+      "borrowed": 0.9801,
+      "activated": 0.6514,
+      "vs_rush": 0.5938,
+      "vs_radio": 0.4531,
+      "vs_curtain": 0.4245,
+      "vs_late": 0.5078,
+      "vs_coinclub": 0.5,
+      "vs_session": 0.4688,
+      "vs_stars": 0.6172,
+      "vs_guitar": 0.5469
     },
     "session": {
-      "wins": 756,
-      "n": 1536,
-      "p": 12.14,
-      "s": 3.71,
-      "d": 2.33,
-      "skill": 0.9,
-      "best": 24.51,
-      "reply": 2.44,
-      "borrowed": 1.45,
-      "draw": 0.71,
-      "many": 4.1
+      "victory": 0.5443,
+      "behind": 16.0195,
+      "b": 0.1094,
+      "best": 29.7201,
+      "skill": 1.334,
+      "stale": 0.0013,
+      "draw": 0.0856,
+      "p": 11.137,
+      "d": 2.0195,
+      "s": 2.9355,
+      "mature": 0.7718,
+      "lucky": 1.7435,
+      "school": 0.6396,
+      "expensive": 2.4932,
+      "placed": 2.002,
+      "borrowed": 1.0365,
+      "activated": 0.6178,
+      "vs_rush": 0.6875,
+      "vs_radio": 0.5547,
+      "vs_curtain": 0.4948,
+      "vs_late": 0.6198,
+      "vs_coinclub": 0.5312,
+      "vs_session": 0.5,
+      "vs_stars": 0.6693,
+      "vs_guitar": 0.2969
+    },
+    "stars": {
+      "victory": 0.4753,
+      "behind": 17.2376,
+      "b": 0.0033,
+      "best": 24.6257,
+      "skill": 1.7152,
+      "stale": 0,
+      "draw": 0.6654,
+      "p": 10.0687,
+      "d": 1.7777,
+      "s": 3.2129,
+      "mature": 1.2249,
+      "lucky": 1.2884,
+      "school": 3.3001,
+      "expensive": 0.5492,
+      "placed": 0.6562,
+      "borrowed": 0.9723,
+      "activated": 0.8768,
+      "vs_rush": 0.3854,
+      "vs_radio": 0.4401,
+      "vs_curtain": 0.6276,
+      "vs_late": 0.4115,
+      "vs_coinclub": 0.3828,
+      "vs_session": 0.3307,
+      "vs_stars": 0.5,
+      "vs_guitar": 0.724
+    },
+    "guitar": {
+      "victory": 0.4574,
+      "behind": 14.1953,
+      "b": 0.5628,
+      "best": 20.3874,
+      "skill": 1.7878,
+      "stale": 0.001,
+      "draw": 0.0173,
+      "p": 10.5387,
+      "d": 2.5651,
+      "s": 2.5319,
+      "mature": 1.554,
+      "lucky": 0.401,
+      "school": 1.7471,
+      "expensive": 1.0915,
+      "placed": 1.3633,
+      "borrowed": 1.3063,
+      "activated": 0.829,
+      "vs_rush": 0.375,
+      "vs_radio": 0.5286,
+      "vs_curtain": 0.5234,
+      "vs_late": 0.2995,
+      "vs_coinclub": 0.4531,
+      "vs_session": 0.7031,
+      "vs_stars": 0.276,
+      "vs_guitar": 0.5
     }
   },
-  "leads": {
-    "summer": {
-      "wins": 1124,
-      "n": 2304,
-      "p": 15.16,
-      "s": 4.6,
-      "d": 3.65,
-      "skill": 1.14,
-      "best": 21.29,
-      "reply": 2.68,
-      "borrowed": 1.72,
-      "draw": 1.75,
-      "many": 4.52
-    },
-    "sun": {
-      "wins": 1168,
-      "n": 2304,
-      "p": 13.69,
-      "s": 3.82,
-      "d": 3.69,
-      "skill": 1.44,
-      "best": 21.4,
-      "reply": 2.37,
-      "borrowed": 1.55,
-      "draw": 0.48,
-      "many": 4.24
-    },
-    "dj": {
-      "wins": 1231,
-      "n": 2304,
-      "p": 15.24,
-      "s": 4.27,
-      "d": 3.78,
-      "skill": 1.15,
-      "best": 21.64,
-      "reply": 2.48,
-      "borrowed": 1.59,
-      "draw": 0.67,
-      "many": 4.54
-    },
-    "snow": {
-      "wins": 1085,
-      "n": 2304,
-      "p": 14.8,
-      "s": 4.65,
-      "d": 3.76,
-      "skill": 0.91,
-      "best": 20.91,
-      "reply": 2.92,
-      "borrowed": 1.9,
-      "draw": 0.61,
-      "many": 4.32
-    }
-  },
-  "duets": {
-    "rush": {
-      "summer": [
-        198,
-        384
-      ],
-      "sun": [
-        200,
-        384
-      ],
-      "dj": [
-        206,
-        384
-      ],
-      "snow": [
-        187,
-        384
-      ]
-    },
-    "radio": {
-      "summer": [
-        191,
-        384
-      ],
-      "sun": [
-        195,
-        384
-      ],
-      "dj": [
-        202,
-        384
-      ],
-      "snow": [
-        200,
-        384
-      ]
-    },
-    "curtain": {
-      "summer": [
-        209,
-        384
-      ],
-      "sun": [
-        208,
-        384
-      ],
-      "dj": [
-        221,
-        384
-      ],
-      "snow": [
-        162,
-        384
-      ]
-    },
-    "late": {
-      "summer": [
-        171,
-        384
-      ],
-      "sun": [
-        174,
-        384
-      ],
-      "dj": [
-        203,
-        384
-      ],
-      "snow": [
-        173,
-        384
-      ]
-    },
-    "coinclub": {
-      "summer": [
-        168,
-        384
-      ],
-      "sun": [
-        198,
-        384
-      ],
-      "dj": [
-        208,
-        384
-      ],
-      "snow": [
-        178,
-        384
-      ]
-    },
-    "session": {
-      "summer": [
-        187,
-        384
-      ],
-      "sun": [
-        193,
-        384
-      ],
-      "dj": [
-        191,
-        384
-      ],
-      "snow": [
-        185,
-        384
-      ]
-    }
-  },
-  "pairings": {
-    "rush": {
-      "rush": [
-        65,
-        128
-      ],
-      "radio": [
-        58,
-        128
-      ],
-      "curtain": [
-        62,
-        128
-      ],
-      "late": [
-        79,
-        128
-      ],
-      "coinclub": [
-        51,
-        128
-      ],
-      "session": [
-        84,
-        128
-      ]
-    },
-    "radio": {
-      "rush": [
-        67,
-        128
-      ],
-      "radio": [
-        60,
-        128
-      ],
-      "curtain": [
-        64,
-        128
-      ],
-      "late": [
-        64,
-        128
-      ],
-      "coinclub": [
-        71,
-        128
-      ],
-      "session": [
-        56,
-        128
-      ]
-    },
-    "curtain": {
-      "rush": [
-        64,
-        128
-      ],
-      "radio": [
-        63,
-        128
-      ],
-      "curtain": [
-        67,
-        128
-      ],
-      "late": [
-        54,
-        128
-      ],
-      "coinclub": [
-        86,
-        128
-      ],
-      "session": [
-        77,
-        128
-      ]
-    },
-    "late": {
-      "rush": [
-        54,
-        128
-      ],
-      "radio": [
-        54,
-        128
-      ],
-      "curtain": [
-        73,
-        128
-      ],
-      "late": [
-        69,
-        128
-      ],
-      "coinclub": [
-        59,
-        128
-      ],
-      "session": [
-        60,
-        128
-      ]
-    },
-    "coinclub": {
-      "rush": [
-        74,
-        128
-      ],
-      "radio": [
-        53,
-        128
-      ],
-      "curtain": [
-        52,
-        128
-      ],
-      "late": [
-        78,
-        128
-      ],
-      "coinclub": [
-        70,
-        128
-      ],
-      "session": [
-        60,
-        128
-      ]
-    },
-    "session": {
-      "rush": [
-        52,
-        128
-      ],
-      "radio": [
-        74,
-        128
-      ],
-      "curtain": [
-        61,
-        128
-      ],
-      "late": [
-        72,
-        128
-      ],
-      "coinclub": [
-        66,
-        128
-      ],
-      "session": [
-        60,
-        128
-      ]
-    }
-  },
-  "lost_after_swap": 679,
-  "won_after_swap": 412,
-  "swaps": {
-    "leads": {
-      "summer": {
-        "wins": 591,
-        "n": 1152,
-        "decks": {
-          "rush": [
-            85,
-            192
-          ],
-          "radio": [
-            115,
-            192
-          ],
-          "curtain": [
-            97,
-            192
-          ],
-          "late": [
-            99,
-            192
-          ],
-          "coinclub": [
-            96,
-            192
-          ],
-          "session": [
-            99,
-            192
-          ]
-        }
+  "start": 953600,
+  "level": "groove",
+  "cards": 88,
+  "signature": "dd9c316722f2b03e8c5336b57cdf49f737c31c942f82c22d3614fe0793fa5a2d",
+  "rounds": [
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      17
+    ],
+    [
+      6,
+      98
+    ],
+    [
+      7,
+      410
+    ],
+    [
+      8,
+      1158
+    ],
+    [
+      9,
+      2728
+    ],
+    [
+      10,
+      3334
+    ],
+    [
+      11,
+      2405
+    ],
+    [
+      12,
+      1212
+    ],
+    [
+      13,
+      584
+    ],
+    [
+      14,
+      235
+    ],
+    [
+      15,
+      79
+    ],
+    [
+      16,
+      22
+    ],
+    [
+      17,
+      3
+    ]
+  ],
+  "placement_games": 0.693359375,
+  "mean_expensive": 1.385498046875,
+  "games_with_randomness": 0.8900553385416666,
+  "stalls": 7,
+  "control": {
+    "games": 12288,
+    "original": 0.49951171875,
+    "replaced": 0.4156087239583333,
+    "difference": 0.08390299479166667,
+    "paired_se": 0.006307083586466712,
+    "decks": {
+      "rush": {
+        "games": 1536,
+        "original": 0.4954427083333333,
+        "replaced": 0.5384114583333334,
+        "difference": -0.04296875,
+        "paired_se": 0.01778817302329216
       },
-      "sun": {
-        "wins": 577,
-        "n": 1152,
-        "decks": {
-          "rush": [
-            90,
-            192
-          ],
-          "radio": [
-            96,
-            192
-          ],
-          "curtain": [
-            108,
-            192
-          ],
-          "late": [
-            98,
-            192
-          ],
-          "coinclub": [
-            92,
-            192
-          ],
-          "session": [
-            93,
-            192
-          ]
-        }
+      "radio": {
+        "games": 1536,
+        "original": 0.4921875,
+        "replaced": 0.4635416666666667,
+        "difference": 0.028645833333333332,
+        "paired_se": 0.018263399873659214
       },
-      "dj": {
-        "wins": 602,
-        "n": 1152,
-        "decks": {
-          "rush": [
-            96,
-            192
-          ],
-          "radio": [
-            98,
-            192
-          ],
-          "curtain": [
-            103,
-            192
-          ],
-          "late": [
-            107,
-            192
-          ],
-          "coinclub": [
-            100,
-            192
-          ],
-          "session": [
-            98,
-            192
-          ]
-        }
+      "curtain": {
+        "games": 1536,
+        "original": 0.4674479166666667,
+        "replaced": 0.3111979166666667,
+        "difference": 0.15625,
+        "paired_se": 0.017857015381424177
       },
-      "snow": {
-        "wins": 572,
-        "n": 1152,
-        "decks": {
-          "rush": [
-            96,
-            192
-          ],
-          "radio": [
-            95,
-            192
-          ],
-          "curtain": [
-            99,
-            192
-          ],
-          "late": [
-            82,
-            192
-          ],
-          "coinclub": [
-            96,
-            192
-          ],
-          "session": [
-            104,
-            192
-          ]
-        }
+      "late": {
+        "games": 1536,
+        "original": 0.5494791666666666,
+        "replaced": 0.4537760416666667,
+        "difference": 0.095703125,
+        "paired_se": 0.017765208145212045
+      },
+      "coinclub": {
+        "games": 1536,
+        "original": 0.5227864583333334,
+        "replaced": 0.3795572916666667,
+        "difference": 0.14322916666666666,
+        "paired_se": 0.01839508801774915
+      },
+      "session": {
+        "games": 1536,
+        "original": 0.5390625,
+        "replaced": 0.45703125,
+        "difference": 0.08203125,
+        "paired_se": 0.01811450664499066
+      },
+      "stars": {
+        "games": 1536,
+        "original": 0.4713541666666667,
+        "replaced": 0.4791666666666667,
+        "difference": -0.0078125,
+        "paired_se": 0.017250567520884073
+      },
+      "guitar": {
+        "games": 1536,
+        "original": 0.4583333333333333,
+        "replaced": 0.2421875,
+        "difference": 0.21614583333333334,
+        "paired_se": 0.017243324165478288
       }
-    },
-    "positions": 1152,
-    "changed": 784
+    }
   }
 }

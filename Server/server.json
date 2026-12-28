@@ -1,0 +1,19 @@
+{
+  "bind": "0.0.0.0",
+  "port": 18443,
+  "tls": true,
+  "key": "private.key",
+  "certificate": "server.crt",
+  "max_clients": 192,
+  "max_rooms": 128,
+  "queue_seconds": 180,
+  "opening_seconds": 32,
+  "turn_seconds": 70,
+  "reconnect_seconds": 55,
+  "silence_seconds": 23,
+  "match_seconds": 1800,
+  "result_seconds": 75,
+  "strikes": 2,
+  "move_limit": 480,
+  "data": ""
+}

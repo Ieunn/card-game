@@ -1,176 +1,170 @@
 [
   {
-    "feature": "echo",
+    "slot": 0,
+    "immediate": [
+      80,
+      76
+    ],
+    "final": [
+      80,
+      76
+    ],
+    "singers": [
+      [
+        "owl",
+        12
+      ],
+      [
+        "bison",
+        6
+      ],
+      [
+        "bison",
+        7
+      ],
+      [
+        "bison",
+        6
+      ],
+      [
+        "bison",
+        7
+      ]
+    ],
     "moves": [
       [
         "play",
-        19,
-        0
-      ],
-      [
-        "play",
-        30,
-        0
-      ],
-      [
-        "pass"
-      ],
-      [
-        "play",
-        26,
-        0
-      ],
-      [
-        "play",
-        27,
-        0
-      ],
-      [
-        "play",
-        10,
+        24,
+        0,
         0
       ]
     ],
-    "score": [
-      61,
-      70
-    ]
+    "winner": 0
   },
   {
-    "feature": "echo",
-    "moves": [
+    "slot": 1,
+    "immediate": [
+      66,
+      76
+    ],
+    "final": [
+      66,
+      82
+    ],
+    "singers": [
       [
-        "play",
-        22,
-        18
+        "owl",
+        12
       ],
       [
-        "play",
-        27,
-        0
+        "duck",
+        2
       ],
       [
-        "play",
-        26,
-        0
+        "raven",
+        4
       ],
       [
-        "play",
-        28,
-        0
+        "duck",
+        2
       ],
       [
-        "pass"
+        "raven",
+        4
       ]
     ],
-    "respond": true,
-    "score": [
-      63,
-      70
-    ]
-  },
-  {
-    "feature": "band",
     "moves": [
       [
         "play",
-        4,
-        0
-      ],
-      [
-        "play",
-        11,
-        0
+        24,
+        0,
+        1
       ],
       [
         "pass"
       ],
       [
         "play",
-        8,
-        0
+        0,
+        16
+      ]
+    ],
+    "winner": 1
+  },
+  {
+    "slot": 2,
+    "immediate": [
+      62,
+      76
+    ],
+    "final": [
+      62,
+      96
+    ],
+    "singers": [
+      [
+        "owl",
+        12
+      ],
+      [
+        "raven",
+        4
+      ],
+      [
+        "raven",
+        4
+      ]
+    ],
+    "moves": [
+      [
+        "play",
+        24,
+        0,
+        2
       ],
       [
         "pass"
       ],
       [
         "play",
-        21,
+        24,
         0
-      ],
+      ]
+    ],
+    "winner": 1
+  },
+  {
+    "slot": 3,
+    "immediate": [
+      54,
+      76
+    ],
+    "final": [
+      54,
+      82
+    ],
+    "singers": [
+      [
+        "owl",
+        12
+      ]
+    ],
+    "moves": [
       [
         "play",
-        20,
-        0
+        24,
+        0,
+        3
       ],
       [
         "pass"
-      ],
-      [
-        "play",
-        17,
-        0
       ],
       [
         "play",
         16,
         0
-      ],
-      [
-        "play",
-        23,
-        0
-      ],
-      [
-        "play",
-        26,
-        0
-      ],
-      [
-        "play",
-        20,
-        0
-      ],
-      [
-        "pass"
-      ],
-      [
-        "play",
-        27,
-        0
-      ],
-      [
-        "play",
-        6,
-        0
-      ],
-      [
-        "play",
-        29,
-        0
-      ],
-      [
-        "pass"
-      ],
-      [
-        "play",
-        22,
-        0
-      ],
-      [
-        "play",
-        22,
-        0
-      ],
-      [
-        "play",
-        33,
-        0
       ]
     ],
-    "score": [
-      36,
-      70
-    ]
+    "winner": 1
   }
 ]

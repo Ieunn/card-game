@@ -88,5 +88,72 @@
     "headset",
     "photo",
     "call"
+  ],
+  "openingAct": [
+    "mole",
+    "panda",
+    "gecko",
+    "wool"
+  ],
+  "bigBand": [
+    "walrus",
+    "ram",
+    "ray",
+    "owl"
+  ],
+  "popBand": [
+    "flamingo",
+    "kit",
+    "fawn",
+    "corgi"
+  ],
+  "jazzBand": [
+    "koala",
+    "giraffe",
+    "hippo",
+    "chameleon"
+  ],
+  "waveBand": [
+    "jelly",
+    "squid",
+    "shrimp",
+    "whale"
+  ],
+  "rockBand": [
+    "boar",
+    "badger",
+    "bison",
+    "dragon"
+  ],
+  "luckySleeves": [
+    "taxi",
+    "dice",
+    "fever",
+    "switcheroo"
+  ],
+  "nightSleeves": [
+    "flash",
+    "bag",
+    "tonic",
+    "fireworks"
+  ],
+  "liveSleeves": [
+    "present",
+    "starfall",
+    "tambourine",
+    "curtaincall"
+  ],
+  "loudSleeves": [
+    "crate",
+    "stereo",
+    "amp",
+    "dive"
+  ],
+  "festivalLooks": ["player_sun","flame_sun","tofu_sun","nova_sun"],
+  "nightLooks": [
+    "player_night",
+    "flame_night",
+    "tofu_night",
+    "nova_night"
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "tickets": 10,
+  "packs": {
+    "night": {
+      "price": 4,
+      "accent": "#ac87f0",
+      "type": "outfit",
+      "art": {
+        "summer": "player_night",
+        "sun": "flame_night",
+        "dj": "tofu_night",
+        "snow": "nova_night"
+      }
+    },
+    "festival": {
+      "price": 4,
+      "accent": "#ffbc40",
+      "type": "outfit",
+      "art": {
+        "summer": "player_sun",
+        "sun": "flame_sun",
+        "dj": "tofu_sun",
+        "snow": "nova_sun"
+      }
+    },
+    "mint": {
+      "price": 2,
+      "accent": "#74f6dc",
+      "type": "sleeve",
+      "art": {
+        "cover": "jelly"
+      }
+    }
+  }
+}

@@ -16,7 +16,14 @@ async function pack(name, ids) {
   }
 }
 (async () => {
-  for (const [name,ids] of Object.entries(sheets)) await pack(name,ids);
+  const wanted = process.argv.slice(2);
+  for (const [name,ids] of Object.entries(sheets)) {
+    if (wanted.length === 0 || wanted.includes(name)) await pack(name,ids);
+  }
+  for (const key of ['tourLead','tourLogo']) {
+    if (wanted.length === 0 || wanted.includes(key)) await pack(key);
+  }
+  if (wanted.length) return;
   for (const bg of ['stage','cover']) await pack(bg);
   await require('node:fs/promises').copyFile(path.join(root,'Art/logo.png'),path.join(dest,'logo.png'));
 })().catch(e => { console.error(e.message); process.exitCode = 1; });

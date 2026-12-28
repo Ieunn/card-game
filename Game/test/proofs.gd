@@ -1,71 +1,52 @@
 extends SceneTree
 
-const Catalog=preload("res://content/catalog.gd")
-const Show=preload("res://core/show.gd")
-var errors:=0
-var verified:=0
+const Store = preload("res://content/json_store.gd")
+const Catalog = preload("res://content/catalog.gd")
+const Show = preload("res://core/show.gd")
+var errors := 0
+var checked := 0
 
 
-func check(ok:bool,context:String) -> void:
-	verified+=1
+func check(ok: bool, label: String) -> void:
+	checked += 1
 	if not ok:
-		errors+=1
-		printerr("Mismatch: ",context)
+		printerr("FAILED ", label)
+		errors += 1
 
 
-func verify_actions(s,actions:Array) -> void:
-	for m in actions:
-		if s.table.side==1 and not s.table.opening:
-			check(s.plan()==m,"rival at step "+str(s.moves.size()))
-		if not s.act(m):
-			check(false,"illegal action "+str(m))
-			return
-
-
-func follow(states:Array,actions:Array,context:String) -> int:
-	var idx:=0
-	for move in actions:
-		var found:=false
-		for pair in states[idx].actions:
-			if pair[0]==move:
-				idx=pair[1]
-				found=true
-				break
-		check(found,context+" "+str(move))
-		if move[0]=="pass": break
-	return idx
+func read(path: String):
+	return Store.normalize(JSON.parse_string(FileAccess.get_file_as_string(path)))
 
 
 func _init() -> void:
-	var db:=Catalog.new()
-	var base:=ProjectSettings.globalize_path("res://../Report").simplify_path()
-	var nights=Catalog.normalize(JSON.parse_string(FileAccess.get_file_as_string("res://data/feature.json")))
-	var variants=Catalog.normalize(JSON.parse_string(FileAccess.get_file_as_string(base.path_join("branches.json"))))
-	var graph=Catalog.normalize(JSON.parse_string(FileAccess.get_file_as_string(base.path_join("turn.json"))))
-	if graph==null or variants==null:
-		quit(1)
-		return
-	check(graph.signature==db.signature,"report data")
-	for id in nights:
-		var t:Dictionary=nights[id]
-		var s:=Show.new(db,t)
-		verify_actions(s,t.moves)
-		check(s.table.winner>=0,"show "+id)
-		print(id," ",s.history[t.start].hearts," -> ",s.table.hearts)
-		if id=="echo":
-			var cut:=follow(graph.states,t.moves.slice(t.start),"comeback")
-			check(graph.states[cut].score==[60,68] and s.table.hearts==[73,68],"survive and win")
-	for v in variants:
-		var t:Dictionary=nights[v.feature]
-		var s:=Show.new(db,t)
-		check(s.restore(t,t.start),"restore")
-		verify_actions(s,v.moves)
-		if v.get("respond",false):
-			while s.table.side==1 and s.table.winner<0 and s.moves.size()<150:
-				if not s.act(s.plan()): break
-		check(s.table.hearts==v.score and s.table.winner==1,"alternative "+str(v.score))
-		if v.feature=="echo":
-			var idx:=follow(graph.states,v.moves,"comparison")
-			check(graph.states[idx].score==v.score,"same outcome "+str(v.score))
-	if errors==0: print("PASS recordings / ",verified," checks")
-	quit(int(errors>0))
+	var db := Catalog.new()
+	var base := ProjectSettings.globalize_path("res://../Report").simplify_path()
+	var list: Dictionary = read("res://data/feature.json")
+	var board: Dictionary = read(base.path_join("turn.json"))
+	var branches: Array = read(base.path_join("branches.json"))
+	check(board.signature == db.signature, "report version")
+	for name in list:
+		var recording: Dictionary = list[name]
+		check(Show.valid_header(db, recording), "valid header " + name)
+		var g := Show.new(db, recording)
+		for move in recording.moves:
+			check(g.plan() == move, "recorded line " + name)
+			check(g.act(move), "legal recording " + name)
+		check(g.table.winner == 0 and g.history[recording.start].side == 0, "comeback " + name)
+	var sample: Dictionary = list[board.feature]
+	for branch in branches:
+		var s := Show.new(db, sample)
+		check(s.restore(sample, board.at), "restore")
+		check(s.table.hearts == board.hearts, "starting hearts")
+		var first := true
+		for action in branch.moves:
+			if not first:
+				check(s.plan() == action, "same continuation")
+			check(s.act(action), "legal action")
+			if first:
+				check(s.table.hearts == branch.immediate, "immediate score")
+			first = false
+		check(s.table.hearts == branch.final and s.table.winner == branch.winner, "result")
+	if errors == 0:
+		print("PASS recordings ", checked, " checks")
+	quit(int(errors > 0))

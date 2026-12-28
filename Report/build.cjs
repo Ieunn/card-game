@@ -1,67 +1,42 @@
-// Bundle a portable, local-only playtest from the shipped assets and Godot's turn tree.
-const fs = require('node:fs')
-const path = require('node:path')
-const sharp = require('sharp')
-const root = path.join(__dirname, '..')
-const file = (...v) => path.join(root, ...v)
-const read = (...v) => fs.readFileSync(file(...v), 'utf8')
-const report = name => read('Report',name)
-const game = name => JSON.parse(read('Game','data',name+'.json'))
-const asset = (buf,mime='image/webp') => 'data:'+mime+';base64,'+buf.toString('base64')
-const font = name => asset(fs.readFileSync(file('Game','assets','fonts',name+'.ttf')),'font/ttf')
-const art = (key,ext='webp') => sharp(file('Game','assets','art',key+'.'+ext))
-const check = (v,what) => { if(!v) throw Error(what) }
+// Build a standalone offline sheet with four actual table previews.
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..");
+const load = name => fs.readFileSync(path.join(__dirname, name), "utf8");
+const read = name => JSON.parse(load(name));
+const game = name => read("../Game/data/" + name + ".json");
+const blob = name => fs.readFileSync(path.join(__dirname, name)).toString("base64");
+const image = file => "data:image/webp;base64," + blob(file);
+const art = id => image("../Game/assets/art/" + id + ".webp");
+const frames = ["win", "peak", "fork", "opening"];
 
-async function render() {
-  if(process.argv.includes('--frames')){
-    const pics={fork:'alt63',opening:'take0_hand39',peak:'take1_solo',win:'take1_finish'}
-    for(const [name,src] of Object.entries(pics)){
-      await sharp(file('lab','shots',src+'.png')).webp({quality:92}).toFile(file('Report','Frames',name+'.webp'))
+async function build() {
+  if (process.argv.includes("--frames")) {
+    const sharp = require("sharp");
+    for (let i = 0; i < frames.length; i++) {
+      await sharp(path.join(root, "lab/shots/slot" + i + ".png")).webp({ quality: 90 })
+        .toFile(path.join(__dirname, "Frames", frames[i] + ".webp"));
     }
   }
-  const db=game('cards'), words=game('zh_CN'), rules=game('show'), turns=JSON.parse(report('turn.json'))
-  const shows=game('feature'), evidence=JSON.parse(report('evidence.json'))
-  const data={evidence,turns,sets:game('sets'),leads:rules.leads,images:{},cards:{},names:{},goal:rules.goal}
-  check(shows.echo.signature===turns.signature,'The turn belongs to a different edition')
-  check(turns.states[0].score.join('/')==='41/58','Opening mismatch')
-  const todo=[0], seen=new Set()
-  while(todo.length){
-    const idx=todo.pop()
-    if(seen.has(idx)) continue
-    seen.add(idx)
-    const t=turns.states[idx]
-    check(t && (t.end || t.actions.length),'Missing branch '+idx)
-    for(const [,next] of t.actions) todo.push(next)
+  const stats = read("evidence.json");
+  const lines = read("branches.json"), board = read("turn.json");
+  if (stats.signature !== board.signature || board.signature !== game("feature")[board.feature].signature)
+    throw Error("Rules and report are from different builds");
+  const words = game("zh_CN"), cards = game("cards"), rules = game("show");
+  const decks = {}, labels = {};
+  for (const id of Object.keys(cards)) labels[id] = words["card." + id];
+  for (const [key, set] of Object.entries(game("sets"))) {
+    const curve = new Array(rules.maximum + 1).fill(0);
+    for (const id of set.cards) curve[cards[id].cost]++;
+    decks[key] = { title: words["set." + key], lead: words[set.lead], genre: words["genre." + rules.leads[set.lead].genre],
+      cover: art(cards[set.cover].art), curve };
   }
-  check(seen.size===turns.states.length,'Unreachable branches')
-  for(const [id,info] of Object.entries({...db,...rules.leads})){
-    const text=words['act.'+id].replace(/\{(\w+?)\}/g,(_,key)=>{
-      const [,param,index]=key.match(/^([a-z_]+)([0-9]*)$/)
-      const n=info.effects[Number(index||1)-1][param]
-      check(Number.isInteger(n),'Missing number '+id)
-      return words.digits[n]||String(n)
-    })
-    data.names[id]=words['card.'+id]||words[id]
-    data.cards[id]={cost:info.cost,value:info.value||0,text,color:'#'+(info.accent||'ffe432')}
-    if(!db[id]) data.leads[id].title=words['skill.'+id]
-    data.images[id]=asset(await art(info.art||info.portrait).resize(328,328).webp({quality:90}).toBuffer())
-  }
-  for(const [id,deck] of Object.entries(data.sets)) deck.title=words['set.'+id]
-  const images={
-    logo: asset(await art('logo','png').resize(320).webp({quality:93}).toBuffer()),
-    stage:asset(await art('stage').resize(1620).webp({quality:82}).toBuffer())
-  }
-  const css=report('layout.css').replace('@@FACE@@',()=>font('SmileySans-Oblique'))
-        .replace('@@NUM@@',()=>font('BarlowCondensed-BlackItalic')).replace('@@STAGE@@',()=>images.stage)
-  const licenses=['smiley','barlowcondensed'].map(f=>read('Legal',f+'-license.txt')).join('\n').replaceAll('-->', '-- >')
-  let page=report('page.html').replace('@@CSS@@',()=>css).replace('@@LOGO@@',()=>images.logo)
-          .replace('@@LICENSE@@',()=>licenses).replace('@@DATA@@',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
-          .replace('@@JS@@',()=>report('read.js'))
-  for(const f of ['fork','opening','peak','win']){
-    page=page.replace('@@'+f+'@@',()=>asset(fs.readFileSync(file('Report','Frames',f+'.webp'))))
-  }
-  check(!page.includes('@@'),'Missing substitution')
-  fs.writeFileSync(file('试玩复盘.html'),page)
-  console.log('Offline review',seen.size,'positions,',Buffer.byteLength(page),'bytes')
+  const data = JSON.stringify({ stats, board, lines, decks, labels, logo: art("tourLogo"),
+    pictures: frames.map(n => image("Frames/" + n + ".webp")) }).replace(/</g,"\\u003c");
+  const css = load("layout.css").replace("/* SCORE */", blob("../Game/assets/fonts/BarlowCondensed-BlackItalic.ttf"));
+  const html = load("page.html").replace("/* PRINT */", () => css)
+    .replace("/* PLAYER */", () => load("read.js")).replace("/* DATA */", () => data);
+  fs.writeFileSync(path.join(root, "试玩复盘.html"), html);
+  console.log("Report", html.length, "characters");
 }
-render().catch(e=>{console.error(e);process.exitCode=1})
+build().catch(e => { console.error(e.message); process.exitCode = 1; });

@@ -1,381 +1,120 @@
-(() => {
-'use strict'
-const data = JSON.parse(document.getElementById('data').textContent)
-const {cards, names, sets, leads, turns, evidence, goal} = data
-const $ = id => document.getElementById(id)
-const el = (tag, cls, text) => {
-  const view = document.createElement(tag)
-  if (cls) view.className = cls
-  if (text !== undefined) view.textContent = text
-  return view
+"use strict";
+const $ = id => document.getElementById(id);
+const { board, lines, stats, labels, decks, pictures, logo } = JSON.parse($("data").textContent);
+const pct = v => (v * 100).toFixed(1) + "%";
+const keys = Object.keys(decks);
+const samples = stats.games / keys.length * 2;
+const each = samples / keys.length;
+function add(parent, tag, value) {
+  const child = document.createElement(tag);
+  if (value !== undefined) child.textContent = value;
+  parent.append(child);
+  return child;
 }
-const btn = (cls, text, fn) => {
-  const b = el('button',cls,text)
-  b.type = 'button'
-  b.addEventListener('click',fn)
-  return b
+const positions = ["最左边", "老牛和大声之间", "大声和乌龙之间", "最右边"];
+const endings = [
+  "老牛连唱两次，恰好用完拍子。每次都能多拿七颗心，霜姐当场翻盘。",
+  "大声两次带上乌龙。交麦后，阿酷用混音让老牛唱了一次。",
+  "乌龙左边是正在唱的教授，没能再请他开唱。交麦后，阿酷点了教授。",
+  "教授的右手边空着。阿酷接过麦，请老牛唱完最后一句。"
+];
+$("brand").src = logo;
+function seat(index) {
+  const branch = lines[index];
+  $("table").src = pictures[index];
+  $("table").alt = "教授站在" + positions[index] + "，拖动时的舞台";
+  Array.from($("places").children).forEach((e, i) => e.setAttribute("aria-pressed", String(i === index)));
+  $("caption").textContent = branch.winner === 0 ? "霜姐唱到终场" : "交麦时的比分";
+  $("score").replaceChildren();
+  add($("score"), "b", branch.immediate[0]);
+  add($("score"), "span", " – ");
+  add($("score"), "em", branch.immediate[1]);
+  $("gain").textContent = "这次收下 " + (branch.immediate[0] - board.hearts[0]) + " 颗心";
+  const points = {};
+  for (const [id, n] of branch.singers) points[id] = (points[id] || 0) + n;
+  $("sequence").replaceChildren();
+  for (const [id, n] of Object.entries(points)) add($("sequence"), "span", labels[id] + " +" + n);
+  $("follow").textContent = endings[index] + (branch.winner === 0 ? "" : "最终比分 " + branch.final.join(" 比 ") + "。");
 }
-function art(id){
-  const im = el('img')
-  im.src = data.images[id]
-  im.alt = ''
-  im.draggable = false
-  return im
+positions.forEach((label, i) => {
+  const b = add($("places"), "button", label);
+  b.addEventListener("click", () => seat(i));
+});
+seat(1);
+$("source").textContent = "两边用相同难度的电脑，每组牌用同一个种子各打一次先手和后手。点表格里的一格，看左边这套牌对上方这套牌的胜率。";
+for (const [value, label] of [
+  [stats.games.toLocaleString("zh-CN"), "模拟对局"],
+  [pct(stats.first), "先手胜率"],
+  [pct(stats.behind15), "曾落后至少 15 颗心的赢家"],
+  [stats.peak, "单回合最高得分的中位数"]
+]) {
+  const box = add($("stats"), "div");
+  add(box, "b", value);
+  add(box, "small", label);
 }
-const fmt = v => v.toLocaleString('zh-CN')
-const percent = (v,n) => (100*v/n).toFixed(1)+'%'
-const board = $('board')
-const trail = [turns.root]
-const current = () => turns.states[trail.at(-1)]
-const table = () => current().end ? turns.states[trail.at(-2)] : current()
-const last = document.createElement('div')
-let selected = null
-let timer
-function tell(text){
-  $('status').textContent = text
+const head = $("versus").createTHead().insertRow();
+const body = $("versus").createTBody();
+add(head, "th", "牌组");
+for (const k of keys) add(head, "th", decks[k].title).scope = "col";
+function pick(i, j) {
+  const current = keys[i], opposite = keys[j], info = decks[current];
+  const data = stats.decks[current], matched = data["vs_" + opposite];
+  Array.from(head.cells).forEach((th, n) => th.classList.toggle("on", n === j + 1));
+  Array.from(body.rows).forEach((tr, row) => {
+    tr.cells[0].classList.toggle("on", row === i);
+    for (let n = 1; n < tr.cells.length; n++) tr.cells[n].setAttribute("aria-selected", String(row === i && n === j + 1));
+  });
+  $("art").src = info.cover;
+  $("genre").textContent = info.lead + "的" + info.genre + "乐队";
+  $("duet").textContent = info.title + " 对 " + decks[opposite].title;
+  $("rate").textContent = pct(matched);
+  $("trend").textContent = "这套牌总胜率 " + pct(data.victory) + "。平均每局从手里打出 " + data.expensive.toFixed(1) + " 张四拍以上的牌，点唱对手留下的乐手 " + data.borrowed.toFixed(1) + " 次。";
+  $("curve").replaceChildren();
+  info.curve.forEach((count, cost) => {
+    const bar = add($("curve"), "div");
+    add(bar, "span", count);
+    const block = add(bar, "i");
+    block.style.height = (2 + count * 5.4) + "px";
+    block.style.background = cost >= 4 ? "var(--sun)" : "var(--mint)";
+    add(bar, "small", cost + "拍");
+  });
 }
-function missed(elm,text) {
-  clearTimeout(timer)
-  last.remove()
-  last.className='callout'
-  last.textContent=text
-  elm.append(last)
-  tell(text)
-  timer=setTimeout(()=>last.remove(),1100)
-}
-function stamp(id,cost,value){
-  const a = [names[id],cost+'拍']
-  if (value) a.push(value+'颗心')
-  return a.concat(cards[id].text.replace(/\n/g,'')).join('，')
-}
-function face(arr, zone, play, off=false) {
-  const [uid,id,cost,value] = arr
-  const d = cards[id]
-  const card = play ? btn('card','',play) : el('div','card')
-  card.dataset.id=id
-  card.dataset.uid=String(uid)
-  card.classList.add(value ? 'person' : 'single', zone)
-  card.setAttribute('aria-label',stamp(id,cost,value))
-  card.style.setProperty('--a',d.color)
-  if (off) card.classList.add('unpaid')
-  const print=el('span','print')
-  print.append(art(id))
-  const c=el('span','chip numbers',cost)
-  if (cost<d.cost) c.classList.add('deal')
-  card.append(print,c,el('span','label',names[id]),el('span','copy',d.text))
-  if (value) {
-    const badge=el('span','badge numbers')
-    badge.append(el('b','',value))
-    card.append(badge)
-  }
-  return card
-}
-function fresh(){
-  trail.length=1
-  paint()
-}
-function previous(){
-  if (selected===null && trail.length>1) trail.pop()
-  paint()
-}
-function step(action){
-  if (!action) return
-  trail.push(action[1])
-  paint(true)
-}
-function playOptions(uid){
-  const t=current()
-  const choices=n=>t.actions.filter(([[op,v]])=>op==='play'&&v===n)
-  let out=choices(uid)
-  if (!out.length && uid){
-    // The resolver merges equivalent copies in hand.
-    const card=t.hand.find(c=>c[0]===uid)
-    if (card){
-      for(const [key,id,cost,value] of t.hand){
-        if(id===card[1] && cost===card[2] && value===card[3] && key!==uid){
-          out=choices(key)
-          if (out.length) break
-        }
-      }
+keys.forEach((name, i) => {
+  const tr = body.insertRow();
+  add(tr, "th", decks[name].title).scope = "row";
+  keys.forEach((rival, j) => {
+    const td = tr.insertCell();
+    const value = stats.decks[name]["vs_" + rival];
+    const button = add(td, "button", pct(value));
+    const base = value > .5 ? "61,223,180" : "245,71,118";
+    button.style.background = i === j ? "#30253b" : "rgba(" + base + "," + (.08 + Math.min(.51, Math.abs(value - .5) * 1.85)) + ")";
+    button.setAttribute("aria-label", decks[name].title + "对" + decks[rival].title + "的胜率 " + pct(value));
+    button.addEventListener("click", () => pick(i,j));
+  });
+});
+pick(keys.indexOf("late"),keys.indexOf("rush"));
+$("note").textContent = "每对不同预组交手 " + each + " 局。同套牌对打时双方都计入，因此对角线为 50%。这些是这版电脑的表现，真人对局可能不同。";
+
+const control = stats.control;
+if (control) {
+  $("comparison").hidden = false;
+  $("method").textContent = "从同一边看，八套牌原本的平均胜率是 " + pct(control.original) +
+    "。保留主唱，只把这边的每张牌随机换成同拍数的乐手或同拍数的唱片，平均胜率变为 " + pct(control.replaced) + "。";
+  for (const k of keys) {
+    const info = control.decks[k];
+    const row = add($("contrast"), "div");
+    const img = add(row, "img");
+    img.alt = "";
+    img.src = decks[k].cover;
+    add(row, "strong", decks[k].title);
+    const bars = add(row, "div");
+    for (const [value, label] of [[info.original, "原牌组"], [info.replaced, "随机替换后"]]) {
+      const line = add(bars, "div");
+      add(line, "i").style.width = (100 * value) + "%";
+      const rate = add(line, "span", pct(value));
+      rate.setAttribute("aria-label", label + "胜率 " + pct(value));
     }
   }
-  return out
+  $("paired").textContent = "另打了 " + control.games.toLocaleString("zh-CN") +
+    " 局。两组的对手、随机种子和先后手安排一致。这里只统计被换牌的一边，所以原牌组胜率与上表的双边统计略有不同。";
 }
-function focusTargets(uid){
-  selected=uid
-  const on=uid!==null
-  const targets=on?playOptions(uid).map(([[,,v]])=>v):[]
-  for(const card of board.querySelectorAll('.stage .card,.hand .card')){
-    const key=Number(card.dataset.uid)
-    card.classList.toggle('selected',key===uid)
-    card.classList.toggle('target',targets.includes(key))
-  }
-  board.classList.toggle('aiming',on)
-  $('undo').disabled=!on && trail.length===1
-}
-function play(uid, b, cost){
-  const t=current()
-  if(t.end||t.offers.length) return
-  last.remove()
-  if(selected!==null) {
-    const target=playOptions(selected).find(([[,,v]])=>v===uid)
-    if(target) return step(target)
-    if(uid===selected) return focusTargets(null)
-    if(t.stage.some(c=>c[0]===uid)) return missed(b,'右边还少一位')
-    focusTargets(null)
-  }
-  const actions=playOptions(uid)
-  if(actions.length) {
-    if(actions[0][0][2]===0) return step(actions[0])
-    return focusTargets(uid)
-  }
-  if(uid===0 && t.used) return missed(b,'唱过了')
-  if(cost>t.beats) return missed(b,'还差'+(cost-t.beats)+'拍')
-  return missed(b,uid===0?'手里拿不下了':'台上还差一位')
-}
-function score(pair){
-  const bar=el('div','score')
-  for(const [i,id] of ['summer','dj'].entries()){
-    const side=el('div','side '+(i?'right':'left'))
-    const portrait=el('span','portrait')
-    portrait.append(art(id))
-    const meter=el('span','meter')
-    meter.style.setProperty('--v',Math.min(100,100*pair[i]/goal)+'%')
-    side.append(portrait,el('span','who',names[id]),el('span','heart','♥'),el('b','numbers',pair[i]),el('small','numbers','/ '+goal),meter)
-    bar.append(side)
-  }
-  return bar
-}
-function row(t,zone){
-  const arr=t[zone], n=arr.length
-  const r=el('div','row '+zone+(n>5?' packed':''))
-  r.setAttribute('role','group')
-  r.setAttribute('aria-label',zone==='stage'?'舞台':'手牌')
-  if(zone==='hand'){
-    r.style.setProperty('--w',Math.min(13.74,83.5/n-1.1)+'cqw')
-    r.style.setProperty('--gap',Math.min(1.57,84/n-parseFloat(r.style.getPropertyValue('--w')))+'cqw')
-  }
-  for(const [i,a] of arr.entries()){
-    const dist=i-(n-1)/2
-    const onTable=zone==='stage'
-    const card=face(a,onTable?'up':'down', e=>play(a[0],e.currentTarget,a[2]),a[2]>t.beats)
-    card.style.setProperty('--rot',(onTable?0:dist*8/Math.max(4,n-1))+'deg')
-    card.style.setProperty('--drop',(onTable?0:(dist*dist)*5/Math.max(16,(n-1)*(n-1)))+'cqw')
-    r.append(card)
-  }
-  return r
-}
-function controls(t){
-  const back=btn('undo','↶',previous)
-  back.id='undo'
-  back.title='撤回上一步'
-  back.setAttribute('aria-label',back.title)
-  back.disabled=trail.length===1
-  const hero=btn('hero','',e=>play(0,e.currentTarget,cards.summer.cost))
-  hero.classList.toggle('unpaid',t.used || t.beats<cards.summer.cost)
-  hero.setAttribute('aria-label',stamp('summer',cards.summer.cost,0))
-  hero.append(art('summer'),el('span','chip numbers',cards.summer.cost),el('span','label',t.used?'唱过了':leads.summer.title),
-    el('span','tip',cards.summer.text))
-  const actions=el('div','actions')
-  const beats=el('div','beats')
-  beats.append(el('span','numbers',t.beats),document.createTextNode('拍'))
-  const bars=el('span','bars')
-  for(let n=0;n<5;n++) bars.append(el('i',n<t.beats?'lit':''))
-  beats.append(bars)
-  const pass=btn('ticket pass','交麦',()=>{
-    if(selected!==null) focusTargets(null)
-    else step(current().actions.find(([[op]])=>op==='pass'))
-  })
-  actions.append(beats,pass)
-  const track=el('div','track')
-  if(t.last){
-    track.title='上一张唱片'
-    track.append(art(t.last),el('span','label',names[t.last]))
-  }
-  return [hero,actions,back,track]
-}
-function sheet(){
-  const veil=el('div','veil')
-  const box=el('div','sheet')
-  box.setAttribute('role','dialog')
-  box.setAttribute('aria-modal','true')
-  veil.append(box)
-  return [veil,box]
-}
-function choose(t) {
-  const [veil,box]=sheet()
-  box.setAttribute('aria-label','挑一张')
-  box.append(el('h2','','挑一张'))
-  const picks=el('div','offers')
-  for(const [id,cost] of t.offers){
-    const card=face([id,id,cost,cards[id].value],'offer',()=>step(t.actions.find(([[op,key]])=>op==='pick'&&key===id)))
-    picks.append(card)
-  }
-  box.append(picks,btn('link','退一步',previous))
-  return veil
-}
-function outcome(t){
-  const [veil,box]=sheet()
-  const ok=t.score[1]<goal
-  const title=ok?'麦克风回来了！':'阿酷先到'+goal+'颗心'
-  box.classList.add('ending')
-  box.setAttribute('aria-label',title)
-  const reply=el('div','reply')
-  for(const id of t.answer) {
-    const item=el('figure')
-    item.append(art(id),el('figcaption','',leads[id]?.title || names[id]))
-    reply.append(item)
-  }
-  const end=el('div','end numbers')
-  end.append(el('span','pink',t.score[0]),document.createTextNode(' – '),el('span','mint',t.score[1]))
-  const nav=el('div','reprise')
-  nav.append(btn('link','退一步',previous),btn('ticket','再试一次',fresh))
-  box.append(el('h2','',title),end,reply,nav)
-  tell(title+'。'+t.score.join('比'))
-  return veil
-}
-function paint(changed=false){
-  selected=null
-  board.classList.remove('aiming')
-  const t=current(), base=table(), body=el('div','scene')
-  body.append(score(base.score),row(base,'stage'),...controls(base),row(base,'hand'))
-  if(t.offers.length||t.end) body.inert=true
-  board.replaceChildren(body)
-  if(t.end) board.append(outcome(t))
-  else{
-    if(t.offers.length) board.append(choose(t))
-    tell(t.score.join('比')+'，还剩'+t.beats+'拍')
-  }
-  if(changed && !t.end && !matchMedia('(prefers-reduced-motion:reduce)').matches){
-    const before=turns.states[trail.at(-2)]
-    if(before.score[0]!==t.score[0]){
-      const b=el('b','gain numbers','+'+(t.score[0]-before.score[0]))
-      board.append(b)
-      b.animate([{opacity:1,transform:'translate(-50%,0) scale(.8)'},{opacity:1,transform:'translate(-50%,-15%) scale(1.05)',offset:.55},{opacity:0,transform:'translate(-50%,-75%)'}],{duration:810}).onfinish=()=>b.remove()
-    }
-    for(const zone of ['hand','stage']){
-      for(const c of body.querySelectorAll('.'+zone+' .card')){
-        if(!before[zone].some(([uid])=>uid===Number(c.dataset.uid))){
-          c.animate([{opacity:.15,scale:.8,translate:'0 10%'},{opacity:1,scale:1.04,translate:'0 -3%',offset:.68},{scale:1}],{duration:230})
-        }
-      }
-    }
-  }
-  const modal=board.querySelector('.sheet')
-  if(modal) modal.querySelector('button')?.focus({preventScroll:true})
-}
-let album='session'
-const members=Object.fromEntries(Object.entries(sets).map(([k,d])=>[k,d.lead]))
-function lineup(){
-  const rack=$('albums')
-  rack.replaceChildren()
-  for(const [id,d] of Object.entries(sets)){
-    const b=btn('album','',()=>{album=id;lineup()})
-    b.setAttribute('aria-pressed',id===album)
-    b.append(art(d.cover),el('span','',d.title))
-    rack.append(b)
-  }
-  const deck=sets[album]
-  const role=members[album]
-  const seat=el('div','seat')
-  const people=el('div','people')
-  for(const [id,v] of Object.entries(leads)){
-    const b=btn('member','',()=>{members[album]=id;lineup()})
-    b.setAttribute('aria-pressed',role===id)
-    b.setAttribute('aria-label',names[id])
-    b.title=names[id]
-    b.append(art(id))
-    people.append(b)
-  }
-  const skill=el('div','about')
-  const head=el('h2','',names[role]+'的'+leads[role].title)
-  head.append(el('span','numbers',cards[role].cost+'拍'))
-  skill.append(head, el('p','',cards[role].text.replace(/\n/g,'')))
-  seat.append(people,skill)
-  const listing=el('div','listing')
-  for(const id of [...new Set(deck.cards)].sort((a,b)=>cards[a].cost-cards[b].cost)){
-    const count=deck.cards.filter(v=>v===id).length
-    const card=face([id,id,cards[id].cost,cards[id].value],'library')
-    if (count>1) card.append(el('div','copies numbers','×'+count))
-    listing.append(card)
-  }
-  $('liner').replaceChildren(seat,listing)
-}
-function evidenceView(){
-  const e=evidence.studies
-  const s=e.live
-  const details=$('methods')
-  const p=v=>el('p','',v)
-  const compare=$('comparison')
-  for(const [title,v] of [['原有牌组',e.stock],['同费换牌',e.curve]]){
-    const r=el('div','bar')
-    const fill=el('i')
-    const v1=percent(v.left,v.n)
-    fill.style.setProperty('--v',v1)
-    r.append(el('span','',title),fill,el('b','numbers',v1))
-    compare.append(r)
-  }
-  compare.append(p('每组各打 '+fmt(e.stock.n)+' 局。换过牌的一侧少赢了 '+(e.stock.left-e.curve.left)+' 局。单牌强弱也跟着变了，这个差距里既有单张牌的影响，也有搭配的影响。'))
-  const cells=$('facts')
-  for(const [a,b] of [
-    [percent(s.stage,s.plays),'的出牌直接点了台上的乐手'],
-    [percent(s.other,s.stage),'的点唱用的是对方送上台的乐手'],
-    [percent(s.behind15,s.n),'的胜者曾在接麦时落后至少十五颗心']
-  ]){
-    const item=el('article')
-    item.append(el('b','numbers',a),p(b))
-    cells.append(item)
-  }
-  cells.after(p('双方都由老练的电脑出牌，互换先后手，共打 '+fmt(s.n)+' 局。先唱一方赢了 '+percent(s.first,s.n)+'，后唱仍然稍占优势。'))
-  const grid=(titles,rows)=>{
-    const t=el('table')
-    const line=(tag,cols)=>{
-      const r=el('tr')
-      for(const v of cols) r.append(el(tag,'',v))
-      t.append(r)
-    }
-    line('th',titles)
-    for(const a of rows) line('td',a)
-    details.append(t)
-  }
-  details.append(p('六套牌两两相遇，每一场都让四位主唱轮流上阵。点唱次数只算直接点台上的乐手，不含唱片带来的重唱。开场已经在台上的乐手不属于任何一方。'))
-  grid(['牌组','出场','场均唱片','场均点唱','胜率'],Object.entries(evidence.decks).map(([id,v])=>[sets[id].title,fmt(v.n),v.d,v.s,percent(v.wins,v.n)]))
-  grid(['主唱','出场','场均技能','胜率'],Object.entries(evidence.leads).map(([id,v])=>[names[id],fmt(v.n),v.skill,percent(v.wins,v.n)]))
-  const ids=Object.keys(leads)
-  const swap=evidence.swaps
-  details.append(p('另外取 '+fmt(swap.positions)+' 个开局，固定双方牌组、发牌、先后手和对手，只换左边的主唱。换过四位主唱，有 '+swap.changed+' 组出现不同胜者。每格各打 '+swap.leads.summer.decks.rush[1]+' 局。'))
-  grid(['牌组',...ids.map(k=>names[k])],Object.keys(sets).map(id=>[sets[id].title,...ids.map(k=>percent(...swap.leads[k].decks[id]))]))
-  details.append(p('另外几组使用乐队原配的主唱。下表给出左边一方的胜率。单步对手每次只挑当前最赚的一张牌，一种按净分差，另一种还要除以拍数。'))
-  const rows=[['casual','老练','随性'],['expert','高手','老练'],['point','老练','单步分差'],['speed','老练','单步效率']]
-  if(e.planner){
-    rows.push(['planner','高手','三步分差'])
-    details.append(p('三步分差和高手的试算设置相同。它只看这几步能拉开多少分，不考虑打完手里还剩什么、会给对方留下谁。'))
-  }
-  grid(['左边','右边','局数','左边胜率'],rows.map(([id,l,r])=>[l,r,fmt(e[id].n),percent(e[id].left,e[id].n)]))
-  details.append(p('这些结果来自电脑对局。每组都让同一副起手分别先唱和后唱，组与组之间会用到相同的种子。测试内容不包括真人偏好和自由组牌的强度上限。'))
-}
-function view(name){
-  for(const child of document.querySelectorAll('main>section')) child.hidden=child.id!==name
-  for(const b of document.querySelectorAll('nav button')) {
-    b.classList.toggle('active',b.dataset.view===name)
-    if(b.dataset.view===name) b.setAttribute('aria-current','page')
-    else b.removeAttribute('aria-current')
-  }
-  window.scrollTo(0,0)
-}
-document.addEventListener('click',e=>{
-  const link=e.target.closest('[data-view]')
-  if(link) view(link.dataset.view)
-  if(selected!==null && (e.target===board || e.target.classList.contains('scene'))) focusTargets(null)
-})
-document.addEventListener('keydown',e=>{
-  if($('desk').hidden || $('guide').open) return
-  if(e.key==='Escape' && (selected!==null||current().offers.length||current().end)) previous()
-})
-$('reset').onclick=fresh
-$('how').onclick=()=>$('guide').showModal()
-lineup()
-evidenceView()
-paint()
-view('desk')
-})()

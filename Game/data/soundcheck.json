@@ -1,0 +1,48 @@
+{
+  "band": "rush",
+  "rival": "curtain",
+  "seed": 9482,
+  "rival_script": [
+    [
+      "stage",
+      "fox"
+    ],
+    [
+      "hand",
+      "peach"
+    ],
+    [
+      "hand",
+      "star"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "hands": [
+    [
+      "fox"
+    ],
+    [
+      "peach",
+      "star"
+    ]
+  ],
+  "next": [
+    "duck",
+    "riff"
+  ],
+  "needed": [
+    10,
+    17
+  ],
+  "beats": 1,
+  "rounds": [
+    2,
+    0
+  ],
+  "pauses": [
+    1.75,
+    1.15
+  ]
+}

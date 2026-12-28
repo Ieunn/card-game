@@ -2,71 +2,55 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#170c22">
-<title>再来一首！ · 现场回放</title>
-<style>@@CSS@@</style>
-<!-- @@LICENSE@@ -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:">
+<title>再来一首！ · 巡演复盘</title>
+<style>/* PRINT */</style>
 </head>
 <body>
-<header>
-  <button class="logo" data-view="desk" aria-label="再来一首"><img src="@@LOGO@@" alt="再来一首！"></button>
-  <nav aria-label="现场回放">
-    <button data-view="desk" class="active">接这一手</button>
-    <button data-view="records">看牌组</button>
-    <button data-view="review">试玩复盘</button>
-  </nav>
-</header>
 <main>
-  <section id="desk">
-    <div class="lead"><p>阿酷还差十二颗心。能撑过这一轮吗？</p><button class="link" id="how">怎么玩</button></div>
-    <div class="venue" id="board"></div>
-    <div class="under"><button class="link" id="reset">从头再来</button><button class="link" data-view="review">看那晚的两种结局 <b>↗</b></button></div>
-    <div class="sr" id="status" aria-live="polite"></div>
-  </section>
-  <section id="records" class="paper" hidden>
-    <div class="chapter"><h1>今晚，谁来唱？</h1><p>六支乐队，四位主唱。换谁来唱都能用这副牌。</p></div>
-    <div id="albums" class="albums"></div>
-    <div id="liner"></div>
-  </section>
-  <section id="review" class="paper" hidden>
-    <div class="chapter"><h1>少拿一颗心，赢下一局</h1><p>对面离获胜只差十二颗心。我用一人一半让刺头和阿鸽一起唱，再先后点了阿鸽和泡泡。还剩最后一拍。</p></div>
-    <div class="spread">
-      <article>
-        <figure><img src="@@fork@@" alt="只留下刺头时，比分为六十三比五十八" loading="lazy"></figure>
-        <h2>小焰唱完，台上只留刺头</h2>
-        <p>我拿到 63 颗心。阿酷放上双双，台上刚好两位，双双每次能收 6 颗心。唱完再点一次，正好拿下这场。</p>
-        <strong class="numbers pink">63 – 70</strong>
-      </article>
-      <article>
-        <figure><img src="@@opening@@" alt="留下啾啾后，舞台上多了一位乐手" loading="lazy"></figure>
-        <h2>换成啾啾，台上多两位</h2>
-        <p>我只拿到 62 颗心。台上已有三位，双双拿不到加成。阿酷改唱小夜，交麦时是 60 比 68。我先点走啾啾，再让自己的双双连唱两次。</p>
-        <strong class="numbers mint">73 – 68</strong>
-      </article>
-    </div>
-    <button class="ticket" data-view="desk">回去试一手</button>
-    <div class="chapter"><h1>把慢慢留到最后</h1><p>我复制了压轴登场，让阿酷主唱。把一张暴龙和一张抢拍换成回到后台和拍立得，想试试能不能留住养大的慢慢。</p></div>
-    <div class="spread">
-      <article><figure><img src="@@peak@@" alt="阿酷手里的慢慢已经长到十三颗心" loading="lazy"></figure><h2>唱两次，再回手</h2><p>慢慢拿到 11 颗心时，我用回到后台让他再登台，最后一拍用阿酷把他带回来。对面借不到他，下轮他还会长到 13 颗心。</p></article>
-      <article><figure><img src="@@win@@" alt="吉他独奏让慢慢再唱，阿酷以七十八比五十三取胜" loading="lazy"></figure><h2>吉他独奏，收下 26 颗心</h2><p>轮到我时，慢慢已经值 13 颗心了。让他登台，再放一张吉他独奏，比分就从 52 比 53 变成了 78 比 53。</p></article>
-    </div>
-    <div class="chapter"><h1>费用不变，换一副牌</h1><p>把双方的牌组、对手水平、先后手和初始随机种子一一配对。第二遍只换左侧牌组，每个位置仍是相同费用的乐手或唱片。</p></div>
-    <div id="comparison"></div>
-    <div class="chapter"><h1>舞台到底有多共享？</h1></div>
-    <div id="facts"></div>
-    <details><summary>这些数字怎么算的？</summary><div id="methods"></div></details>
-    <button class="ticket" data-view="records">看看这六套牌</button>
-  </section>
+<header>
+  <img id="brand" alt="再来一首！" width="166" height="66">
+  <nav><a href="#moment">最后三拍</a><a href="#results">预组对局</a></nav>
+</header>
+<section id="moment">
+  <div class="title"><span>01</span><h1>还差 38 颗心，教授站哪儿？</h1></div>
+  <p>霜姐 42 比 76 落后。热身刚结束，教授只要三拍，能让右边的乐手唱两次。</p>
+  <div id="scene">
+    <figure>
+      <img alt="霜姐对阿酷，教授正在寻找站位" id="table" width="1600" height="900">
+      <div id="places" role="group" aria-label="教授的位置"></div>
+    </figure>
+    <aside aria-live="polite">
+      <div><small id="caption"></small><strong id="score"></strong></div>
+      <p id="gain"></p><div id="sequence"></div>
+      <p id="follow"></p>
+    </aside>
+  </div>
+</section>
+<section id="results">
+  <div class="title"><span>02</span><h2>八套预组，谁怕谁？</h2></div>
+  <p id="source"></p>
+  <div id="stats"></div>
+  <div class="grid">
+    <div class="matchups"><table id="versus" aria-label="按行读取各副牌的胜率"></table></div>
+    <aside id="band" aria-live="polite">
+      <div class="band"><img id="art" alt="" width="64" height="64"><div><small id="genre"></small><h3 id="duet"></h3></div></div>
+      <p id="rate"></p><p id="trend"></p><div id="curve"></div><small>每副牌按拍数分布</small>
+    </aside>
+  </div>
+  <p class="foot" id="note"></p>
+</section>
+<section id="comparison" hidden>
+  <div class="title"><span>03</span><h2>拍数相同，换掉卡牌会怎样？</h2></div>
+  <p id="method"></p>
+  <div class="legend"><b>原牌组</b><b>随机替换后</b></div>
+  <div id="contrast"></div>
+  <p class="foot" id="paired"></p>
+</section>
+<footer><span>再来一首！</span><a href="#moment">回到舞台 ↑</a></footer>
 </main>
-<dialog id="guide">
-  <h2>这五拍，轮到小满</h2>
-  <p>先收七十颗心就赢。把手里的乐手放上台，他会唱一遍，送你牌上的爱心。</p>
-  <p>双方都能点台上的乐手。花掉牌上的拍子，他会再唱一次，然后谢幕。第五位上台时，最早来的先走。</p>
-  <p>唱片用完就收起来。小满还可以点歌，从两位乐手里挑一位，少花一拍。</p><p>交麦后，看阿酷怎么接。</p>
-  <form method="dialog"><button class="ticket">好</button></form>
-</dialog>
-<script type="application/json" id="data">@@DATA@@</script>
-<script>@@JS@@</script>
+<script id="data" type="application/json">/* DATA */</script>
+<script>/* PLAYER */</script>
 </body>
 </html>

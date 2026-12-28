@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 6,
   "deck_size": 18,
   "copies": 2,
   "stage_size": 4,
@@ -7,7 +7,7 @@
   "opening": 4,
   "hand_limit": 8,
   "draw": 2,
-  "goal": 70,
+  "goal": 80,
   "maximum": 5,
   "starting_player": 0,
   "speeds": [
@@ -17,7 +17,7 @@
   ],
   "default_rival": "groove",
   "default_set": "rush",
-  "set_limit": 16,
+  "set_limit": 24,
   "leads": {
     "summer": {
       "portrait": "player",
@@ -30,6 +30,11 @@
           "n": 2,
           "less": 1
         }
+      ],
+      "genre": "pop",
+      "talents": [
+        "audition",
+        "cheer"
       ]
     },
     "sun": {
@@ -45,6 +50,11 @@
           "op": "draw",
           "n": 1
         }
+      ],
+      "genre": "jazz",
+      "talents": [
+        "swing",
+        "improv"
       ]
     },
     "dj": {
@@ -58,6 +68,11 @@
           "to": "pick",
           "n": 1
         }
+      ],
+      "genre": "electro",
+      "talents": [
+        "sample",
+        "remix"
       ]
     },
     "snow": {
@@ -70,6 +85,11 @@
           "op": "steal",
           "n": 2
         }
+      ],
+      "genre": "rock",
+      "talents": [
+        "roar",
+        "smash"
       ]
     }
   },
@@ -77,12 +97,14 @@
     "chill": {
       "portrait": "flame",
       "sets": [
-        "late",
-        "coinclub",
-        "curtain",
         "rush",
         "radio",
-        "session"
+        "curtain",
+        "late",
+        "coinclub",
+        "session",
+        "stars",
+        "guitar"
       ],
       "trials": 1,
       "depth": 1,
@@ -91,12 +113,14 @@
     "groove": {
       "portrait": "tofu",
       "sets": [
-        "session",
-        "curtain",
-        "radio",
         "rush",
+        "radio",
+        "curtain",
         "late",
-        "coinclub"
+        "coinclub",
+        "session",
+        "stars",
+        "guitar"
       ],
       "trials": 2,
       "depth": 2,
@@ -105,12 +129,14 @@
     "ace": {
       "portrait": "nova",
       "sets": [
-        "radio",
         "rush",
-        "session",
-        "coinclub",
+        "radio",
+        "curtain",
         "late",
-        "curtain"
+        "coinclub",
+        "session",
+        "stars",
+        "guitar"
       ],
       "trials": 3,
       "depth": 3,
@@ -130,5 +156,129 @@
   "bonus_draw": [
     0,
     0
-  ]
+  ],
+  "solo_round": 4,
+  "genres": {
+    "pop": "#FF78AD",
+    "jazz": "#FFCA51",
+    "electro": "#69E6FC",
+    "rock": "#FF8054"
+  },
+  "talents": {
+    "audition": {
+      "cost": 1,
+      "portrait": "player",
+      "art": "ticket",
+      "sound": "keys",
+      "effects": [
+        {
+          "op": "choose",
+          "n": 3,
+          "pool": "singer",
+          "less": 3
+        }
+      ]
+    },
+    "cheer": {
+      "cost": 1,
+      "portrait": "player",
+      "art": "starfall",
+      "sound": "keys",
+      "effects": [
+        {
+          "op": "boost",
+          "n": 3
+        }
+      ]
+    },
+    "swing": {
+      "cost": 2,
+      "portrait": "flame",
+      "art": "fireworks",
+      "sound": "guitar",
+      "effects": [
+        {
+          "op": "gain",
+          "n": 8
+        },
+        {
+          "op": "draw",
+          "n": 1
+        }
+      ]
+    },
+    "improv": {
+      "cost": 2,
+      "portrait": "flame",
+      "art": "keys",
+      "sound": "guitar",
+      "effects": [
+        {
+          "op": "spin",
+          "n": 2
+        }
+      ]
+    },
+    "sample": {
+      "cost": 1,
+      "portrait": "tofu",
+      "art": "headset",
+      "sound": "vinyl",
+      "effects": [
+        {
+          "op": "bounce",
+          "n": 2,
+          "to": "pick"
+        }
+      ],
+      "target": "stage"
+    },
+    "remix": {
+      "cost": 2,
+      "portrait": "tofu",
+      "art": "riff",
+      "sound": "vinyl",
+      "effects": [
+        {
+          "op": "echo",
+          "to": "pick"
+        }
+      ],
+      "target": "stage"
+    },
+    "roar": {
+      "cost": 2,
+      "portrait": "nova",
+      "art": "drum",
+      "sound": "brass",
+      "effects": [
+        {
+          "op": "steal",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "n": 2
+        }
+      ],
+      "target": "opposing"
+    },
+    "smash": {
+      "cost": 2,
+      "portrait": "nova",
+      "art": "curtain",
+      "sound": "brass",
+      "effects": [
+        {
+          "op": "cash",
+          "to": "pick"
+        },
+        {
+          "op": "draw",
+          "n": 1
+        }
+      ],
+      "target": "stage"
+    }
+  }
 }

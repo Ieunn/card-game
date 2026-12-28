@@ -1,84 +1,118 @@
-"""Build a portable archive from the exported game and its JSON tables."""
-from argparse import ArgumentParser
+"""Create portable Windows and editable source ZIPs. Server identities have their own release path."""
+
+import argparse
+import hashlib
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
 import shutil
+from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT / 'Game'
-WIN = ROOT / 'Win'
-NAME = '再来一首'
-PROGRAM = NAME + '！.exe'
+GAME = ROOT / "Game"
+WIN = ROOT / "Win"
+NAME = "再来一首"
+PROGRAM = NAME + "！.exe"
+CLIENT_TABLES = (
+    "cards.json",
+    "sets.json",
+    "show.json",
+    "zh_CN.json",
+    "en.json",
+    "shop.json",
+    "mix.json",
+    "tempo.json",
+    "soundcheck.json",
+    "online.json",
+    "tour.crt",
+)
+PRIVATE = {".key", ".pem", ".pfx", ".p12", ".dat", ".gz", ".bak", ".tmp"}
 
 
 def common():
-    for path in ('改牌.md', '开始前.txt'):
-        yield ROOT / path
-    yield from sorted((ROOT / 'Legal').glob('*.txt'))
-    report = ROOT / '试玩复盘.html'
-    if report.is_file():
-        yield report
-
-
-def pack(name, files):
-    dest = ROOT / f'{NAME}-{name}.zip'
-    with ZipFile(dest, 'w', compression=ZIP_DEFLATED, compresslevel=6) as z:
-        for source, target in files:
-            if source.is_file():
-                z.write(source, str(NAME + '/' + target.as_posix()))
-    with ZipFile(dest, 'r') as z:
-        error = z.testzip()
-        if error is not None:
-            raise ValueError('Unreadable file: '+error)
-        print(dest.name, len(z.namelist()), 'files,', dest.stat().st_size, 'bytes')
+    yield ROOT / "开始前.txt", Path("开始前.txt")
+    for path in sorted((ROOT / "Legal").glob("*.txt")):
+        yield path, path.relative_to(ROOT)
 
 
 def windows():
-    if not (WIN / PROGRAM).exists():
-        raise FileNotFoundError('Export the Windows Desktop preset first')
     yield WIN / PROGRAM, Path(PROGRAM)
-    config = sorted(p for p in (GAME / 'data').glob('*.json') if p.stem != 'feature')
-    for src in [*config, *common()]:
-        rel = src.relative_to(GAME if GAME in src.parents else ROOT)
-        dest = WIN / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        # Release copies are built from source. Personal tables in Win/data
-        # survive rebuilding the ZIP.
-        if not dest.exists() or rel.parts[0] != 'data':
-            shutil.copyfile(src, dest)
-        yield src, rel
+    for name in CLIENT_TABLES:
+        yield GAME / "data" / name, Path("data") / name
+    yield from common()
 
 
 def source():
-    documents = list(common()) + [ROOT / 'README.md']
-    for file in documents:
-        yield file, file.relative_to(ROOT)
-    for file in sorted(GAME.rglob('*')):
-        rel = file.relative_to(ROOT)
-        if not file.is_file() or any(p in ('.godot','bin','obj','__pycache__') for p in rel.parts):
-            continue
-        if file.name.startswith('pilot.') or file.name.endswith(('.tmp','.bak')):
-            continue
-        yield file, rel
-    for stem in ['Tools/release.py','Tools/pack.cjs','Tools/check.py','Tools/measure.py','Art/原画记录.md','Art/唱片原画.md','Art/atlas.json']:
-        file = ROOT / stem
-        if not file.exists():
-            raise FileNotFoundError(file)
-        yield file, file.relative_to(ROOT)
-    for file in sorted((ROOT / 'Art').glob('*.png')):
-        yield file, file.relative_to(ROOT)
-    evidence = ROOT / 'Report'
-    if evidence.exists():
-        for file in sorted(evidence.rglob('*')):
-            if file.is_file() and not any(p in ('.godot', '__pycache__') for p in file.relative_to(evidence).parts):
-                yield file, file.relative_to(ROOT)
+    yield from common()
+    for name in ["改牌.md", "README.md", "试玩复盘.html", ".gitattributes", ".gitignore"]:
+        yield ROOT / name, Path(name)
+    for directory in ["Game", "Tools", "Art", "Report", "Server"]:
+        for path in sorted((ROOT / directory).rglob("*")):
+            target = path.relative_to(ROOT)
+            if not path.is_file() or set(target.parts) & {
+                ".godot",
+                "__pycache__",
+                "bin",
+                "obj",
+                "node_modules",
+            }:
+                continue
+            if path.name.startswith("pilot.") or path.suffix in {".pyc", ".tmp", ".bak"}:
+                continue
+            yield path, target
 
 
-if __name__ == '__main__':
-    cli = ArgumentParser()
-    cli.add_argument('target', choices=['source','windows','all'], default='all', nargs='?')
-    target = cli.parse_args().target
-    if target in ('all','windows'):
-        pack('Windows', windows())
-    if target in ('all','source'):
-        pack('Godot源码',source())
+def protect(path, rel):
+    if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+        raise ValueError(f"Missing or invalid input {rel}")
+    if rel.suffix.lower() in PRIVATE or "Private" in rel.parts or "session.json" in rel.parts:
+        raise ValueError(f"Private material is not publishable: {rel}")
+    if path.stat().st_size <= 3_000_000:
+        raw = path.read_bytes()
+        if b"-----BEGIN " in raw and b"PRIVATE KEY-----" in raw and rel.suffix != ".py":
+            raise ValueError(f"Private key in {rel}")
+
+
+def pack(label, entries):
+    dest = ROOT / f"{NAME}-{label}.zip"
+    with ZipFile(dest, "w", compression=ZIP_DEFLATED, compresslevel=6) as z:
+        for src, target in entries:
+            protect(src, target)
+            z.write(src, NAME + "/" + target.as_posix())
+    with ZipFile(dest) as z:
+        damaged = z.testzip()
+        if damaged is not None or len(z.namelist()) != len(set(z.namelist())):
+            raise ValueError(f"Broken ZIP {damaged}")
+        if label == "Windows":
+            assert len(z.namelist()) == len(list(windows()))
+            assert all("/server/" not in p.lower() and "/test/" not in p.lower() for p in z.namelist())
+        print(dest.name, len(z.namelist()), "files", dest.stat().st_size, "bytes")
+    with dest.open("rb") as stream:
+        print(hashlib.file_digest(stream, "sha256").hexdigest())
+
+
+def stage(folder, refresh=False):
+    for src, target in windows():
+        protect(src, target)
+        dest = folder / target
+        if src.resolve() == dest.resolve():
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not refresh and target.parts[0] == "data" and dest.exists():
+            if dest.read_bytes() != src.read_bytes():
+                print("Preserved existing configuration", dest)
+            continue
+        shutil.copyfile(src, dest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", choices=["source", "windows", "all", "stage"], default="all", nargs="?")
+    parser.add_argument(
+        "--refresh-data", action="store_true", help="Refresh the local Win/data tables to match the build"
+    )
+    options = parser.parse_args()
+    if options.target in ("all", "windows", "stage"):
+        stage(WIN, options.refresh_data)
+    if options.target in ("all", "windows"):
+        pack("Windows", windows())
+    if options.target in ("all", "source"):
+        pack("Godot源码", source())

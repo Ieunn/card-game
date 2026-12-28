@@ -1,77 +1,187 @@
-"""Run the engine, input replay checks and a paired smoke league in an isolated profile."""
+"""Run automated tests and optionally export and start the Windows build."""
+
 import argparse
 import json
 import os
 from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
+import sys
 
-ROOT=Path(__file__).resolve().parents[1]
-GAME=ROOT/'Game'
+from rack import GAME, ROOT, FLAGS, add_args, host, read_log, sandbox, write
+from release import PROGRAM, WIN, stage
 
 
-def run(args, env, expected=''):
-    args=[str(a) for a in args]
-    print(' '.join(args),flush=True)
-    proc=subprocess.run(args, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                        encoding='utf-8',errors='replace',timeout=900,
-                        creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-    log=proc.stdout
-    if proc.returncode or 'ERROR:' in log or 'FAILED ' in log or expected not in log:
-        position=max(log.find('ERROR:'),0)
-        raise RuntimeError(log[position:position+1300]+'\n'+log[-1500:])
-    print(log[-440:],flush=True)
-    return log
+def environment(folder):
+    folder.mkdir(exist_ok=True, parents=True)
+    target = str(folder)
+    return dict(
+        os.environ,
+        APPDATA=target,
+        LOCALAPPDATA=target,
+        XDG_DATA_HOME=target,
+        XDG_CACHE_HOME=target,
+        XDG_CONFIG_HOME=target,
+        DOTNET_CLI_HOME=target,
+    )
+
+
+def run(args, env, expected="", timeout=900, cwd=ROOT):
+    proc = subprocess.run(
+        list(map(str, args)),
+        cwd=cwd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf8",
+        errors="replace",
+        timeout=timeout,
+        creationflags=FLAGS,
+    )
+    output = proc.stdout
+    if proc.returncode or "ERROR:" in output or "FAILED " in output or expected not in output:
+        start = max(output.find("ERROR:") - 30, 0)
+        raise RuntimeError(
+            f"{args[0]} exited {proc.returncode}, expected {expected}\n"
+            + output[start : start + 700]
+            + "\n"
+            + output[-680:]
+        )
+    print(
+        "\n".join(
+            line
+            for line in output.splitlines()
+            if line.startswith(("PASS", "EDGES", "ARENA", "Encore ", "PERFORMANCE"))
+        ),
+        flush=True,
+    )
+    return output
 
 
 def inventory():
-    def read(name): return json.loads((GAME/'data'/f'{name}.json').read_text('utf-8'))
-    roles=read('show')['leads'].values()
-    images=[d['art'] for d in read('cards').values()]+[v['portrait'] for v in roles]+['stage','cover']
-    for key in images:
-        if not (GAME / 'assets' / 'art' / f'{key}.webp').is_file():
+    def table(name):
+        return json.loads(read_log(GAME / "data" / f"{name}.json"))
+
+    names = [d["art"] for d in table("cards").values()]
+    names.extend(lead["portrait"] for lead in table("show")["leads"].values())
+    names += ["stage", "tourLead", "tourLogo"]
+    for bundle in table("shop")["packs"].values():
+        names.extend(bundle["art"].values())
+    for key in names:
+        if not (GAME / "assets/art" / f"{key}.webp").is_file():
             raise FileNotFoundError(key)
-    for key in read('mix')['clips']:
-        if not (GAME / 'assets' / 'sound' / f'{key}.ogg').is_file():
+    for key in table("mix")["clips"]:
+        if not (GAME / "assets/sound" / f"{key}.ogg").is_file():
             raise FileNotFoundError(key)
-    if read('en').keys()!=read('zh_CN').keys():
-        raise ValueError('Translation keys do not match')
-    print('MEDIA OK', len(images), 'images',len(read('mix')['clips']),'clips')
+    if table("en").keys() != table("zh_CN").keys():
+        raise ValueError("Translation keys do not match")
+    print("PASS inventory", len(set(names)), "images", len(table("mix")["clips"]), "audio clips")
 
 
-def main():
-    cli=argparse.ArgumentParser()
-    cli.add_argument('godot',nargs='?',default='godot',help='Godot 4.8 executable')
-    cli.add_argument('--games',type=int,default=288,help='additional games, rounded up to an even number')
-    cli.add_argument('--export',action='store_true')
-    opts=cli.parse_args()
+def project(opts):
     inventory()
-    cmd=[opts.godot,'--headless','--path',GAME]
-    with TemporaryDirectory(prefix='show-test-') as temp:
-        env=dict(os.environ)
-        env.update(APPDATA=temp,LOCALAPPDATA=temp,XDG_DATA_HOME=temp,XDG_CACHE_HOME=temp)
-        run(cmd+['--import'],env)
-        for name,phrase in [('suite','PASS rules'),('proofs','PASS recordings'),('roundtrip','PASS interface')]:
-            args=['--fixed-fps','25','--quit-after','32000','--script',f'res://test/{name}.gd']
-            run(cmd+args+(['--','release'] if name=='suite' else []),env,phrase)
-        if opts.games>0:
-            run(cmd+['--script','res://test/edge.gd','--',2],env,'EDGES 48 shows, 0 stuck')
-            n=(opts.games+1)//2
-            table=Path(temp)/'paired.jsonl'
-            run(cmd+['--script','res://test/arena.gd','--',n,14976,'groove','groove','leads',table],env,f'ARENA {2*n} games')
-            games=[json.loads(row) for row in table.read_text(encoding='utf8').splitlines()]
-            if len(games)!=n*2 or any(g['limit'] or g['w'] not in (0,1) or g['first']!=i%2 for i,g in enumerate(games)):
-                raise ValueError('Unfinished pair or effect limit reached')
-            print('PASS paired simulations',len(games))
+    cmd = [opts.engine, "--headless", "--path", GAME]
+    with sandbox() as folder:
+        env = environment(folder / "profile")
+        run(cmd + ["--import"], env)
+        for name, phrase, extra in (
+            ("suite", "PASS rules", ["release"]),
+            ("proofs", "PASS recordings", []),
+            ("protocol", "PASS protocol", []),
+            ("lettering", "PASS typography", []),
+            ("visual", "PASS collection", []),
+            ("roundtrip", "PASS input", []),
+            ("roundtrip", "PASS input", ["en"]),
+            ("offline", "PASS offline", []),
+            ("stills", "PASS placements", []),
+            ("edge", "0 stuck", ["3"]),
+        ):
+            print("Running", name, *extra, flush=True)
+            run(cmd + ["--fixed-fps", "30", "--script", f"res://test/{name}.gd", "--", *extra], env, phrase)
+        for index in range(len(json.loads(read_log(GAME / "data/feature.json")))):
+            run(
+                cmd + ["--fixed-fps", "30", "--script", "res://test/capture.gd", "--", index],
+                env,
+                "PERFORMANCE",
+            )
+        if opts.games:
+            for mode in ("base", "mix"):
+                n = max(1, (opts.games + 3) // 4)
+                output = folder / f"{mode}.jsonl"
+                run(
+                    cmd
+                    + ["--script", "res://test/arena.gd", "--", n, 14976, "groove", "groove", mode, output],
+                    env,
+                    f"ARENA {2*n} games",
+                )
+                games = [json.loads(row) for row in read_log(output).splitlines()]
+                if len(games) != n * 2 or any(
+                    g["limit"] or g["w"] not in (0, 1) or g["first"] != i % 2 for i, g in enumerate(games)
+                ):
+                    raise ValueError("Incomplete pair or effect limit reached")
+        network = [sys.executable, ROOT / "Tools/network.py", opts.engine]
+        if opts.remote:
+            network += ["--remote", opts.remote]
+        elif opts.tls:
+            network += ["--tls", opts.tls]
+        run(network, env, "PASS network")
     if opts.export:
-        out=ROOT/'Win'
-        out.mkdir(exist_ok=True)
-        dest=out/'再来一首！.exe'
-        run(cmd+['--export-release','Windows Desktop',dest],os.environ.copy())
-        if not dest.exists() or dest.stat().st_size<1_000_000:
-            raise RuntimeError('Missing Windows build')
-        print('WINDOWS',dest,dest.stat().st_size)
+        WIN.mkdir(exist_ok=True)
+        target = WIN / PROGRAM
+        log = run(cmd + ["--export-release", "Windows Desktop", target], os.environ.copy())
+        if any(p in log for p in ("res://test/", "res://server/")):
+            raise ValueError("Test or server code was exported")
+        if not target.exists() or target.stat().st_size < 1_000_000:
+            raise RuntimeError("Missing Windows executable")
+        print("PASS export", target, target.stat().st_size)
 
 
-if __name__=='__main__':
-    main()
+def packaged(opts):
+    with sandbox() as temp:
+        folder = temp / "package"
+        env = environment(temp / "profile")
+        stage(folder)
+        config = folder / "data/online.json"
+        with host(opts, temp) as loopback:
+            write(config, json.loads(read_log(loopback)))
+            path = folder / PROGRAM
+            base = [path, "--verbose", "--headless"]
+            run(
+                base + ["--max-fps", "36", "--quit-after", "320"],
+                env,
+                "Encore gateway ready",
+                timeout=90,
+                cwd=folder,
+            )
+            user = temp / "profile" / "OneMoreSongMixtape"
+            primary = (user / "tour.json").read_bytes()
+            run(
+                base + ["--max-fps", "36", "--quit-after", "288", "--", "--profile", "2"],
+                env,
+                "Encore gateway ready",
+                timeout=90,
+                cwd=folder,
+            )
+            if not (user / "tour-2.json").exists() or (user / "tour.json").read_bytes() != primary:
+                raise RuntimeError("Two local players must have independent saves")
+            print("PASS independent profiles")
+            run(
+                base + ["--fixed-fps", "15", "--quit-after", "4000", "--", "--demo"],
+                env,
+                "Encore demo complete",
+                timeout=120,
+                cwd=folder,
+            )
+            print("PASS package")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    add_args(parser)
+    parser.add_argument("--games", type=int, default=128)
+    parser.add_argument("--export", action="store_true")
+    parser.add_argument("--package-only", action="store_true")
+    args = parser.parse_args()
+    if not args.package_only:
+        project(args)
+    if args.package_only or args.export and sys.platform == "win32":
+        packaged(args)

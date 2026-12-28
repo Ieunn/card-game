@@ -1,5 +1,10 @@
 /lab/
 /Win/
+/Private/
+*.key
+*.tar.gz
+*.pem
+*.pfx
 /Preview/
 /Audio/
 *.zip

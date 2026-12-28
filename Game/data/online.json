@@ -1,0 +1,17 @@
+{
+  "transport": "websocket",
+  "provider": "guest",
+  "endpoint": "wss://118.89.134.118:18443/concert",
+  "trust": "tour.crt",
+  "server_name": "tour.test",
+  "timeout_seconds": 8,
+  "retry_seconds": [
+    1,
+    2,
+    4,
+    7,
+    12,
+    20
+  ],
+  "pulse_seconds": 6
+}

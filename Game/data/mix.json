@@ -1,13 +1,12 @@
 {
   "bed": 0,
-  "menu": "city",
-  "shows": [
-    "city",
-    "heat"
+  "playlist": [
+    "rock",
+    "jazz"
   ],
   "clips": {
-    "city": -2,
-    "heat": -2,
+    "jazz": -4,
+    "rock": -5.5,
     "drum": -7,
     "guitar": -5,
     "vinyl": -10,
@@ -29,7 +28,7 @@
     "deal": -3
   },
   "bpm": {
-    "city": 108,
-    "heat": 120
+    "jazz": 103,
+    "rock": 119
   }
 }

@@ -1,0 +1,34 @@
+[Unit]
+Description=One More Song dedicated match server
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=90
+StartLimitBurst=6
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=encore
+WorkingDirectory=/opt/encore
+Environment=HOME=/var/lib/encore
+LoadCredential=private.key:/etc/encore/private.key
+ExecStart=/opt/encore/start.sh
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=true
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
