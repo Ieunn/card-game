@@ -1,6 +1,7 @@
 extends "res://ui/ink.gd"
 
 const REVEAL := .37
+const TURN := .24
 
 var desk
 var flashes := []
@@ -52,9 +53,15 @@ func burst(c:Vector2, col: Color, large:bool=false) -> void:
 		confetti.append({"p":c,"v":vel*(1.95 if large else 1.0),"size":dice.randf_range(6,13),"c":color,"age":0.0,"life":dice.randf_range(1.2,2.0) if large else .51,"spin":dice.randf_range(-11,11),"shape":i%5})
 
 
-func coin(at:Vector2, hit:bool, invited:Array) -> void:
-	coins.append({"p":at,"hit":hit,"age":0.0,"invited":invited})
-	desk.app.sound.fx("token",0)
+func coin(at:Vector2, event:Dictionary, invited:Array) -> float:
+	var turned:bool = event.get("lucky",false)
+	var lag := TURN if turned else REVEAL
+	if turned and not coins.is_empty() and coins[-1].hold:
+		at = coins.pop_back().p
+	coins.append({"p":at,"hit":event.hit,"age":0.0,"invited":invited,
+		"hold":event.get("hold",false),"turned":turned,"lag":lag})
+	desk.app.sound.fx("token",0,1.32 if turned else 1.0)
+	return lag
 
 
 func tick(dt:float) -> void:
@@ -76,12 +83,12 @@ func tick(dt:float) -> void:
 	for o in coins.duplicate():
 		var old:float = o.age
 		o.age += dt
-		if old < REVEAL and o.age >= REVEAL:
+		if old < o.lag and o.age >= o.lag and not o.hold:
 			desk.coin_landed(o.hit,o.invited)
 			desk.app.sound.fx("beat",0,1.35 if o.hit else .65)
 			if o.hit:
 				burst(o.p,GOLD)
-		if o.age>.74:
+		if not o.hold and o.age>o.lag+.36:
 			coins.erase(o)
 	queue_redraw()
 
@@ -128,18 +135,19 @@ func _draw() -> void:
 		if u<.70:
 			line_text(str(f.n),Rect2(pos.x-22,pos.y-29,44,55),34,DARK if f.side else PAPER,NUM)
 	for c in coins:
-		var spin:float = clampf(c.age/.40,0,1)
-		var px:Vector2 = c.p-Vector2(0,0 if still else sin(spin*PI)*76)
-		var sx := 1.0 if still else .12+.88*absf(cos(spin*PI*4))
+		var spin:float = clampf(c.age/c.lag,0,1)
+		var px:Vector2 = c.p-Vector2(0,0 if still else sin(spin*PI)*(43 if c.turned else 76))
+		var angle := PI*(1.0+spin if c.turned else spin*(4 if c.hit else 5))
+		var sx := 1.0 if still else .12+.88*absf(cos(angle))
 		draw_set_transform(px,0,Vector2(sx,1))
-		var face:bool = c.hit if spin >= .90 else cos(spin*PI*4)>=0
+		var face:bool = c.hit if spin>=1.0 else c.turned==false if still else cos(angle)>=0
 		var col := GOLD if face else FAINT
 		draw_circle(Vector2(0,5),52,DARK,true,-1,true)
 		draw_circle(Vector2.ZERO,48,col,true,-1,true)
 		draw_arc(Vector2.ZERO,40,0,TAU,40,DARK,3,true)
 		pict("star" if face else "close",Vector2.ZERO,35,DARK)
 		draw_set_transform(Vector2.ZERO)
-		if c.age>.38:
+		if c.age>=c.lag:
 			line_text(desk.db.say("heads" if c.hit else "tails"),Rect2(px.x-77,px.y+42,154,50),29,PAPER,FACE,HORIZONTAL_ALIGNMENT_CENTER,8)
 	for p in confetti:
 		var t:float = p.age

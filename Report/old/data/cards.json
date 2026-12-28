@@ -1,0 +1,248 @@
+{
+  "star": {
+    "art": "star",
+    "pool": "house",
+    "accent": "ffe82b",
+    "sound": "guitar",
+    "effects": [
+      {
+        "op": "join",
+        "who": "left"
+      }
+    ]
+  },
+  "shark": {
+    "art": "shark",
+    "pool": "house",
+    "accent": "ff7741",
+    "sound": "drum",
+    "effects": [
+      {
+        "op": "join",
+        "who": "right"
+      }
+    ]
+  },
+  "mix": {
+    "art": "mix",
+    "pool": "house",
+    "accent": "b39aff",
+    "sound": "vinyl",
+    "effects": [
+      {
+        "op": "guest",
+        "pool": "guest",
+        "offer": 3
+      }
+    ]
+  },
+  "cherry": {
+    "art": "cherry",
+    "pool": "house",
+    "accent": "ff72ad",
+    "sound": "harmonic",
+    "effects": [
+      {
+        "op": "bonus",
+        "n": 2
+      }
+    ]
+  },
+  "howl": {
+    "art": "howl",
+    "pool": "house",
+    "accent": "62edc6",
+    "sound": "drum",
+    "effects": [
+      {
+        "op": "join",
+        "who": "random",
+        "n": 1
+      }
+    ]
+  },
+  "peach": {
+    "art": "peach",
+    "pool": "house",
+    "accent": "ff906a",
+    "sound": "bass",
+    "effects": [
+      {
+        "op": "steal",
+        "n": 1
+      }
+    ]
+  },
+  "frog": {
+    "art": "frog",
+    "pool": "house",
+    "accent": "87edb6",
+    "sound": "harmonic",
+    "effects": [
+      {
+        "op": "join",
+        "who": "far"
+      }
+    ]
+  },
+  "bird": {
+    "art": "bird",
+    "pool": "house",
+    "accent": "ffe946",
+    "sound": "keys",
+    "effects": [
+      {
+        "op": "echo"
+      }
+    ]
+  },
+  "mochi": {
+    "art": "mochi",
+    "pool": "house",
+    "accent": "ff8dbc",
+    "sound": "guitar",
+    "effects": [
+      {
+        "op": "hand",
+        "who": "random"
+      }
+    ]
+  },
+  "jazz": {
+    "art": "jazz",
+    "pool": "house",
+    "accent": "ffe944",
+    "sound": "brass",
+    "effects": [
+      {
+        "op": "join",
+        "who": "pick"
+      }
+    ]
+  },
+  "bandit": {
+    "art": "bandit",
+    "pool": "house",
+    "accent": "ff874b",
+    "sound": "vinyl",
+    "effects": [
+      {
+        "op": "guest",
+        "pool": "guest",
+        "offer": 1
+      }
+    ]
+  },
+  "bubble": {
+    "art": "bubble",
+    "pool": "house",
+    "accent": "ff9bc0",
+    "sound": "keys",
+    "effects": [
+      {
+        "op": "bonus",
+        "n": 3,
+        "when": "behind"
+      }
+    ]
+  },
+  "dots": {
+    "art": "dots",
+    "pool": "house",
+    "accent": "819dff",
+    "sound": "drum",
+    "effects": [
+      {
+        "op": "bonus",
+        "chance": 0.5,
+        "n": 4
+      }
+    ]
+  },
+  "punk": {
+    "art": "punk",
+    "pool": "house",
+    "accent": "ffea38",
+    "sound": "guitar",
+    "effects": [
+      {
+        "op": "bonus",
+        "n": 3,
+        "when": "edge"
+      }
+    ]
+  },
+  "eight": {
+    "art": "eight",
+    "pool": "house",
+    "accent": "ff9251",
+    "sound": "drum",
+    "effects": [
+      {
+        "op": "join",
+        "who": "all",
+        "chance": 0.5
+      }
+    ]
+  },
+  "duck": {
+    "art": "duck",
+    "pool": "house",
+    "accent": "b3f64e",
+    "sound": "brass",
+    "effects": [
+      {
+        "op": "join",
+        "who": "both"
+      }
+    ]
+  },
+  "queen": {
+    "art": "queen",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "harmonic",
+    "effects": [
+      {
+        "op": "bonus",
+        "n": 2
+      }
+    ]
+  },
+  "rex": {
+    "art": "rex",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "guitar",
+    "effects": [
+      {
+        "op": "keep"
+      }
+    ]
+  },
+  "puff": {
+    "art": "puff",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "brass",
+    "effects": [
+      {
+        "op": "join",
+        "who": "random",
+        "n": 2
+      }
+    ]
+  },
+  "fuzz": {
+    "art": "fuzz",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "vinyl",
+    "effects": [
+      {
+        "op": "hand",
+        "who": "pick"
+      }
+    ]
+  }
+}

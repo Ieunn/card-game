@@ -26,7 +26,7 @@ func setup(board, request:Dictionary, act:bool) -> void:
 		add_child(c)
 		c.setup(desk.db,offer.options[i],"offer",i,296 if n<=3 else 257)
 		c.place(Vector2(800+(i-(n-1)*.5)*minf(345,1420.0/n),460), (i-(n-1)*.5)*3.0)
-		c.partner = desk.show.table.stage[desk.show.song.seat]
+		c.partner = desk.show.song.lead
 		c.localize()
 		cards.append(c)
 		if can_pick:

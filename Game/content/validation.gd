@@ -1,19 +1,25 @@
 extends RefCounted
 
-const OPS := ["join", "guest", "hand", "echo", "bonus", "steal", "keep"]
+const OPS := ["join", "guest", "hand", "echo", "bonus", "steal", "support", "bank"]
+const FAMILIES := ["duet","guest","crowd","coin"]
 const TARGETS := ["left", "right", "both", "far", "random", "pick", "all"]
-const CONDITIONS := ["always", "behind", "edge", "middle", "ahead", "tied"]
+const CONDITIONS := ["always", "behind", "edge", "middle", "ahead", "tied", "duet", "alone", "full"]
 
 
 static func check(spec: Dictionary, cards: Dictionary, words: Dictionary) -> Array:
 	var errors := []
-	if not spec.has_all(["seats", "hand", "goal", "first_show", "applause", "rivals", "starting_player", "encore", "default_rival", "autoplay", "speeds", "schema","ai"]):
+	if not spec.has_all(["seats", "hand", "rounds", "first_show", "applause", "rivals", "starting_player", "alternate", "retry_songs", "opening_supports", "second_supports", "default_rival", "autoplay", "speeds", "schema","ai"]):
 		return ["show.json: required key missing"]
-	for k in ["goal", "applause", "hand", "seats"]:
+	for k in ["rounds", "applause", "hand", "seats"]:
 		if not spec[k] is int or spec[k] < 1:
 			return ["show.json: " + k]
-	if spec.schema != 1 or spec.goal>999:
-		return ["show.json: schema or goal"]
+	if not spec.alternate is bool or not spec.retry_songs is int or spec.retry_songs<1:
+		return ["show.json: alternate or retry_songs"]
+	if spec.schema != 2 or spec.rounds>32:
+		return ["show.json: schema or rounds"]
+	for key in ["opening_supports","second_supports"]:
+		if not spec[key] is int or spec[key]<0 or spec[key]>5:
+			return ["show.json: "+key]
 	if not spec.speeds is Array or spec.speeds.is_empty():
 		return ["show.json: speeds"]
 	for speed in spec.speeds:
@@ -21,9 +27,14 @@ static func check(spec: Dictionary, cards: Dictionary, words: Dictionary) -> Arr
 			return ["show.json: speeds"]
 	if not spec.ai is Dictionary or not spec.ai.get("value") is Dictionary:
 		return ["show.json: ai"]
-	for k in ["win","sweep","future","wobble"]:
+	for k in ["win","hold","opening","closing","store","wobble"]:
 		if not _numeric(spec.ai.get(k)):
 			return ["show.json: ai." + k]
+	if not spec.ai.get("appeal",{}) is Dictionary:
+		return ["show.json: ai.appeal"]
+	for family in spec.ai.get("appeal",{}):
+		if family not in FAMILIES or not _numeric(spec.ai.appeal[family]):
+			return ["show.json: ai.appeal." + family]
 	for op in OPS:
 		if not _numeric(spec.ai.value.get(op)):
 			return ["show.json: ai.value." + op]
@@ -33,16 +44,24 @@ static func check(spec: Dictionary, cards: Dictionary, words: Dictionary) -> Arr
 		return ["show.json: rivals"]
 	for k in spec.rivals:
 		var r = spec.rivals[k]
-		if not r is Dictionary or not r.has_all(["portrait","trials","noise","leave","taste","favor"]):
+		if not r is Dictionary or not r.has_all(["portrait","trials","noise","leave","build","style","favor"]):
 			return ["show.json: rivals." + k]
 		if not r.trials is int or r.trials < 1 or r.trials > 100:
 			return ["show.json: trials"]
-		if not _asset_key(r.portrait) or r.taste not in OPS:
+		if not _asset_key(r.portrait) or r.style not in FAMILIES:
 			return ["show.json: rivals." + k + " portrait or taste"]
 		for lang in words:
-			if not words[lang].has_all([k,"mood."+k]):
+			if not words[lang].has_all([k,"mood."+k,"motto."+k]):
 				return [lang+".json: " + k]
-		for field in ["noise","leave","favor"]:
+		if not r.get("forecasts",0) is int or r.get("forecasts",0)<0 or r.get("forecasts",0)>24 or not _numeric(r.get("flair",0)):
+			return ["show.json: rivals." + k + " forecasts or flair"]
+		if r.get("forecasts",0)>0:
+			for key in ["candidates","responses"]:
+				if not r.get(key) is int or r[key]<1 or r[key]>25:
+					return ["show.json: rivals." + k + "." + key]
+			if not _numeric(r.get("read")):
+				return ["show.json: rivals."+k+".read"]
+		for field in ["noise","leave","build","favor"]:
 			if not _numeric(r[field]):
 				return ["show.json: " + field]
 	var counts := {}
@@ -69,20 +88,25 @@ static func check(spec: Dictionary, cards: Dictionary, words: Dictionary) -> Arr
 				errors.append(lang + ".json: " + key)
 	if counts.get("house", 0) < spec.hand * 2 + spec.seats:
 		errors.append("cards.json: not enough musicians")
-	if not spec.encore is Dictionary or not spec.encore.has_all(["enabled","pool","offer"]) or not spec.encore.enabled is bool or not counts.has(spec.encore.pool) or not spec.encore.offer is int or spec.encore.offer < 1 or spec.encore.offer > 5:
-		errors.append("show.json: encore")
 	for key in cards:
 		for effect in cards[key].effects:
 			if not _valid_effect(effect, counts):
 				errors.append("cards.json: %s %s" % [key, effect])
+			elif effect.op in ["support","bank"]:
+				if cards[key].pool != "house" or cards[key].effects.size()!=1:
+					errors.append("cards.json: "+key+" needs its own house card")
+				if effect.op=="bank":
+					for lang in words:
+						if not words[lang].has_all(["act."+key+".live","act."+key+".held"]):
+							errors.append(lang+".json: "+key+" held/live")
 	var first = spec.first_show
-	if not first is Dictionary or not first.has_all(["hands","stage"]) or not first.stage is Array or not first.hands is Array or first.hands.size() != 2 or not first.hands[0] is Array or not first.hands[1] is Array:
+	if not first is Dictionary or not first.get("enabled") is bool or not first.has_all(["hands","stage"]) or not first.stage is Array or not first.hands is Array or first.hands.size() != 2 or not first.hands[0] is Array or not first.hands[1] is Array:
 		errors.append("show.json: first_show")
 	else:
 		var seen := {}
 		for group in [first.stage, first.hands[0], first.hands[1]]:
 			for key in group:
-				if not key is String or not cards.has(key) or seen.has(key):
+				if not key is String or not cards.has(key) or cards[key].pool!="house" or seen.has(key):
 					errors.append("show.json: invalid or duplicate opening card " + str(key))
 				seen[key] = true
 	return errors
@@ -92,16 +116,26 @@ static func _valid_effect(effect: Variant, counts: Dictionary) -> bool:
 	if not effect is Dictionary or effect.get("op") not in OPS or effect.get("when", "always") not in CONDITIONS:
 		return false
 	var chance = effect.get("chance", 1)
-	if not (chance is float or chance is int) or chance < 0 or chance > 1:
+	if not (chance is float or chance is int) or not _numeric(chance) or chance < 0 or chance > 1:
 		return false
 	var n = effect.get("n", 1)
-	if not n is int or n <= 0:
+	if not n is int or n <= 0 or n > 99:
+		return false
+	if effect.op in ["support","bank"] and (effect.has("chance") or effect.has("when")):
+		return false
+	if effect.get("when") in ["duet","alone","full"] and effect.op!="bonus":
 		return false
 	match effect.op:
 		"join": return effect.get("who") in TARGETS
-		"hand": return effect.get("who") in ["random", "pick"]
-		"guest": return counts.has(effect.get("pool")) and effect.get("offer") is int and effect.offer > 0 and effect.offer <= 5
-		"bonus", "steal": return effect.has("n")
+		"hand": return effect.get("who") in ["random", "pick", "all"] and effect.get("exchange",false) is bool
+		"support":
+			if effect.get("kind") not in FAMILIES:
+				return false
+			if effect.kind=="crowd":
+				return counts.has(effect.get("pool")) and effect.pool!="house" and effect.has("n")
+			return effect.has("n") and (effect.kind!="duet" or n>=2)
+		"guest": return counts.has(effect.get("pool")) and effect.pool!="house" and effect.get("offer") is int and effect.offer > 0 and effect.offer <= 5
+		"bonus", "steal", "bank": return effect.has("n")
 	return true
 
 
@@ -114,11 +148,13 @@ static func _numeric(value:Variant) -> bool:
 
 
 static func presentation(tempo:Dictionary, mix:Dictionary, cards:Dictionary) -> Array:
-	if not tempo.has_all(["intro","think","think_watch","duet","voice","coin","echo","extra","choice","decide","finale","close","anticipate"]):
+	if not tempo.has_all(["intro","think","think_watch","duet","voice","coin","echo","extra","choice","decide","finale","close","anticipate","backing","encore","opening","bow"]):
 		return ["tempo.json: required key missing"]
 	for k in tempo:
 		if not _numeric(tempo[k]) or tempo[k]<0 or tempo[k]>60:
 			return ["tempo.json: " + k]
+	if not tempo.encore is int or tempo.encore<1:
+		return ["tempo.json: encore"]
 	if not mix.has_all(["clips","menu","shows","bed"]) or not mix.clips is Dictionary or not mix.shows is Array or mix.shows.is_empty() or not _numeric(mix.bed):
 		return ["mix.json: clips, menu, shows or bed"]
 	for k in mix.clips:

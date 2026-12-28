@@ -3,6 +3,7 @@ extends "res://ui/panel.gd"
 const Card = preload("res://ui/card.gd")
 const Formation = preload("res://ui/formation.gd")
 const Score = preload("res://ui/scoreboard.gd")
+const Backstage = preload("res://ui/backstage.gd")
 const Lights = preload("res://ui/spotlights.gd")
 const Cheers = preload("res://ui/cheers.gd")
 const Pointer = preload("res://ui/pointer.gd")
@@ -14,6 +15,7 @@ var show
 var stage := []
 var hand := []
 var meter
+var backstage
 var lights
 var effects
 var pointer
@@ -47,15 +49,22 @@ func build() -> void:
 	meter = Score.new()
 	add_child(meter)
 	meter.setup(self)
+	backstage = Backstage.new()
+	add_child(backstage)
+	backstage.z_index = 39
+	backstage.setup(self)
 	effects = Cheers.new()
 	add_child(effects)
 	effects.z_index = 45
 	effects.setup(self)
-	_header()
+	header()
 
 
-func _header() -> void:
-	circle("pause_menu",Vector2(65,63),"menu","pause")
+func header() -> void:
+	for key in ["pause_menu","guide","mute"]:
+		_remove_action(key)
+	var replay:bool = gig.mode=="spotlight"
+	circle("pause_menu",Vector2(65,63),"back" if replay else "menu","back" if replay else "pause")
 	circle("guide",Vector2(1455,63),"guide","guide")
 	circle("mute",Vector2(1536,63),"silent" if app.profile.muted else "vol","unmute" if app.profile.muted else "mute")
 	for k in ["pause_menu","guide","mute"]:
@@ -73,7 +82,11 @@ func controls() -> void:
 	for k in ui_keys:
 		_remove_action(k)
 	ui_keys.clear()
-	if gig.spectating():
+	if gig.mode=="spotlight":
+		circle("pause",Vector2(86,815),"play" if gig.paused else "pause","continue" if gig.paused else "pause",65)
+		btn("speed",Rect2(1410,792,119,50),str(gig.get_speed()).trim_suffix(".0")+"×","ticket",PAPER,"",28)
+		ui_keys = ["pause","speed"]
+	elif gig.spectating():
 		btn("take",Rect2(1333,778,220,70),db.say("take"),"parade",GOLD,"play",36,-2.0)
 		circle("stepback",Vector2(65,815),"left","stepback",54)
 		circle("stepnext",Vector2(223,815),"right","stepnext",54)
@@ -107,15 +120,14 @@ func plan(index:int, slot:int) -> void:
 
 
 func localize() -> void:
-	for k in ["pause_menu","guide","mute"]:
-		_remove_action(k)
-	_header()
+	header()
 	controls()
 	for v in stage + hand:
 		v.localize()
 	if lead: lead.localize()
 	if cameo: cameo.localize()
 	if offers: offers.localize()
+	backstage.localize()
 	meter.queue_redraw()
 	queue_redraw()
 
@@ -135,12 +147,14 @@ func _card(key: String, zone: String, i:int, w:float):
 	var v := Card.new()
 	add_child(v)
 	v.setup(db,key,zone,i,w)
+	if db.savers.has(key):
+		v.savings(show.table.bank.get(key,0))
 	v.tapped.connect(pointer.tap)
 	v.entered.connect(pointer.hover)
 	return v
 
 
-func deal(initial:bool) -> void:
+func deal(initial:bool, settle:=false) -> void:
 	hide_offer()
 	reset_input()
 	vocals.clear()
@@ -157,6 +171,7 @@ func deal(initial:bool) -> void:
 		meter.lifetime = 0.0
 		effects.confetti.clear()
 	meter.reset()
+	backstage.reset()
 	var seats: Array = show.table.stage
 	var cards: Array = show.table.hands[show.table.side if gig.spectating() else 0]
 	var old := {}
@@ -175,7 +190,7 @@ func deal(initial:bool) -> void:
 		var spot := Formation.stage(i,seats.size())
 		v.place(spot)
 		v.z_index = 3
-		if not app.profile.reduced and not gig.paused:
+		if not app.profile.reduced and not gig.paused and not settle:
 			if old.has(v.key):
 				var data = old[v.key]
 				v.place(data[0],data[1])
@@ -191,12 +206,12 @@ func deal(initial:bool) -> void:
 		var spot := Formation.hand(i,cards.size())
 		v.place(spot,r)
 		v.z_index = 10+i
-		if not app.profile.reduced and not gig.paused:
+		if not app.profile.reduced and not gig.paused and not settle:
 			if old.has(v.key):
 				v.place(old[v.key][0],old[v.key][1])
 			else:
 				v.place(spot+Vector2(40,92 if initial else 145),r+8)
-	_refresh_motion(1.0 if gig.paused else 0.0)
+	_refresh_motion(1.0 if gig.paused or settle else 0.0)
 	if not initial:
 		app.sound.fx("deal",0,.97)
 	queue_redraw()
@@ -235,7 +250,7 @@ func offer(request:Dictionary, ask:bool) -> void:
 	can_answer = ask
 	reset_input()
 	lit_choice = ""
-	if request.kind in ["guest","encore"]:
+	if request.kind == "guest":
 		offers = Invitation.new()
 		add_child(offers)
 		offers.setup(self,request,ask)
@@ -270,7 +285,7 @@ func _find_actor(id:String):
 
 
 func _stage_pos(c) -> Vector2:
-	return Formation.stage(c.index,stage.size(),lead.index if lead else -1,c==lead)
+	return Formation.stage(c.index,stage.size(),lead.index if lead and not ending else -1,c==lead)
 
 
 func _pose(c, spot:Vector2, angle:float, w:float, glow:bool, active:bool, spent:bool, ready:bool, tint:Color, dt:float, muted:=false) -> void:
@@ -278,9 +293,10 @@ func _pose(c, spot:Vector2, angle:float, w:float, glow:bool, active:bool, spent:
 	c.position = c.position.lerp(spot - c.pivot_offset, t)
 	c.rotation_degrees = lerpf(c.rotation_degrees,angle,t)
 	c.scale = c.scale.lerp(Vector2.ONE*w/Card.W,t)
-	c.highlight(glow,active,spent,ready,c==lead,tint)
+	var featured:bool = c==lead or (not lead and c.role=="stage" and c.index==show.table.headliner)
+	c.highlight(glow,active,spent,ready,featured,tint)
 	var color := Color("#ccc1ce") if muted else Color.WHITE
-	if ending and c!=lead and c.key!=returning and vocals.has(c.key) and not app.profile.reduced:
+	if ending and c!=lead and c.key!=returning and (vocals.has(c.key) or c.role=="stage" and c.index==show.table.headliner) and not app.profile.reduced:
 		color.a = 0.0
 	c.modulate = c.modulate.lerp(color,t)
 
@@ -292,7 +308,8 @@ func _preview() -> Array:
 	var h:int = pointer.selected if pointer.selected >= 0 else pointer.hand_hot
 	if s < 0 or h < 0 or (pointer.anchor < 0 and pointer.selected < 0):
 		return []
-	return Preview.links(db,show.table.stage,hand[h].key,s,meter.scores[0]-meter.scores[1])
+	var side: int = show.table.side
+	return Preview.links(db,show.table.stage,hand[h].key,s,meter.scores[side]-meter.scores[1-side],show.table.hands[side])
 
 
 func _refresh_motion(dt:float) -> void:
@@ -312,8 +329,10 @@ func _refresh_motion(dt:float) -> void:
 		var width := Formation.stage_width(cast.size())
 		var active:bool = (c == playing and not ending) or (can_act and (i==pointer.anchor or (pointer.selected>=0 and pointer.stage_hot==i)))
 		var ready:bool = (can_act and pointer.selected>=0) or (pick and not offers and offer_data.options.has(c.key))
-		var bright:bool = lit.has(i) or lit_choice==c.key or can_pick(c) and pointer.stage_hot == i
-		var spent:bool = vocals.has(c.key) and c!=playing and c.key!=returning
+		var bright:bool = backstage.focus==c.key or lit.has(i) or lit_choice==c.key or can_pick(c) and pointer.stage_hot == i
+		var bow:bool = meter.record and not ending and lead and i==lead.index
+		bright = bright or bow
+		var spent:bool = not bow and vocals.has(c.key) and c!=playing and c.key!=returning and c.key!=backstage.focus
 		if c.key==returning: bright=true
 		if c.key in reserved and not pick: ready=true
 		var hovered:bool = can_act and pointer.stage_hot == i
@@ -326,12 +345,14 @@ func _refresh_motion(dt:float) -> void:
 				angle = lift*(-3.0 if i%2 else 3.0)
 				width += 10*lift
 		if ending and c.key == returning:
-			spot = Vector2(800,670) if gig.spectating() or show.table.side==0 else Vector2(1245,90)
-			width = 165
+			var mine:bool = not gig.spectating() and show.table.side==0
+			spot = Formation.hand(show.song.index,hand.size()) if mine else backstage.destination(show.song)
+			width = Formation.hand_width(hand.size()) if mine else 54.0
+			angle = Formation.fan(show.song.index,hand.size()) if mine else 10.0 if show.table.side else -10.0
 		elif ending and c!=lead and vocals.has(c.key) and not app.profile.reduced:
 			spot.y -= 124
 			width *= .60
-		c.z_index = 20 if active else 3
+		c.z_index = 35 if ending and c.key==returning else 20 if active else 3
 		c.mouse_filter = MOUSE_FILTER_STOP if pointer.idle() or can_pick(c) else MOUSE_FILTER_IGNORE
 		_pose(c,spot,angle,width,bright,active,spent,ready,GOLD if can_act or can_pick(c) else col,dt, pick and not ready)
 	for c in hand:
@@ -342,7 +363,8 @@ func _refresh_motion(dt:float) -> void:
 		var width := Formation.hand_width(hand.size(),room_for_guest)
 		var active:bool = can_act and pointer.selected==i
 		var drag:bool = active and pointer.held==i and pointer.dragging
-		var bright:bool = lit_choice == c.key or (pointer.hand_hot==i and (can_act or can_pick(c)))
+		var cue:bool = backstage.focus == c.key and not (cameo and cameo.key==c.key)
+		var bright:bool = cue or lit_choice == c.key or (pointer.hand_hot==i and (can_act or can_pick(c)))
 		var ready:bool = (can_act and pointer.anchor>=0) or (pick and not offers and offer_data.options.has(c.key))
 		if active or bright:
 			spot.y -= 46 if not active else 55
@@ -357,10 +379,10 @@ func _refresh_motion(dt:float) -> void:
 			spot = spot.clamp(Vector2(108,144),Vector2(1492,764))
 			angle = -3 if pointer.at.x<800 else 3
 		c.z_index = 32 if active or bright else 10+i
-		c.visible = not offstage.has(c.key) and not reserved.has(c.key)
+		c.visible = cue or (not offstage.has(c.key) and not reserved.has(c.key))
 		c.mouse_filter = MOUSE_FILTER_STOP if (pointer.idle() or can_pick(c)) and not drag else MOUSE_FILTER_IGNORE
 		var dim:bool = (pick and not ready) or (not can_act and not ready and (playing!=null or show.table.side==1 and not gig.spectating()))
-		_pose(c,spot,angle,width,bright and ready,active,false,ready,GOLD,dt*1.65 if drag else dt,dim)
+		_pose(c,spot,angle,width,bright and ready or cue,active,false,ready,GOLD,dt*1.65 if drag else dt,dim and not cue)
 	if cameo:
 		cameo.z_index = 31
 		cameo.mouse_filter = MOUSE_FILTER_IGNORE
@@ -376,6 +398,7 @@ func step(dt:float) -> void:
 	pulse = 0.0 if app.profile.reduced else app.sound.beat()
 	bounce = maxf(0.0,bounce-dt*3.3)
 	meter.tick(dt)
+	backstage.tick(dt)
 	lights.tick(dt)
 	effects.tick(dt)
 	_refresh_motion(dt)
@@ -389,7 +412,7 @@ func _bring_on(event:Dictionary) -> void:
 	if actor.zone in ["guest","hand"]:
 		_free_card(cameo)
 		cameo = _card(actor.id,"cameo",-1,180)
-		cameo.singing(show.table.stage,actor.slot,show.song.lead if actor.zone=="hand" else show.table.stage[show.song.seat])
+		cameo.singing(show.table.stage,actor.slot,show.song.lead)
 		cameo.place(Vector2(800,805),11)
 		if actor.zone=="hand":
 			var pos:int = show.table.hands[show.table.side].find(actor.id)
@@ -412,7 +435,7 @@ func _bring_on(event:Dictionary) -> void:
 	bounce = 1.0
 	app.sound.fx(db.cards[actor.id].sound,0,1.0)
 	effects.burst(dest+Vector2(66,-45),playing.accent)
-	if not hit_chorus and vocals.size() > stage.size() and _whole_band():
+	if not hit_chorus and not meter.finale and vocals.size() > stage.size() and _whole_band():
 		hit_chorus = true
 		meter.react(show.table.side,1.63)
 		lights.flash = 1.0
@@ -420,6 +443,35 @@ func _bring_on(event:Dictionary) -> void:
 		effects.burst(Vector2(491,493),GOLD,true)
 		effects.burst(Vector2(1114,493),MINT,true)
 		app.sound.fx("crowd",-2 if not app.profile.reduced else -4)
+
+
+func celebrate() -> void:
+	var side: int = show.table.side
+	lights.flash = 1.0
+	lights.flash_color = GOLD
+	effects.burst(Vector2(449,485),GOLD,true)
+	effects.burst(Vector2(1147,485),meter.colors[side],true)
+	if not hit_chorus: app.sound.fx("crowd",-2 if not app.profile.reduced else -4)
+	app.sound.fx("claps",-2)
+
+
+func take_bow() -> bool:
+	var side:int = show.table.side
+	if meter.record or not meter.finale or show.song.after.peak[side]<=show.table.peak[side]:
+		return false
+	playing = null
+	_free_card(cameo)
+	cameo = null
+	backstage.end_cue()
+	meter.record = true
+	var between:Vector2 = lead.center().lerp(stage[lead.index].center(),.5)
+	lights.hit(between.x,GOLD)
+	if meter.lifetime<.8 or meter.count>=2*db.tempo.encore:
+		effects.burst(Vector2(199,557),GOLD,true)
+		effects.burst(Vector2(1401,557),GOLD,true)
+		app.sound.fx("claps",-4,1.13)
+	meter.react(side,1.4)
+	return true
 
 
 func _whole_band() -> bool:
@@ -442,6 +494,7 @@ func perform(event:Dictionary,awards:Array,invited:Array) -> float:
 	var tempo: Dictionary = db.tempo
 	var length := 0.0
 	var lag := 0.0
+	var source := Vector2.ZERO
 	match event.type:
 		"duet":
 			var idx:int = event.index
@@ -465,9 +518,10 @@ func perform(event:Dictionary,awards:Array,invited:Array) -> float:
 			length = tempo.get(event.actor.zone,tempo.voice)
 			lag = .085 if playing==cameo else .0
 		"coin":
-			effects.coin(playing.center(),event.hit,invited)
-			lag = Cheers.REVEAL
+			lag = effects.coin(playing.center(),event,invited)
 			length = maxf(tempo.coin,lag+.20)
+			if event.get("lucky",false):
+				length = maxf(tempo.coin*.75,lag+.23)
 		"echo":
 			var other = _find_actor(event.other)
 			if other:
@@ -484,26 +538,36 @@ func perform(event:Dictionary,awards:Array,invited:Array) -> float:
 			length = tempo.choice
 		"invite":
 			reserved.append(event.id)
-		"keep":
-			returning = event.id
-			var c = _find_actor(event.id)
-			if c:
-				effects.note(playing.center(),c.center(),GOLD)
-				effects.burst(c.center(),GOLD)
-			app.sound.fx("deal",-1,1.12)
-			length = tempo.echo
+		"backing":
+			length = tempo.backing if event.cause not in ["coin","crowd"] else tempo.backing*.59
+			source = backstage.cue(event.id,length+.02)
+			var target := Vector2(800,329)
+			if event.cause=="coin" and playing: target = playing.center()
+			if event.cause=="duet" or event.cause=="pair":
+				target = _stage_pos(lead)
+			effects.note(source,target,GOLD)
+			effects.burst(source-Vector2(61,78),GOLD)
+			lights.hit(source.x,Color(db.cards[event.id].accent))
+			app.sound.fx("reveal",-3,1.16 if event.cause=="duet" else 1.0)
+			lag = .14
 		"points":
 			length = tempo.extra
 		"finish":
-			if event.voices >= 7: 
+			if event.voices>=7 and not meter.finale:
 				app.sound.fx("claps",-5)
-			if show.song.after.winner < 0:
+			if show.song.after.winner < 0 and gig.mode!="spotlight":
 				ending = true
+				returning = event.prize
+				for key in show.song.backup:
+					if key not in show.song.departing: offstage.erase(key)
+				app.sound.fx("flip",-4,1.07)
 				length = tempo.close
 				_free_card(cameo)
 				cameo = null
 			else:
-				length = .28
+				meter.remaining[show.table.side] = maxi(0,meter.remaining[show.table.side]-1)
+				meter.queue_redraw()
+				length = .58
 	if not awards.is_empty() and playing:
 		var value := 0
 		var stolen := false
@@ -511,27 +575,42 @@ func perform(event:Dictionary,awards:Array,invited:Array) -> float:
 			value += a.n
 			stolen = stolen or a.steal
 		var spot := Vector2(800,656) if playing==cameo else _stage_pos(playing)
+		if source!=Vector2.ZERO:
+			spot = source
 		effects.add_hearts(spot+Vector2(-81,-115),value,awards.back().hearts,show.table.side,stolen,lag)
 		length = maxf(length,lag+.47)
 	return length
 
 
+func _links() -> void:
+	for pair in pointer.route:
+		var start:int = pair[0]
+		var end:int = pair[1]
+		var direction := signi(end-start)
+		# A whole row invited by one singer shares a single dotted path.
+		for sibling in pointer.route:
+			if sibling[0]!=pair[0]: continue
+			if (sibling[1]-start)*direction>0 and (end-sibling[1])*direction>0:
+				start = sibling[1]
+		var p:Vector2 = Formation.stage(start,stage.size())
+		var q:Vector2 = Formation.stage(end,stage.size())
+		p.y += 167
+		q.y += 167
+		var depth := 14.0+12*absi(end-start-direction)
+		var count := maxi(4,roundi(absf(p.x-q.x)/44))
+		for j in range(1,count*2):
+			var t := j/(count*2.0)
+			var at := p.lerp(q,t)
+			at.y += sin(PI*t)*depth
+			if j==count:
+				pict("right" if direction==1 else "left",at,16,GOLD)
+			else:
+				draw_circle(at,3.65,GOLD,true,-1,true)
+
+
 func _draw() -> void:
 	if not pointer: return
-	for pair in pointer.route:
-		var p:Vector2 = Formation.stage(pair[0],stage.size())
-		var q:Vector2 = Formation.stage(pair[1],stage.size())
-		p.y += 163
-		q.y += 163
-		var d := 1 if p.x < q.x else -1
-		var points := PackedVector2Array()
-		for j in 26:
-			var t := j/25.0
-			var at := p.lerp(q,t)
-			at.y += sin(PI*t)*24
-			points.append(at)
-			if j%2 == 0: draw_circle(at,3.8,GOLD,true,-1,true)
-		pict("right" if d==1 else "left",points[14],16,GOLD)
+	_links()
 	if not offer_data.is_empty() and not offers and can_answer:
 		var text: String = db.say("ask."+offer_data.kind,{"name":db.name_of(offer_data.source)})
 		var box := Rect2(530,489,540,55)

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Show = preload("res://core/show.gd")
+const Song = preload("res://core/song.gd")
 const Dealer = preload("res://core/dealer.gd")
 const Targets = preload("res://core/targets.gd")
 const Catalog = preload("res://content/catalog.gd")
@@ -11,7 +12,7 @@ const Caption = preload("res://ui/live_caption.gd")
 
 var checks := 0
 var failures := 0
-var stats := {"games":0,"turns":0,"choices":0,"voices":0,"coins":0,"returns":0,"copies":0,"borrow":0}
+var stats := {"games":0,"turns":0,"choices":0,"voices":0,"coins":0,"returns":0,"copies":0,"borrow":0,"backing":0,"saves":0,"swaps":0}
 var seen := {}
 var dice := RandomNumberGenerator.new()
 var test_dir := ""
@@ -34,6 +35,7 @@ func _init() -> void:
 	var db = Catalog.new()
 	expect(db.issues.is_empty(),"base catalog")
 	moves(db)
+	combinations(db)
 	mods(db)
 	saves(db)
 	for seats in [3,4,5]:
@@ -43,7 +45,7 @@ func _init() -> void:
 			variant.rules.hand = hand
 			variant.rules.seats = seats
 			variant.rules.starting_player = (seats+hand)%2
-			variant.rules.goal = 44 if normal else 15+(seats+hand)*2
+			variant.rules.rounds = db.rules.rounds if normal else 1+(seats*4+hand)%10
 			variant.signature = variant.rules_id()
 			expect(Check.check(variant.rules,variant.cards,variant.words).is_empty(),"valid layout")
 			for j in (count if normal else 32):
@@ -84,16 +86,75 @@ func moves(db) -> void:
 		db.locale = language
 		for id in db.cards:
 			expect(not db.line(id).contains("{") and not db.line(id).is_empty(),"resolved label "+id)
+			expect(not Caption.for_stage(db,id,g.table.stage,1,"cherry").contains("{"),"live label "+id)
+		for v in [2,10]:
+			expect(not db.saved_line("nap",v).contains("{") and not db.saved_line("nap",v,true).contains("{"),"saved hearts")
 	db.locale = "zh_CN"
-	var record: Dictionary = Catalog.normalize(JSON.parse_string(FileAccess.get_file_as_string("res://data/feature.json")))
-	var replay = Show.new(db,record.seed,record.rival,record.opening)
-	expect(replay.restore(record) and replay.table.hearts==[44,41],"replay main ending")
-	expect(not replay.begin(1,1) and replay.rewind(record.start),"winner is final")
-	expect(replay.table.hearts==[11,10],"duet starting point")
-	expect(replay.perform({"index":3,"seat":1,"choices":[]}) and replay.commit(),"fork")
-	replay.autoplay()
-	expect(replay.commit() and replay.table.hearts==[18,24],"alternative ending")
-	expect(replay.restore(record) and replay.table.hearts==[44,41],"original recording preserved")
+	expect(Light.links(db,["eight","mix","cherry","dots"],"bird",0,0,["bird","koi"]).size()==3,"saved opening flip")
+	expect(Light.links(db,["eight","mix","cherry","dots"],"koi",0,0,["koi"]).is_empty(),"a lead is not in hand")
+	expect(Light.links(db,["eight","mix","cherry","dots"],"dots",0,0,["dots","koi"]).is_empty(),"no promise after another coin")
+
+
+func position(db, leads:Array, stage:Array, code:=0) -> Dictionary:
+	var board := Dealer.start(db,code,"ace")
+	board.hands[0] = leads
+	board.stage = stage
+	board.hands[1] = Dealer.pick(db.pools.house,4,dice,leads+stage)
+	return board
+
+
+func combinations(db) -> void:
+	var board := position(db,["fox","twin","host","nap"],["cherry","eight","shark","bandit"])
+	var duet = Song.new(db,board,0,0)
+	var pair: int = db.cards.fox.effects[0].n+db.cards.cherry.effects[0].n+2
+	expect(duet.done and duet.voices==2 and duet.hearts[0]==2*pair,"duet multiplies the completed song")
+	expect(duet.after.bank.get("nap")==db.savers.nap,"resting in your own hand")
+	expect(duet.after.stage[0]=="fox" and duet.after.hands[0][0]=="cherry","trade places")
+	var solo = Song.new(db,board,1,0)
+	expect("twin" not in solo.triggered and solo.hearts[0]==4,"lead does not support itself")
+	board = position(db,["nap","twin","mix","koi"],["bird","eight","dots","otter"])
+	board.bank.nap = 8
+	var finale = Song.new(db,board,0,0)
+	expect(finale.done and finale.voices==2 and finale.hearts[0]==36 and finale.after.bank.is_empty(),"copy a saved payout before the duet doubles")
+	for pattern in [[false,false],[true,false],[true,true]]:
+		var generator := RandomNumberGenerator.new()
+		var value := 0
+		for i in 200:
+			generator.seed = i
+			value = generator.state
+			if (generator.randf()<.5)==pattern[0] and (generator.randf()<.5)==pattern[1]: break
+		var t := position(db,["dots","koi","twin","cherry"],["bird","shark","nap","host"])
+		t.rng = str(value)
+		var song = Song.new(db,t,0,0)
+		var hits := 1 if pattern==[false,false] else 2
+		expect(song.coin_count==2 and song.hearts[0]==2*(2+hits*db.cards.dots.effects[0].n),"first tails is rescued")
+		expect(song.rescued==int(pattern.has(false)) and song.events.filter(func(e):return e.get("lucky",false)).size()==song.rescued,"one visible rescue")
+	board = position(db,["eight","koi","lion","host"],["cherry","star","punk","twin"])
+	var crowd = Song.new(db,board,0,0)
+	while not crowd.done:
+		crowd.choose(crowd.prompt.options[0])
+	expect(crowd.full() and "lion" in crowd.triggered and "host" in crowd.triggered,"full stage calls guests and pays host")
+	expect(crowd.guests.size()>=db.supports.lion.n,"automatic encores")
+	var guest_check := false
+	for i in 100:
+		board = position(db,["mix","nap","host","dots"],["cherry","shark","punk","koi"],i)
+		var gig = Song.new(db,board,0,0)
+		if not gig.prompt.get("options",[]).has("fuzz"): continue
+		expect(gig.choose("fuzz") and gig.prompt.kind=="hand" and gig.choose("dots"),"guest asks for a helper")
+		expect(gig.done and gig.after.hands[0][3]!="dots" and gig.after.known[0]==["cherry"],"exchanged card leaves and its replacement is private")
+		guest_check=true
+		break
+	expect(guest_check,"found an invitation")
+	board = position(db,["twin","koi","host","nap"],["cherry","shark","punk","mix"])
+	board.played = [db.rules.rounds-1,db.rules.rounds]
+	board.turn = db.rules.rounds*2-1
+	board.hearts = [0,4]
+	var tie = Song.new(db,board,0,0)
+	expect(tie.after.winner==2 and tie.hearts==[4,4],"fair draw")
+	board.turn-=1
+	board.played[1]-=1
+	board.hearts = [88,0]
+	expect(Song.new(db,board,0,0).after.winner<0,"the other side still gets an answer")
 
 
 func write_json(path: String, data: Variant) -> void:
@@ -105,7 +166,8 @@ func write_json(path: String, data: Variant) -> void:
 func mods(db) -> void:
 	var deck: Dictionary = db.cards.duplicate(true)
 	var rules: Dictionary = db.rules.duplicate(true)
-	rules.goal = 17
+	rules.rounds = 3
+	rules.first_show.hands[0][3] = "cherry"
 	rules.applause = 2
 	deck.cherry.effects = [{"op":"bonus","n":5},{"op":"bonus","n":2}]
 	write_json(test_dir+"/show.json",rules)
@@ -124,13 +186,20 @@ func mods(db) -> void:
 	expect(skin.rules_id()==base,"cosmetic edits preserve recorded hands")
 	skin.cards.cherry.effects[0].n += 1
 	expect(skin.rules_id()!=base,"gameplay edits split saves")
-	for field in ["speeds","applause","ai","rivals","first_show","default_rival","starting_player"]:
+	skin = Catalog.new()
+	skin.rules.second_supports = 1-skin.rules.second_supports
+	expect(skin.rules_id()!=base,"deal edits split saves")
+	for field in ["speeds","applause","rounds","ai","rivals","first_show","default_rival","starting_player","opening_supports","second_supports"]:
 		var invalid := rules.duplicate(true)
 		invalid[field] = null
 		expect(not Check.check(invalid,deck,db.words).is_empty(),"reject "+field)
+	for field in ["trials","candidates","forecasts","style","read","responses","flair"]:
+		var invalid := rules.duplicate(true)
+		invalid.rivals.ace[field] = "oops"
+		expect(not Check.check(invalid,deck,db.words).is_empty(),"invalid rival."+field)
 	rules.first_show.hands[0][0] = rules.first_show.hands[1][0]
 	expect(not Check.check(rules,deck,db.words).is_empty(),"duplicate opener")
-	for op in [{"op":"x"},{"op":"bonus"},{"op":"hand","who":"left"},{"op":"join","who":"both","chance":1.1},{"op":"guest","pool":"ghosts","offer":2}]:
+	for op in [{"op":"x"},{"op":"bonus"},{"op":"hand","who":"left"},{"op":"join","who":"both","chance":1.1},{"op":"guest","pool":"ghosts","offer":2},{"op":"bank","chance":0.5,"n":3},{"op":"support","kind":"coin"},{"op":"support","kind":"duet","n":1}]:
 		deck.cherry.effects=[op]
 		expect(not Check.check(db.rules,deck,db.words).is_empty(),"bad effect "+str(op))
 	expect(not Check.presentation({},db.mix,db.cards).is_empty(),"missing tempo")
@@ -151,7 +220,7 @@ func saves(db) -> void:
 	p.music = 0.25
 	p.save()
 	var other = Catalog.new()
-	other.rules.goal = 38
+	other.rules.rounds = 4
 	other.signature = other.rules_id()
 	var z = Profile.new(other,true,path)
 	expect(z.ongoing.is_empty() and z.music==0.25,"shared settings and separate matches")
@@ -215,7 +284,8 @@ func test_game(db, seed_value:int, debut:bool) -> void:
 						stats.borrow += 1
 					expect(total==event.hearts and total[1-side]>=0,"hearts agree with events")
 				"coin": stats.coins += 1
-				"keep": stats.returns += 1
+				"finish": stats.returns += 1
+				"backing": stats.backing += 1
 				"echo": stats.copies += 1
 		expect(total==s.hearts and s.voices==sung.size(),"song total")
 		expect(s.events[0].type=="duet" and s.events.back().type=="finish","complete event log")
@@ -224,22 +294,47 @@ func test_game(db, seed_value:int, debut:bool) -> void:
 		expect(show.commit() and not show.commit(),"commit once")
 		var t: Dictionary = show.table
 		expect(t.stage[b]==s.lead and t.hands[1-side]==before.hands[1-side],"only main singer stays")
-		if not s.prize.is_empty():
-			expect(t.hands[side].has(s.prize),"duet partner came back")
+		expect(t.hands[side][a]==before.stage[b] and s.prize==before.stage[b],"partner arrives in vacated slot")
+		expect(t.headliner==b and t.played[side]==before.played[side]+1 and t.turn==t.played[0]+t.played[1],"performance counters")
+		if before.headliner>=0 and before.headliner!=b:
+			expect(before.stage[before.headliner] not in t.stage,"one answering song")
+		for i in before.stage.size():
+			if i!=before.headliner and i not in s.called:
+				expect(before.stage[i]==t.stage[i],"silent card keeps its place")
+		for key in t.bank:
+			expect(db.savers.has(key) and (key in t.hands[0] or key in t.hands[1]),"only a resting card can store hearts")
+		for who in 2:
+			for key in t.known[who]:
+				expect(key in t.hands[who],"memory only contains current cards")
+		expect(t.known[side].has(s.prize),"public trade")
+		for key in s.departing:
+			expect(key not in t.known[side],"replacement is private")
+			stats.swaps+=1
+		stats.saves+=s.rescued
+		if before.turn==0 and not debut:
+			expect(before.stage.filter(func(k):return db.supports.has(k)).size()>=mini(db.rules.opening_supports,db.rules.seats),"opening choices")
+			expect(t.stage.filter(func(k):return db.supports.has(k)).size()>=db.rules.second_supports,"second player's choice")
 		expect(t.hands[0].size()==db.rules.hand and t.hands[1].size()==db.rules.hand and t.stage.size()==db.rules.seats,"full hands and stage")
 		var distinct := {}
 		for id in Dealer.active(t):
 			distinct[id]=true
 		expect(distinct.size()==n and not distinct.has(""),"distinct musicians")
 		expect(t.turn==before.turn+1 and t.hearts[side]>before.hearts[side],"turn progress")
-		expect((t.winner==side)==(t.hearts[side]>=db.rules.goal) and (t.winner>=0 or t.side==1-side),"winner and next singer")
+		if t.turn<2*db.rules.rounds:
+			expect(t.side==1-side and t.winner==-1,"all turns count")
+		else:
+			var winner := 2 if t.hearts[0]==t.hearts[1] else int(t.hearts[1]>t.hearts[0])
+			expect(t.winner==winner and t.played==[db.rules.rounds,db.rules.rounds],"both completed the set")
 		stats.turns += 1
-		if t.turn > db.rules.goal*2:
+		if t.turn > db.rules.rounds*2:
 			printerr("too many songs ",seed_value)
 			quit(2)
 			return
 	var result: Dictionary = show.table.duplicate(true)
 	var ticket: Dictionary = Catalog.normalize(JSON.parse_string(JSON.stringify(show.ticket())))
+	for side in 2:
+		var best: Dictionary = show.highlight(side)
+		expect(best.lead==result.spot[side] and best.partner!=best.lead and best.n==result.peak[side],"the right pair on the score screen")
 	var replica = Show.new(db,seed_value,"groove",debut)
 	expect(replica.restore(ticket) and replica.table==result,"replay from JSON")
 	var cut := dice.randi_range(0,history.size()-1)

@@ -7,7 +7,7 @@ const Targets = preload("res://core/targets.gd")
 # outcome is never substituted for the text on a card.
 static func for_stage(db, key: String, stage: Array, seat: int, partner: String) -> String:
 	var live := "act."+key+".live"
-	if partner != "" and db.words[db.locale].has(live):
+	if partner != "" and not db.savers.has(key) and db.words[db.locale].has(live):
 		return db.say(live,{"name":db.name_of(partner)})
 	var effects: Array = db.cards[key].effects
 	if seat >= 0 and seat < stage.size() and effects.size() == 1:

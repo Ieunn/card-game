@@ -20,7 +20,10 @@ var testing := false
 var page := 0
 var previous := ""
 var debug_seed := -1
-var feature := {}
+var features := {}
+var feature: Dictionary:
+	get:
+		return features.get(profile.rival,{})
 var exiting := false
 
 
@@ -28,12 +31,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	db = Catalog.new()
 	profile = Profile.new(db,not testing)
-	var record = Catalog.normalize(JSON.parse_string(FileAccess.get_file_as_string("res://data/feature.json")))
-	if record is Dictionary and Show.valid_ticket(db,record):
-		var recording = Show.new(db,record.seed,record.rival,record.opening)
-		if recording.restore(record) and recording.table.winner>=0 and record.get("start") is int and record.start>=0 and record.start<record.songs.size() and recording.snapshots[record.start].side==0:
-			feature = record
-			feature.round = recording.snapshots[record.start].hearts.duplicate()
+	_load_features()
 	db.locale = profile.language
 	_fit_window()
 	get_window().title = db.say("title")
@@ -44,6 +42,23 @@ func _ready() -> void:
 	sound.setup(profile,db.mix,db.folder)
 	Ink.warm(db)
 	home()
+
+
+func _load_features() -> void:
+	var reel = Catalog.normalize(JSON.parse_string(FileAccess.get_file_as_string("res://data/feature.json")))
+	if not reel is Dictionary: return
+	for key in reel:
+		var rec = reel[key]
+		if not rec is Dictionary or not Show.valid_ticket(db,rec) or rec.rival!=key:
+			continue
+		if not rec.get("start") is int or rec.start<0 or rec.start>=rec.songs.size():
+			continue
+		var show = Show.new(db,rec.seed,key,rec.opening,rec)
+		if not show.restore(rec) or show.table.winner<0: continue
+		var at:Dictionary = show.snapshots[rec.start]
+		if at.side!=0: continue
+		rec.round = at.hearts.duplicate()
+		features[key] = rec
 
 
 func _fit_window() -> void:
@@ -99,13 +114,18 @@ func home() -> void:
 func enter(mode: String, ticket: Dictionary = {}, same: bool = false, seed_override := -1) -> void:
 	var code := seed_override if seed_override >= 0 else (debug_seed if debug_seed >= 0 else int(randi()%9999999)+1)
 	var rival: String = profile.rival
-	var debut: bool = profile.debut and mode == "play"
+	var debut: bool = mode=="play" and profile.debut and db.rules.first_show.enabled
 	var protect: bool = not profile.ongoing.is_empty() and (ticket.has("start") or (gig and (gig.spectating() or not gig.autosave)))
+	var deal := {}
 	if ticket.has("seed"):
+		deal = ticket
 		code = ticket.seed
 		rival = ticket.rival
 		debut = ticket.opening
-	gig = Conductor.new(self, mode,code,rival,debut,{} if same else ticket)
+	elif mode=="play" and db.rules.alternate:
+		deal.first = profile.next_first
+		if not protect: profile.next_first = 1-profile.next_first
+	gig = Conductor.new(self,mode,code,rival,debut,{} if same else ticket,deal)
 	gig.autosave = not protect
 	replace(Desk.new())
 	screen.build()
@@ -116,7 +136,9 @@ func enter(mode: String, ticket: Dictionary = {}, same: bool = false, seed_overr
 func finish_show() -> void:
 	modal("result")
 	sound.fx("crowd",2 if gig.show.table.winner == 0 else -4)
-	if gig.show.table.winner == 0 or gig.spectating():
+	if gig.show.table.winner==2:
+		sound.fx("claps")
+	elif gig.show.table.winner == 0 or gig.spectating():
 		sound.fx("fanfare",1)
 	else:
 		sound.fx("miss")
@@ -163,6 +185,8 @@ func _process(dt: float) -> void:
 		var elapsed: float = minf(dt,.15)*gig.get_speed()
 		if not gig.paused:
 			screen.step(elapsed)
+		else:
+			screen.backstage.inspect()
 		gig.tick(elapsed)
 
 
@@ -175,11 +199,17 @@ func action(key:String) -> void:
 		"resume":
 			enter("play",profile.ongoing)
 		"again":
-			enter("watch" if gig.spectating() else "play")
+			enter("play" if gig.personal else "watch")
 		"repeat":
 			enter("play",gig.show.ticket(),true)
+		"highlight":
+			var at: int = overlay.highlight.turn
+			dismiss()
+			gig.reprise(at)
 		"rewatch":
-			enter("replay",gig.show.ticket())
+			var replay: Dictionary = gig.show.ticket()
+			replay.watching = not gig.personal
+			enter("replay",replay)
 		"record":
 			enter("replay",profile.shows[int(value)])
 		"watch":
@@ -199,17 +229,16 @@ func action(key:String) -> void:
 			enter("play",cut)
 		"retry":
 			var cut:Dictionary = gig.show.ticket()
-			var at:int = maxi(cut.songs.size()-1,0)
-			while at>0 and gig.show.snapshots[at].side!=0:
-				at-=1
-			cut.songs.resize(at)
+			var at:int = gig.show.last_player_turn(db.rules.retry_songs)
+			cut.songs.resize(maxi(0,at))
 			enter("play",cut)
 		"new_watch":
 			enter("watch")
 		"menu":
 			home()
 		"pause_menu":
-			modal("pause")
+			if gig.mode=="spotlight": gig.return_to_result()
+			else: modal("pause")
 		"pause":
 			gig.paused = not gig.paused
 			screen.controls()
@@ -285,9 +314,19 @@ func action(key:String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	# A visible tooltip otherwise consumes the first Escape in the GUI pass.
+	if event.keycode==KEY_ESCAPE and (overlay or gig):
+		get_viewport().set_input_as_handled()
+		if overlay:
+			_back()
+		elif not screen.cancel():
+			action("pause_menu")
+		return
 	if overlay or not gig or not gig.spectating() or gig.finished:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE,KEY_LEFT,KEY_RIGHT]:
+	if event.keycode in [KEY_SPACE,KEY_LEFT,KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
 		screen.key_input(event.keycode)
 
@@ -298,12 +337,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var code = event.keycode
 	if code == KEY_F11 or (code==KEY_ENTER and event.alt_pressed):
 		action("fullscreen") if overlay and overlay.kind == "settings" else _toggle_fullscreen()
-	elif code == KEY_ESCAPE:
-		if overlay:
-			_back()
-		elif gig:
-			if not screen.cancel():
-				modal("pause")
 	elif not overlay:
 		if code == KEY_M:
 			action("mute")

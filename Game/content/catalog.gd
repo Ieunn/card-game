@@ -10,6 +10,9 @@ var tempo: Dictionary
 var cards: Dictionary
 var words: Dictionary
 var pools: Dictionary
+var supports := {}
+var savers := {}
+var families := {}
 var locale := "zh_CN"
 var issues: Array = []
 var folder := ""
@@ -49,11 +52,30 @@ func _read_all(dir: String) -> void:
 	if not issues.is_empty():
 		return
 	pools.clear()
+	supports.clear()
+	savers.clear()
+	families.clear()
 	for id in cards:
 		var pool: String = cards[id].pool
 		if not pools.has(pool):
 			pools[pool] = []
 		pools[pool].append(id)
+		families[id] = []
+		for fx in cards[id].effects:
+			if fx.op == "support":
+				supports[id] = fx
+				families[id].append(fx.kind)
+			elif fx.op == "bank":
+				savers[id] = fx.n
+				families[id].append("duet")
+			elif fx.op == "guest":
+				families[id].append("guest")
+			elif fx.op in ["join","hand"]:
+				families[id].append("crowd")
+			elif fx.op in ["steal","bonus"]:
+				families[id].append("duet")
+			if fx.has("chance"):
+				families[id].append("coin")
 	signature = rules_id()
 
 
@@ -61,7 +83,7 @@ func _read_all(dir: String) -> void:
 # Mixing, artwork, translations and computer preferences can change freely.
 func rules_id() -> String:
 	var data := {}
-	for k in ["schema","hand","seats","goal","applause","starting_player","encore","first_show"]:
+	for k in ["schema","hand","seats","rounds","applause","starting_player","opening_supports","second_supports","first_show"]:
 		data[k] = rules[k]
 	var deck := []
 	for id in cards:
@@ -110,7 +132,14 @@ func number(n: int) -> String:
 func counted(key: String, n: int, data: Dictionary = {}) -> String:
 	var form := key + ".many"
 	data["n"] = number(n)
+	if n==2 and words[locale].has(key+".twice"):
+		return say(key+".twice",data)
 	return say(form if n > 1 and words[locale].has(form) else key, data)
+
+
+func saved_line(id: String, amount: int, singing := false) -> String:
+	var args := {"bank":number(amount),"n":number(savers[id])}
+	return say("act."+id+(".live" if singing else ".held"),args)
 
 
 func line(id: String) -> String:

@@ -6,6 +6,7 @@ var panel := Rect2()
 var heading := ""
 var immediate := false
 var history_y := 0.0
+var highlight := {}
 var bg := Color("#291639")
 
 
@@ -44,7 +45,11 @@ func build(type: String) -> void:
 			w = 812
 			h = 655
 			var t = app.gig.show.table
-			heading = db.say("winner",{"name":db.say("double" if t.winner==0 else t.rival)}) if app.gig.spectating() else db.say("victory" if t.winner==0 else "loss")
+			heading = db.say("winner",{"name":db.say("double" if t.winner==0 else t.rival)}) if not app.gig.personal else db.say("victory" if t.winner==0 else "loss")
+			if t.winner==2: heading = db.say("draw")
+			var who := 0 if app.gig.personal else int(t.peak[1]>t.peak[0])
+			highlight = app.gig.show.highlight(who)
+			highlight.who = db.say("you").to_lower() if app.gig.personal else db.say(t.rival if who else "double")
 		"replace":
 			h = 370
 			heading = db.say("confirm")
@@ -72,6 +77,8 @@ func build(type: String) -> void:
 				var b = btn("opponent:"+k,Rect2(800+offset*262-114,top+137,228,304),db.say(k),"profile",GOLD if k==app.profile.rival else PAPER,"",37,offset*2.0)
 				b.photo = db.rules.rivals[k].portrait
 				b.tag = db.say("mood."+k)
+				b.quote = db.say("motto."+k)
+				b.accessibility_name = " ".join([b.title,b.tag,b.quote])
 		"settings":
 			for i in 2:
 				var field: String = ["music","effects"][i]
@@ -122,11 +129,20 @@ func build(type: String) -> void:
 			circle("page:"+str(posmod(app.page-1,total)),Vector2(678,top+748),"left","prev",54)
 			circle("page:"+str(posmod(app.page+1,total)),Vector2(922,top+748),"right","next",54)
 		"result":
+			var clip = btn("highlight",Rect2(472,top+130,245,226),db.say("highlight"),"duo")
+			clip.photo = db.cards[highlight.lead].art
+			clip.partner = db.cards[highlight.partner].art
+			clip.tooltip_text = clip.title
 			btn("again",Rect2(634,top+419,332,76),db.say("again"),"parade",GOLD,"play",40,-1)
-			btn("menu",Rect2(465,top+540,190,60),db.say("menu"),"tag",DARK,"",28)
-			btn("rewatch",Rect2(670,top+540,211,60),db.say("rewatch"),"ticket",PAPER,"replay",27)
-			var alt := "retry" if app.gig.show.table.winner==1 else "repeat"
-			btn(alt,Rect2(898,top+540,238,60),db.say(alt),"ticket",PAPER,"",27)
+			if app.gig.show.table.winner==1 and db.rules.retry_songs<db.rules.rounds:
+				btn("menu",Rect2(432,top+540,140,60),db.say("menu"),"tag",DARK,"",26)
+				btn("rewatch",Rect2(582,top+540,157,60),db.say("rewatch"),"ticket",PAPER,"replay",26)
+				btn("repeat",Rect2(754,top+540,196,60),db.say("repeat"),"ticket",PAPER,"",26)
+				btn("retry",Rect2(965,top+540,207,60),db.counted("retry",db.rules.retry_songs),"ticket",PAPER,"",26)
+			else:
+				btn("menu",Rect2(465,top+540,190,60),db.say("menu"),"tag",DARK,"",28)
+				btn("rewatch",Rect2(670,top+540,211,60),db.say("rewatch"),"ticket",PAPER,"replay",27)
+				btn("repeat",Rect2(898,top+540,238,60),db.say("repeat"),"ticket",PAPER,"",27)
 	if not app.profile.reduced and not immediate:
 		pivot_offset = Vector2(800,450)
 		scale = Vector2(.95,.95)
@@ -172,7 +188,7 @@ func _draw() -> void:
 				var lead: String = db.cards[db.pools.house[i]].art
 				portrait(lead,Vector2(492,y+30),31,[GOLD,PINK,MINT][i])
 				line_text(db.counted("guide."+str(i+1),db.rules.applause),Rect2(548,y-2,602,64),28,PAPER,bold(),HORIZONTAL_ALIGNMENT_LEFT)
-			line_text(db.say("guide.win",{"goal":db.rules.goal}),Rect2(468,top+412,666,68),39,GOLD)
+			line_text(db.say("guide.win",{"rounds":db.number(db.rules.rounds)}),Rect2(468,top+412,666,68),39,GOLD)
 		"settings":
 			for i in 6:
 				var k: String = ["music","effects","clock","motion","fullscreen","language"][i]
@@ -198,9 +214,9 @@ func _draw() -> void:
 			line_text(str(app.page+1)+" / "+str(total),Rect2(730,top+720,140,50),39,PAPER,NUM)
 		"result":
 			var table:Dictionary = app.gig.show.table
-			var who := int(table.winner)
-			var hero: String = table.spot[who]
-			portrait(db.cards[hero].art,Vector2(604,top+245),99,GOLD)
+			var left: String = highlight.lead
+			var right: String = highlight.partner
 			var points: String = str(table.hearts[0])+"   –   "+str(table.hearts[1])
 			line_text(points,Rect2(739,top+142,365,132),103,PAPER,NUM)
-			line_text(db.say("best",{"name":db.name_of(hero),"n":table.peak[who]}),Rect2(716,top+268,414,70),25,GOLD,bold())
+			var msg: String = db.say("best",{"lead":db.name_of(left),"partner":db.name_of(right),"who":highlight.who,"n":highlight.n})
+			line_text(msg,Rect2(716,top+268,414,70),25,GOLD,bold())

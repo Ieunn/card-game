@@ -8,7 +8,7 @@ func _init() -> void:
 	var db = Catalog.new()
 	print("data: ", db.cards.size(), " ", db.signature, " ", db.issues)
 	var show = Show.new(db, 7, db.rules.default_rival, true)
-	while show.table.winner < 0 and show.table.turn < 32:
+	while show.table.winner < 0 and show.table.turn < 2*db.rules.rounds:
 		var time := Time.get_ticks_msec()
 		show.autoplay()
 		var s = show.song

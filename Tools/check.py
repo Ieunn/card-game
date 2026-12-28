@@ -14,7 +14,7 @@ def run(args, env):
     result = subprocess.run(args, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             encoding='utf-8', errors='replace', timeout=360)
     log = result.stdout
-    if result.returncode or 'SCRIPT ERROR:' in log or 'ERROR:' in log or 'FAILED ' in log and 'FAILED 0' not in log:
+    if result.returncode or 'SCRIPT ERROR:' in log or 'ERROR:' in log or ('FAILED ' in log and 'FAILED 0' not in log):
         raise RuntimeError(log[-3000:])
     print(log[-650:],flush=True)
     return log
@@ -31,8 +31,10 @@ def main():
         env.update(APPDATA=temp, LOCALAPPDATA=temp, XDG_DATA_HOME=temp, XDG_CACHE_HOME=temp)
         cmd = [opts.godot,'--headless','--path',str(GAME)]
         run(cmd+['--import'],env)
-        for script, phrase in [('suite','RULE CHECKS'), ('duel','alternate [18, 24]'),
-                              ('hands','HAND CHECKS'), ('roundtrip','UI CHECKS')]:
+        for script, phrase in [('suite','RULE CHECKS'), ('duel','RECORDINGS 3'), ('fork','BRANCHES OK'),
+                              ('review','SHOWS 9'),
+                              ('rematch','REMATCH CHECKS'),
+                              ('hands','HAND CHECKS'), ('roundtrip','UI CHECKS'), ('spotlight','ENCORE CHECKS')]:
             test = ['--fixed-fps','25','--quit-after','13500','--script',f'res://test/{script}.gd']
             if script=='suite':
                 test += ['--',str(opts.games)]

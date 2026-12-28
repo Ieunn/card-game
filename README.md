@@ -1,65 +1,47 @@
 # 再来一首！
 
-一款离线单机卡牌游戏。你和电脑轮流出牌，共用同一个舞台。也可以看两位电脑对阵，随时从小满这一侧接手。共 16 位常驻乐手、4 位嘉宾、3 位对手。对局、教程、图鉴、设置和回放都在本地运行。
+从手里挑个主唱，在台上找个搭档。唱完，搭档归你，主唱留给对手一首。每人唱七首，爱心多的赢。
 
-## 从哪里开始
+![对阵阿酷，66 比 57。双方都剩最后一首。](Report/Frames/fork.webp)
 
-用 Godot 4.8 打开 [Game/project.godot](Game/project.godot)，等首次导入完成后按 F5。工程只用 GDScript，无插件、账号或服务器依赖。正式程序的按键见 [开始前.txt](开始前.txt)，改数字、卡池和文案见 [改牌.md](改牌.md)。
+**领先九颗心，最后一首怎么唱？** 首页选阿酷，点「看一局」里的「66 比 57，我来打」。试试让不同的主唱和小焰搭档，再看阿酷怎么接。
 
-首页选“看一局”，点“看全场”能看小满对霜姐的实战记录。旁边的“11 比 10，我来打”从同一盘的第三首开始。打开 [试玩复盘.html](试玩复盘.html) 可以对照阿星和大声两种打法。没有在新规则上验证通过的回放不会出现在列表里。
+下载并解压 [源码包](https://github.com/Ieunn/card-game/archive/refs/heads/main.zip) 后，用浏览器打开 `试玩复盘.html` 就能对比几种结局，也能逐首看完六场对局。[新旧版对照实验](Report/实验.md) 里有选牌方式、比分和复现步骤。
 
-## 代码怎么分
+## 运行
 
-| 目录 | 职责 |
+- Windows 成品解压后打开 `再来一首！.exe`。外部配置可选，放在同级 `data` 文件夹。
+- 源码用 Godot 4.8 打开 `Game/project.godot`，按 F5。工程用 GDScript，没有 C# 依赖。日常开发无需安装 Node.js 或 Python。
+- Windows 存档在 `%APPDATA%\OneMoreSongEncore\tonight.json`，保留最近六局和一局未完成的演出。与早期抢到 44 颗心的版本分开。
+- `开唱` 开新局时轮流先唱。再打一遍同一手牌、重唱或读档保留先手。观战接手时如已有另一场未完成的演出，保留原来的续局位置。
+- 带参数 `-- --demo` 会在独立的临时状态下播放默认示范，放完自动退出。测试和示范不会改玩家的存档。
+
+## 代码
+
+| 位置 | 负责的事 |
 | --- | --- |
-| `Game/data` | 规则、卡牌、语言、节奏和混音。`feature.json` 是一次真实输入的记录 |
-| `Game/content` | `catalog.gd` 读表并代入数字，`validation.gd` 检查配置，`media.gd` 读取替换素材 |
-| `Game/core` | `show.gd` 保存对局与回退点，`dealer.gd` 发牌，`song.gd` 逐个结算效果，`targets.gd` 计算邻居和条件，`strategy.gd` 选择出法 |
-| `Game/app` | `boot.gd` 处理场景与菜单，`performance.gd` 安排电脑、玩家、回放和接手，`sound.gd` 管理声音，`profile.gd` 管理设置和记录 |
-| `Game/ui` | 分开的手牌、舞台排布、拖拽与按键、嘉宾选择、计分、灯光和反馈组件 |
-| `Game/assets` | 可直接导入的图片、音频和字体 |
-| `Game/test` | 纯规则测试、批量模拟、实战复现和界面操作测试。导出时排除 |
-| `Report` | 复盘页面、画面与对局样本。`node Report/build.cjs` 重新生成独立 HTML |
-| `Art` | 原始美术和图集映射。可选的 `node Tools/pack.cjs` 需要 sharp，只在重切图集时使用 |
-| `Legal` | Godot 引擎、依赖和字体的授权说明 |
+| `Game/data` | 乐手、效果、对手、节奏、中英文、混音和三场示范。详见 `改牌.md` |
+| `Game/content` | 读表、检查配置、查找外部素材、生成卡面文字 |
+| `Game/core/dealer.gd` | 发牌、交换搭档、补位、公开信息和存下的爱心 |
+| `Game/core/song.gd`、`targets.gd` | 邀请顺序、中途选人、硬币和结算 |
+| `Game/core/show.gd` | 快照、重打、记录选项、复原一场演出 |
+| `Game/core/strategy.gd`、`arrangement.gd`、`forecast.gd` | 估计当下收益、乐手组合和对手下一步。只读公开局面和自己的手牌 |
+| `Game/app` | 存档、声音、场景切换、播放与接手 |
+| `Game/ui` | 卡面、指针、手牌位置、计分、观众反应、灯光和菜单 |
+| `Game/test` | 规则、打牌、观战、复盘和对照实验。Windows 发行版不带测试代码 |
 
-规则层不访问界面或音频。`Show.begin` 从手牌序号和舞台位置开始，`Song` 生成事件。需要选择时停在 `prompt`，收到 `choose` 才继续。`Show.commit` 一次提交完整的歌，动画可以快放或跳过。结算在到达目标时停止，最后一次得分完整计入，所以有时会超过目标。
+规则层可以无界面运行。每首歌从同一张桌面快照开始，按需停下选人，落定后再交换搭档。录像保存发牌信息和每次选择，回放时重算效果。电脑试牌用独立的随机数，不会提前消耗实战的硬币。
 
-### 回放和存档
+## 验证与打包
 
-回放记录种子、开场方式、出牌位置和中途选择。每首开头保留一次牌桌与随机状态。重放同一手会得到相同结果，换一种出法可能使后面的随机事件发生变化。电脑只拿公开舞台、双方分数和自己的手牌试算。画面特效不消耗牌局的随机数。
-
-进度存到 `user://tonight.json`，Windows 对应 `%APPDATA%\OneMoreSong`。未完的对局从最近一首开头接续。新版本会按对局规则分别保留进度。已有未完对局时，从观战接手不会覆盖它。启动加 `-- --demo` 会用临时资料播放精选实战，播完自动退出。若改变了玩法而旧实战失效，则改播一场随机对局。
-
-### 扩充一张卡
-
-优先在数据表里组合现有动作。若要加新的动作类型，需要同时改 `content/validation.gd`、`core/song.gd`、`core/strategy.gd` 和 `show.json` 对应的估值。只有在出现新表现时才需要动 `ui`。已有动作的结算语义改变时，同步更新规则版本和兼容检查，再重录精选对局。
-
-## 验证和导出
-
-以下命令在本目录执行，`godot` 代表你本机的 Godot 4.8 可执行文件，Windows 下可以换成带 `_console.exe` 的完整路径。可直接从编辑器运行或导出。命令行辅助脚本只需要 Python 3。
+下面以 PowerShell 为例，在工程根目录运行。用自己的 Godot 4.8 可执行文件路径替换 `godot`。Windows 上可优先选控制台版。
 
 ```powershell
-python Tools/check.py godot --games 2400
-python Tools/check.py godot --export
+python Tools/check.py godot --games 1200
+python Tools/check.py godot --games 300 --export
 python Tools/release.py all
 ```
 
-导出前安装相同版本的 Windows 模板。`--export` 会先运行测试，然后用工程中的 Windows Desktop 预设把资源嵌入 `Win/再来一首！.exe`。打包读取 `Game/data` 中的配置，已存在的 `Win/data` 自定义表不会被覆盖。源代码包中已包括游戏所需全部素材。
+`check.py` 只依赖 Python 3 标准库。它先导入工程，再跑规则、三场示范、残局分支、六场实机记录和三次重打、拖放和快捷键、读档、观战、接手、单曲回放。`--export` 需要对应版本的 Windows x86_64 导出模板，导出目录为 `Win`。`release.py` 从工程表生成两个 ZIP，校验每个文件，保留 `Win/data` 里已有的个人修改。
 
-### 单独复查样本
-
-```powershell
-godot --headless --path Game --script res://test/suite.gd -- 2400
-godot --headless --path Game --script res://test/duel.gd
-godot --headless --path Game --script res://test/fork.gd
-godot --headless --path Game --script res://test/balance.gd -- 800 groove 5 1200
-godot --headless --path Game --script res://test/study.gd -- 400 1200 groove
-godot --headless --path Game --fixed-fps 25 --script res://test/hands.gd
-godot --headless --path Game --fixed-fps 25 --script res://test/roundtrip.gd
-```
-
-- `suite` 覆盖规则、配置、存档恢复、回退、局面不变量和回放。2400 局常规牌桌外，加测另外八种人数配置各 32 局。
-- `duel` 检查 44 比 41 那一盘，`fork` 输出两种分支的实际登台次序。
-- `balance` 比较是否额外奖励嘉宾，`study` 比较固定开场、随机开场和随机配对。数据保存在 `Report/evidence.json`。这是程序对局测量，不能当作玩家体验调查。
-- `hands` 和 `roundtrip` 从按键、鼠标按下、移动和释放事件走到最终画面。去掉 `--headless` 可在 `lab/shots` 保存实机画面。
+原画和授权见 `Art`、`Legal`。切图工具 `Tools/pack.cjs` 和复盘页面生成器 `Report/build.cjs` 需要 Node.js 与 sharp。游戏图、声音、字体、离线复盘均已随包附上，无需重新生成。实验口径和复现命令见 `Report/实验.md`。

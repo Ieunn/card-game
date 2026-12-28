@@ -7,6 +7,7 @@ var db
 var show
 var view
 var mode := "play"
+var personal := false
 var film: Array = []
 var cursor := 0
 var waiting := 0.0
@@ -18,14 +19,16 @@ var finished := false
 var recorded := false
 var announced := false
 var autosave := true
+var concert := {}
 
 
-func _init(root, how:String, seed_value:int, opponent:String, opening:bool, ticket:Dictionary) -> void:
+func _init(root, how:String, seed_value:int, opponent:String, opening:bool, ticket:Dictionary, deal:Dictionary) -> void:
 	app = root
 	db = root.db
 	mode = how
+	personal = mode=="play" or (mode=="replay" and not ticket.get("watching",true))
 	speed = app.profile.speed
-	show = Show.new(db,seed_value,opponent,opening)
+	show = Show.new(db,seed_value,opponent,opening,deal)
 	if mode == "replay":
 		film = ticket.songs.duplicate(true)
 	elif ticket.has("songs"):
@@ -59,7 +62,9 @@ func _new_song(immediate := false) -> void:
 		return
 	state = "idle" if human() else "think"
 	waiting = db.tempo.think_watch if spectating() else db.tempo.think
-	if immediate: waiting += db.tempo.intro
+	if immediate:
+		waiting += db.tempo.intro
+		if show.table.turn==0 and not human() and not spectating(): waiting += db.tempo.opening
 	_save_turn()
 	view.controls()
 
@@ -104,7 +109,8 @@ func tick(dt:float) -> void:
 		"land":
 			_commit()
 		"ending":
-			_end()
+			if mode=="spotlight": return_to_result()
+			else: _end()
 
 
 func _decide_move() -> void:
@@ -131,6 +137,9 @@ func _step() -> void:
 			waiting = db.tempo.decide
 		return
 	var event: Dictionary = song.events[cursor]
+	if event.type=="finish" and view.take_bow():
+		waiting = db.tempo.bow
+		return
 	cursor += 1
 	var awards := []
 	var invites := []
@@ -164,8 +173,8 @@ func _commit() -> void:
 		return
 	if mode == "watch" and film.size() < show.table.turn:
 		film.append(show.logbook.back())
-	if show.table.winner >= 0:
-		_wrap_up()
+	if mode=="spotlight" or show.table.winner >= 0:
+		if mode!="spotlight": _wrap_up()
 		view.freeze_buttons()
 		waiting = db.tempo.finale
 		state = "ending"
@@ -191,6 +200,44 @@ func _end() -> void:
 	app.finish_show()
 
 
+# Keep the completed show untouched while a single song is playing.
+func reprise(at:int) -> void:
+	if not finished or at<0 or at>=show.logbook.size(): return
+	var t:Dictionary = show.ticket()
+	var clip = Show.new(db,t.seed,t.rival,t.opening,t)
+	var inputs:Array = t.songs.duplicate(true)
+	t.songs.resize(at)
+	if not clip.restore(t):
+		app.modal("result")
+		return
+	concert = {"show":show,"film":film,"mode":mode}
+	mode = "spotlight"
+	film = inputs
+	show = clip
+	view.show = clip
+	paused = false
+	finished = false
+	view.header()
+	_new_song(true)
+
+
+func return_to_result() -> void:
+	if concert.is_empty(): return
+	show = concert.show
+	film = concert.film
+	mode = concert.mode
+	concert = {}
+	paused = false
+	announced = false
+	finished = true
+	state = "end"
+	view.show = show
+	view.header()
+	view.deal(true,true)
+	view.freeze_buttons()
+	app.modal("result")
+
+
 func speed_up() -> void:
 	speed = (speed+1) % db.rules.speeds.size()
 	app.profile.speed = speed
@@ -199,7 +246,7 @@ func speed_up() -> void:
 
 
 func replay_move(offset:int) -> void:
-	if not spectating() or finished:
+	if not spectating() or finished or mode=="spotlight":
 		return
 	paused = true
 	var turn: int = show.table.turn
@@ -221,10 +268,11 @@ func replay_move(offset:int) -> void:
 
 
 func take() -> void:
-	if finished:
+	if finished or mode=="spotlight":
 		return
 	paused = false
 	mode = "play"
+	personal = true
 	autosave = app.profile.ongoing.is_empty()
 	recorded = false
 	film.clear()
@@ -241,17 +289,15 @@ func take() -> void:
 
 
 func can_undo() -> bool:
-	return not spectating() and (show.table.turn > 0 or show.song != null) and not finished and show.table.winner < 0
+	if spectating() or finished or show.table.winner >= 0:
+		return false
+	return (human() and show.song != null) or show.last_player_turn()>=0
 
 
 func undo() -> void:
 	if not can_undo():
 		return
-	var turn: int = show.table.turn
-	if not human() or not show.song:
-		turn = maxi(0,turn-1)
-	while turn > 0 and show.snapshots[turn].side != 0:
-		turn -= 1
+	var turn: int = show.table.turn if human() and show.song!=null else show.last_player_turn()
 	paused = false
 	show.rewind(turn)
 	_new_song(true)

@@ -15,7 +15,9 @@ var over := false
 var down := false
 var locked := false
 var photo := ""
+var partner := ""
 var tag := ""
+var quote := ""
 var _motion := 1.0
 
 
@@ -89,6 +91,15 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO,size)
 	if locked:
 		modulate = Color(1,1,1,.42)
+	if skin == "duo":
+		portrait(photo,Vector2(91,91),83,GOLD)
+		portrait(partner,Vector2(177,155),64,GOLD if active else PAPER)
+		sparkle(Vector2(28,27),17,GOLD,.38,.23)
+		var badge := Vector2(215,199)
+		draw_circle(badge,26,DARK,true,-1,true)
+		draw_circle(badge,22,PAPER if active else GOLD,true,-1,true)
+		pict("play",badge+Vector2(1,0),15,DARK)
+		return
 	if skin == "circle":
 		draw_circle(c+Vector2(0,4),c.x+1,BLACK,true,-1,true)
 		draw_circle(c,c.x,GOLD if active else PAPER,true,-1,true)
@@ -112,9 +123,11 @@ func _draw() -> void:
 	elif skin == "profile":
 		round_box(Rect2(2,6,size.x,size.y),BLACK,17)
 		round_box(r,bg,17,4,DARK)
-		portrait(photo,Vector2(size.x*.5,size.y*.35),size.y*.257,DARK)
-		line_text(title,Rect2(0,.63*size.y,size.x,.18*size.y),fs,ink)
-		line_text(tag,Rect2(5,.80*size.y,size.x-10,.12*size.y),22,ink,bold())
+		portrait(photo,Vector2(size.x*.5,size.y*.322),size.y*.251,DARK)
+		slash(Rect2(size.x*.5-54,size.y*.487,108,36),DARK,9)
+		line_text(tag,Rect2(size.x*.5-48,size.y*.487,96,36),21,PAPER,bold())
+		line_text(title,Rect2(0,.62*size.y,size.x,.18*size.y),fs,ink)
+		line_text(quote,Rect2(13,.812*size.y,size.x-26,.12*size.y),22,ink,bold())
 		return
 	else:
 		round_box(Rect2(1,5,size.x,size.y),BLACK,16)

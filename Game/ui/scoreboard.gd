@@ -4,11 +4,15 @@ var desk
 var clock := 0.0
 var scores := [0,0]
 var shake := [0.0,0.0]
-var meter := [0.0,0.0]
+var remaining := [0,0]
 var colors := [PINK,MINT]
 var actor := 0
 var reaction := ["",""]
 var lifetime := 0.0
+var baseline := 0
+var count := 0
+var finale := false
+var record := false
 
 
 func setup(board) -> void:
@@ -21,8 +25,12 @@ func setup(board) -> void:
 func reset() -> void:
 	scores = desk.show.table.hearts.duplicate()
 	actor = desk.show.table.side
+	baseline = scores[actor]
+	count = 0
+	finale = false
+	record = false
 	for i in 2:
-		meter[i] = float(scores[i])/desk.db.rules.goal
+		remaining[i] = maxi(0,desk.db.rules.rounds-desk.show.table.played[i])
 		shake[i] = 0.0
 	queue_redraw()
 
@@ -38,8 +46,13 @@ func land(points: Array) -> void:
 	for i in 2:
 		if points[i] != scores[i]:
 			shake[i] = 1.0
-	if points[actor] >= desk.db.rules.goal:
-		react(actor, 2.4)
+	count = points[actor]-baseline
+	if count >= desk.db.tempo.encore and not finale:
+		finale = true
+		react(actor,2.3)
+		desk.celebrate()
+	elif points[actor] - scores[actor] >= 5:
+		react(actor, 1.5)
 	elif scores[1-actor]>points[1-actor]:
 		react(actor,1.15)
 	scores = points.duplicate()
@@ -48,7 +61,6 @@ func land(points: Array) -> void:
 func tick(dt:float) -> void:
 	lifetime = maxf(lifetime-dt,0.0)
 	for i in 2:
-		meter[i] = lerpf(meter[i],float(scores[i])/desk.db.rules.goal, minf(1,dt*16))
 		shake[i] = maxf(shake[i]-dt*4,0)
 	if not desk.app.profile.reduced:
 		clock += dt
@@ -56,12 +68,12 @@ func tick(dt:float) -> void:
 
 
 func target(i:int) -> Vector2:
-	return Vector2(569 if i==0 else 894,61)
+	return Vector2(519 if i==0 else 894,61)
 
 
 func _draw() -> void:
 	var db = desk.db
-	var names := [db.say("double" if desk.gig.spectating() else "you"), db.say(desk.show.table.rival)]
+	var names := [db.say("you" if desk.gig.personal else "double"), db.say(desk.show.table.rival)]
 	var pics := ["player", db.rules.rivals[desk.show.table.rival].portrait]
 	var beat: float = desk.pulse
 	for i in 2:
@@ -75,22 +87,22 @@ func _draw() -> void:
 		var border := color if active else Color("#78647f")
 		round_box(Rect2(panel.position+Vector2(0,5),panel.size),BLACK,21,3,BLACK)
 		round_box(panel,Color("#1d102c"),21,4,border)
-		var identity := Rect2(414 if left else 1068,39,118,53)
-		line_text(names[i],identity,34,PAPER if active else FAINT)
-		var gauge := Rect2(416 if left else 882,93,302,17)
-		round_box(gauge,Color("#554064"),6)
-		if meter[i]>.01:
-			var prog := clampf(meter[i],0,1)*gauge.size.x
-			var start := gauge.position.x if left else gauge.end.x-prog
-			round_box(Rect2(start,gauge.position.y,maxf(prog,5),17),color,5)
-		for j in range(1,16):
-			var x := gauge.position.x+gauge.size.x*j/16.0
-			draw_line(Vector2(x+1,91),Vector2(x-2,112),DARK,1.5,true)
+		var identity := Rect2(415 if left else 1081,36,84 if left else 104,57)
+		line_text(names[i],identity,33,PAPER if active else FAINT)
+		var gauge := Rect2(420 if left else 884,94,296,16)
+		var gap := 4.0 if db.rules.rounds<12 else 2.0
+		var step: float = (gauge.size.x+gap)/db.rules.rounds
+		var tilt := minf(step*.2,4.0)
+		for j in db.rules.rounds:
+			var x: float = gauge.position.x + (j if left else db.rules.rounds-1-j)*step
+			var shade := color if j<remaining[i] else Color("#513c5c")
+			slash(Rect2(x,94,step-gap,16),shade,tilt)
 		var hit := float(shake[i]) if not desk.app.profile.reduced else 0.0
-		var icon_c := target(i)+Vector2(0,2)
-		heart(icon_c,34+hit*9,color)
-		line_text(str(scores[i]),Rect2(icon_c.x+21,31-4*hit,58,59),53+roundi(9*hit),PAPER,NUM)
-		line_text("/ "+str(db.rules.goal),Rect2(icon_c.x+80,42,51,47),31,FAINT,NUM)
+		var icon_c := target(i)+Vector2(0,1)
+		heart(icon_c,33+hit*8,color)
+		line_text(str(scores[i]),Rect2(icon_c.x+18,29-4*hit,76,61),53+roundi(8*hit),PAPER,NUM)
+		var caption: String = db.say("over" if remaining[i]==0 else "last" if remaining[i]==1 else "left",{"n":remaining[i]})
+		line_text(caption,Rect2(618 if left else 986,40,99 if left else 95,42),22,GOLD if remaining[i]==1 else FAINT,bold())
 		if active:
 			draw_circle(c,60+beat*3,Color(color,.32),true,-1,true)
 		var id:String = pics[i]
@@ -103,6 +115,18 @@ func _draw() -> void:
 			polygon([px-dir*6,60,px+dir*12,78,px-dir*6,96],GOLD,3,DARK)
 			sparkle(c+Vector2(-35*dir,-36),10+beat*3,GOLD)
 	draw_circle(Vector2(800,80),64,BLACK,true,-1,true)
-	draw_circle(Vector2(800,78),60,PAPER,true,-1,true)
+	draw_circle(Vector2(800,78),60,GOLD if record else PAPER,true,-1,true)
 	disc(Vector2(800,78),56,clock*.81,colors[actor])
-	sparkle(Vector2(800,78),14,PAPER,.46,clock*.5,5)
+	if count<=0:
+		sparkle(Vector2(800,78),14,PAPER,.46,clock*.5,5)
+	else:
+		var hit := 0.0 if desk.app.profile.reduced else float(shake[actor])
+		var dye: Color = GOLD if finale else colors[actor]
+		draw_circle(Vector2(800,78),38+hit*3,DARK,true,-1,true)
+		draw_arc(Vector2(800,78),43,-PI/2,TAU*minf(1,float(count)/db.tempo.encore)-PI/2,45,dye,4.0,true)
+		if record:
+			sparkle(Vector2(757,38),13+beat*3,GOLD)
+			sparkle(Vector2(843,118),16+beat*3,GOLD)
+			line_text("+"+str(count),Rect2(758,40,84,72),57,GOLD,NUM,HORIZONTAL_ALIGNMENT_CENTER,4)
+		else:
+			line_text("+"+str(count),Rect2(763,42-hit*3,74,69),47+roundi(7*hit),dye,NUM)

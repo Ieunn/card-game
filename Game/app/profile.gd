@@ -13,6 +13,7 @@ var speed := 0
 var fullscreen := false
 var rival := ""
 var debut := true
+var next_first := 0
 var shows := []
 var ongoing := {}
 var live := true
@@ -26,6 +27,7 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 	edition = db.signature
 	live = writable
 	rival = db.rules.default_rival
+	next_first = db.rules.starting_player
 	if not live:
 		return
 	if not FileAccess.file_exists(path) and FileAccess.file_exists(path + ".bak"):
@@ -56,6 +58,8 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 		current = shelves[edition] if shelves.get(edition) is Dictionary else {}
 	if current.get("debut") is bool:
 		debut = current.debut
+	if db.rules.alternate and current.get("next_first") is int and current.next_first in [0,1]:
+		next_first = current.next_first
 	if current.get("shows") is Array:
 		for ticket in current.shows.slice(0,6):
 			var item := _restore(db,ticket,true)
@@ -67,7 +71,7 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 func _restore(db, value:Variant, complete:bool) -> Dictionary:
 	if not value is Dictionary or not Show.valid_ticket(db,value):
 		return {}
-	var show = Show.new(db,value.seed,value.rival,value.opening)
+	var show = Show.new(db,value.seed,value.rival,value.opening,value)
 	if not show.restore(value) or (show.table.winner>=0) != complete:
 		return {}
 	if complete:
@@ -79,7 +83,7 @@ func save() -> void:
 	if not live:
 		return
 	var data := {}
-	shelves[edition] = {"shows":shows,"ongoing":ongoing,"debut":debut}
+	shelves[edition] = {"shows":shows,"ongoing":ongoing,"debut":debut,"next_first":next_first}
 	data.editions = shelves
 	for field in ["language","muted","music","effects","reduced","fullscreen","speed","rival"]:
 		data[field] = get(field)
@@ -105,7 +109,7 @@ func _recording(show, watching: bool) -> Dictionary:
 
 func record(show, watching: bool) -> void:
 	var ticket := _recording(show,watching)
-	if not shows.is_empty() and shows[0].songs == ticket.songs and shows[0].seed == ticket.seed:
+	if not shows.is_empty() and shows[0]==ticket:
 		return
 	shows.push_front(ticket)
 	shows.resize(mini(shows.size(),6))

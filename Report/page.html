@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1b102b">
+<title>再来一首！ · 把谁留给阿酷？</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a href="#fork" class="brand"><img src="@@LOGO@@" alt="再来一首！"><span>试玩手记</span></a>
+    <nav><a href="#live">六场实战</a><a href="#numbers">胜负对照</a></nav>
+  </div>
+</header>
+<main>
+<section id="fork" class="opening">
+  <div class="wrap first">
+    <div class="call">
+      <div class="score"><span class="side">你 <b>66</b></span><span class="last">各剩一首</span><span class="side"><b>57</b> 阿酷</span></div>
+      <h1>最后一首，<br><em>把谁留给阿酷？</em></h1>
+      <p>小焰在台上等你。三位主唱我都试过了，在这场演出里，他们跟小焰都拿到了 <strong>6 颗心</strong>。可你唱完，阿酷也能选走你的主唱。</p>
+      <button class="link" data-frame="fork">看当时的牌桌 <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="choices">
+      <div id="pick" class="pick" role="group" aria-label="选一位主唱试试"></div>
+      <section id="answer" aria-live="polite"></section>
+    </div>
+    <p class="start">想亲自试一把，进游戏选阿酷，打开“看一局”，点“66 比 57，我来打”。</p>
+  </div>
+</section>
+<section class="paper change">
+  <div class="wrap">
+    <div class="edit">
+      <h2>这次，<br>搭档跟你走。</h2>
+      <div>
+        <p>旧版我打了三局，又看电脑打了三局。印象最深的一手，泡泡和啾啾两个人就拿了 8 颗心。下一手我凑了九个人，才多拿 1 颗。人多偶尔也会吃亏，可热闹完了，我很少还惦记着这手牌。</p>
+        <p>我选了<strong>局内组乐队</strong>。每次出牌都在换人。搭档进手，主唱留给对手一首。各唱七首，收的爱心多就赢。下次发牌，再从头找一支合拍的乐队。</p>
+      </div>
+    </div>
+    <div class="players" id="players"></div>
+  </div>
+</section>
+<section id="live" class="tapes">
+  <div class="wrap">
+    <div class="section-head"><h2>我打了三局，又看了三局。</h2><span>对霜姐的那手牌，我又打了三次。</span></div>
+    <div id="shows" role="group" aria-label="选一场演出"></div>
+    <div id="redos" role="group" aria-label="同一起手的四次尝试" hidden></div>
+    <article class="live" id="review">
+      <div class="story">
+        <div id="match"></div>
+        <h3 id="moment"></h3>
+        <p id="recap"></p>
+        <button class="link" id="photo" data-frame="peak">看实机画面 ↗</button>
+      </div>
+      <div class="setlist">
+        <div class="duel"><span id="left"></span><small>每轮结束时的比分</small><span id="right"></span></div>
+        <div id="graph"></div>
+        <div id="rounds" role="group" aria-label="选择轮次"></div>
+        <div id="song" aria-live="polite"></div>
+      </div>
+    </article>
+  </div>
+</section>
+<section class="paper same">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <h2>同一手牌，<br>四个开场。</h2>
+        <p>拿铁、阿柴、小桃、豆包都在手里。台上站着锦鲤、小焰、年糕和火山。让三位对手各来一次，看看我们分别带走了谁。</p>
+        <button class="link" data-frame="opening">看开局的八张牌 <span aria-hidden="true">↗</span></button>
+      </div>
+      <div id="moves"></div>
+    </div>
+    <p class="caption">让三位对手分别看同样的 360 个局面。57 次三人选了完全相同的组合，132 次三人的选择各不相同。其余 171 次，有两人想到了一起。</p>
+  </div>
+</section>
+<section class="stats" id="numbers">
+  <div class="wrap">
+    <h2>每次都挑人最多的，<br>还能赢几局？</h2>
+    <div class="statsbox">
+      <div class="bars">
+        <div class="legend"><span>对阵各自版本的霜姐</span><i>旧版</i><i>新版</i></div>
+        <div id="compare"></div>
+        <p class="mini">每种打法用 600 组发牌编号，各打一次先手和后手。平局各算半胜。配对时只看人数或眼前分差，中途选人沿用电脑原来的判断。</p>
+      </div>
+      <div class="takeaways">
+        <h3>如果只忘掉组队呢？</h3>
+        <p>两边都用新版阿酷，保留同样的试牌次数和对硬币的偏爱。关掉一边对今后阵容的估价，它在 1,200 局里的胜率只剩 <b id="ignore"></b>。只关掉对留牌风险的估计，它仍有 <b id="reply"></b>。</p>
+        <p>那场 66 比 57 的结尾很精彩。但放到整局里，能否把合拍的人留在手里，影响更大。</p>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>同样打 600 局</th><th>旧版</th><th>新版</th></tr></thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <p class="mini">双方都用各自版本的霜姐，每个配对试唱七次。新版霜姐还会估计对手怎么接。局长、牌池和电脑一起变了，表中差异不能全归给某一条改动。</p>
+    </div>
+    <div class="trade">
+      <div>
+        <h3>先后手更接近了吗？</h3>
+        <p>上面这 600 局里，先手从 57.7% 变成 46.0%。换成游戏实际使用的三档设置，每档自己对打 800 局，先手共赢 1,189 局、输 1,173 局、平 38 局。折合 <b id="first"></b>。换一批牌，数字还会动。</p>
+      </div>
+      <div>
+        <h3>落后太多，很难追。</h3>
+        <p>另看 600 局阿酷对阿酷。各剩两首时，落后不到 10 颗心的 238 局里有 91 局翻盘。落后至少 20 颗的 157 局里，只有 <b>6 局</b>追回来赢了。慢慢攒一整场的那局，我就吃了这个亏。</p>
+      </div>
+    </div>
+    <details>
+      <summary>再看两组对照</summary>
+      <div class="trade">
+        <div><h3>先抢两位再说</h3><p>优先凑两位能在手里帮忙的乐手，尽量留到最后一首，其余时候只看眼前分差。这样的打法对霜姐有 <b id="two"></b> 的胜率。这个习惯依然挺好用，值得继续观察。</p></div>
+        <div><h3>三个对手互打</h3><p>两两交换先手，各打 640 局。阿酷对毛豆的胜率是 <b id="jg"></b>，霜姐对阿酷是 <b id="ag"></b>，对毛豆是 <b id="ja"></b>。三人用同一套牌，分数也按同样的规则算。</p></div>
+      </div>
+    </details>
+    <footer>这些数字来自本地电脑对战。它们能检验打法差别。值不值得再开一局，还是得自己上台试试。</footer>
+  </div>
+</section>
+</main>
+<dialog id="photoView" aria-label="实机牌桌"><button id="dismiss">关闭</button><img id="board" alt=""></dialog>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@JS@@</script>
+<!-- @@LICENSE@@ -->
+</body>
+</html>

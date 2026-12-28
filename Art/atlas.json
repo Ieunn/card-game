@@ -46,5 +46,23 @@
     "flame_whoa",
     "tofu_whoa",
     "nova_whoa"
+  ],
+  "bandE": [
+    "koi",
+    "twin",
+    "host",
+    "lion"
+  ],
+  "bandF": [
+    "nap",
+    "bat",
+    "otter",
+    "fox"
+  ],
+  "goldB": [
+    "prism",
+    "raven",
+    "ham",
+    "seal"
   ]
 }

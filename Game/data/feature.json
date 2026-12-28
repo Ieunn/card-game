@@ -1,76 +1,278 @@
 {
-  "signature": "2106913992",
-  "seed": 859396,
-  "rival": "ace",
-  "opening": true,
-  "songs": [
-    {
-      "index": 1,
-      "seat": 1,
-      "choices": [
-        "rex",
-        "bird",
-        "puff"
-      ]
-    },
-    {
-      "index": 2,
-      "seat": 0,
-      "choices": [
-        "mix",
-        "fuzz",
-        "mochi"
-      ]
-    },
-    {
-      "index": 1,
-      "seat": 3,
-      "choices": []
-    },
-    {
-      "index": 3,
-      "seat": 1,
-      "choices": []
-    },
-    {
-      "index": 1,
-      "seat": 0,
-      "choices": [
-        "puff",
-        "fuzz",
-        "punk"
-      ]
-    },
-    {
-      "index": 1,
-      "seat": 0,
-      "choices": [
-        "puff"
-      ]
-    },
-    {
-      "index": 2,
-      "seat": 3,
-      "choices": [
-        "bird"
-      ]
-    },
-    {
-      "index": 3,
-      "seat": 0,
-      "choices": [
-        "bubble"
-      ]
-    },
-    {
-      "index": 1,
-      "seat": 2,
-      "choices": []
-    }
-  ],
-  "start": 2,
-  "round": [
-    11,
-    10
-  ]
+  "groove": {
+    "signature": "2002182854",
+    "seed": 817498,
+    "rival": "groove",
+    "opening": false,
+    "first": 0,
+    "reserve": 1,
+    "songs": [
+      {
+        "index": 1,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 0,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 0,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 3,
+        "seat": 2,
+        "choices": [
+          "bubble"
+        ]
+      },
+      {
+        "index": 3,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 0,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 1,
+        "choices": []
+      },
+      {
+        "index": 0,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 2,
+        "choices": [
+          "ham"
+        ]
+      },
+      {
+        "index": 1,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 0,
+        "seat": 1,
+        "choices": []
+      }
+    ],
+    "start": 12
+  },
+  "jam": {
+    "signature": "2002182854",
+    "seed": 817513,
+    "rival": "jam",
+    "opening": false,
+    "first": 0,
+    "reserve": 1,
+    "songs": [
+      {
+        "index": 1,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 2,
+        "choices": [
+          "koi"
+        ]
+      },
+      {
+        "index": 2,
+        "seat": 2,
+        "choices": [
+          "puff"
+        ]
+      },
+      {
+        "index": 2,
+        "seat": 3,
+        "choices": [
+          "bat",
+          "seal"
+        ]
+      },
+      {
+        "index": 0,
+        "seat": 0,
+        "choices": [
+          "bubble"
+        ]
+      },
+      {
+        "index": 0,
+        "seat": 3,
+        "choices": [
+          "dots"
+        ]
+      },
+      {
+        "index": 2,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 3,
+        "seat": 1,
+        "choices": []
+      },
+      {
+        "index": 0,
+        "seat": 1,
+        "choices": [
+          "host"
+        ]
+      },
+      {
+        "index": 2,
+        "seat": 2,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 0,
+        "choices": [
+          "duck"
+        ]
+      },
+      {
+        "index": 3,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 1,
+        "choices": [
+          "mochi"
+        ]
+      }
+    ],
+    "start": 8
+  },
+  "ace": {
+    "signature": "2002182854",
+    "seed": 817475,
+    "rival": "ace",
+    "opening": false,
+    "first": 0,
+    "reserve": 1,
+    "songs": [
+      {
+        "index": 3,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 3,
+        "seat": 1,
+        "choices": [
+          "peach"
+        ]
+      },
+      {
+        "index": 0,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 1,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 3,
+        "choices": [
+          "rex"
+        ]
+      },
+      {
+        "index": 1,
+        "seat": 1,
+        "choices": [
+          "frog"
+        ]
+      },
+      {
+        "index": 0,
+        "seat": 1,
+        "choices": [
+          "howl"
+        ]
+      },
+      {
+        "index": 1,
+        "seat": 3,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 2,
+        "choices": [
+          "ham"
+        ]
+      },
+      {
+        "index": 0,
+        "seat": 1,
+        "choices": [
+          "cherry"
+        ]
+      },
+      {
+        "index": 1,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 2,
+        "seat": 0,
+        "choices": []
+      },
+      {
+        "index": 1,
+        "seat": 3,
+        "choices": []
+      }
+    ],
+    "start": 8
+  }
 }

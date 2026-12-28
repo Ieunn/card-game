@@ -57,7 +57,7 @@
       {
         "op": "join",
         "who": "random",
-        "n": 1
+        "n": 2
       }
     ]
   },
@@ -104,7 +104,7 @@
     "effects": [
       {
         "op": "hand",
-        "who": "random"
+        "who": "all"
       }
     ]
   },
@@ -155,7 +155,7 @@
       {
         "op": "bonus",
         "chance": 0.5,
-        "n": 4
+        "n": 5
       }
     ]
   },
@@ -205,7 +205,7 @@
     "effects": [
       {
         "op": "bonus",
-        "n": 2
+        "n": 3
       }
     ]
   },
@@ -216,7 +216,9 @@
     "sound": "guitar",
     "effects": [
       {
-        "op": "keep"
+        "op": "steal",
+        "when": "behind",
+        "n": 3
       }
     ]
   },
@@ -241,7 +243,164 @@
     "effects": [
       {
         "op": "hand",
-        "who": "pick"
+        "who": "pick",
+        "exchange": true
+      }
+    ]
+  },
+  "koi": {
+    "art": "koi",
+    "pool": "house",
+    "accent": "63eece",
+    "sound": "bass",
+    "effects": [
+      {
+        "op": "support",
+        "kind": "coin",
+        "n": 1
+      }
+    ]
+  },
+  "twin": {
+    "art": "twin",
+    "pool": "house",
+    "accent": "ff8ec6",
+    "sound": "keys",
+    "effects": [
+      {
+        "op": "support",
+        "kind": "duet",
+        "n": 2
+      }
+    ]
+  },
+  "host": {
+    "art": "host",
+    "pool": "house",
+    "accent": "ffd46f",
+    "sound": "brass",
+    "effects": [
+      {
+        "op": "support",
+        "kind": "guest",
+        "n": 3
+      }
+    ]
+  },
+  "lion": {
+    "art": "lion",
+    "pool": "house",
+    "accent": "ff8c52",
+    "sound": "drum",
+    "effects": [
+      {
+        "op": "support",
+        "kind": "crowd",
+        "pool": "guest",
+        "n": 2
+      }
+    ]
+  },
+  "nap": {
+    "art": "nap",
+    "pool": "house",
+    "accent": "84fdd0",
+    "sound": "guitar",
+    "effects": [
+      {
+        "op": "bank",
+        "n": 2
+      }
+    ]
+  },
+  "bat": {
+    "art": "bat",
+    "pool": "house",
+    "accent": "c299ff",
+    "sound": "harmonic",
+    "effects": [
+      {
+        "op": "steal",
+        "chance": 0.5,
+        "n": 2
+      }
+    ]
+  },
+  "otter": {
+    "art": "otter",
+    "pool": "house",
+    "accent": "80d8ff",
+    "sound": "vinyl",
+    "effects": [
+      {
+        "op": "guest",
+        "chance": 0.5,
+        "n": 2,
+        "offer": 1,
+        "pool": "guest"
+      }
+    ]
+  },
+  "fox": {
+    "art": "fox",
+    "pool": "house",
+    "accent": "ff9a4a",
+    "sound": "guitar",
+    "effects": [
+      {
+        "op": "bonus",
+        "when": "duet",
+        "n": 4
+      }
+    ]
+  },
+  "prism": {
+    "art": "prism",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "brass",
+    "effects": [
+      {
+        "op": "bonus",
+        "when": "full",
+        "n": 4
+      }
+    ]
+  },
+  "raven": {
+    "art": "raven",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "bass",
+    "effects": [
+      {
+        "op": "echo"
+      }
+    ]
+  },
+  "ham": {
+    "art": "ham",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "drum",
+    "effects": [
+      {
+        "op": "bonus",
+        "n": 6,
+        "chance": 0.5
+      }
+    ]
+  },
+  "seal": {
+    "art": "seal",
+    "pool": "guest",
+    "accent": "ffd454",
+    "sound": "keys",
+    "effects": [
+      {
+        "op": "bonus",
+        "when": "alone",
+        "n": 4
       }
     ]
   }

@@ -25,6 +25,7 @@ var _rare := false
 var partner := ""
 var _stage := []
 var _seat := -1
+var amount := -1
 
 
 func setup(catalog, id: String, zone: String, slot: int, w:float=246.0) -> void:
@@ -56,9 +57,17 @@ func singing(stage: Array, slot: int, with_singer: String) -> void:
 	localize()
 
 
+func savings(saved: int) -> void:
+	if amount == saved: return
+	amount = saved
+	localize()
+
+
 func localize() -> void:
 	_title = db.name_of(key)
 	_act = LiveCaption.for_stage(db,key,_stage,_seat,partner)
+	if amount>0 and db.savers.has(key):
+		_act = db.saved_line(key,amount,partner!="")
 	accessibility_name = _title + "  " + _act
 	queue_redraw()
 

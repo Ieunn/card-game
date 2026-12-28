@@ -60,7 +60,7 @@ def source():
         if file.name.startswith('pilot.') or file.name.endswith(('.tmp','.bak')):
             continue
         yield file, rel
-    for stem in ['Tools/release.py','Tools/pack.cjs','Tools/check.py','Art/原画记录.md','Art/atlas.json']:
+    for stem in ['Tools/release.py','Tools/pack.cjs','Tools/check.py','Tools/measure.py','Art/原画记录.md','Art/atlas.json']:
         file = ROOT / stem
         if file.exists():
             yield file, file.relative_to(ROOT)
@@ -69,7 +69,7 @@ def source():
     evidence = ROOT / 'Report'
     if evidence.exists():
         for file in sorted(evidence.rglob('*')):
-            if file.is_file():
+            if file.is_file() and not any(p in ('.godot', '__pycache__') for p in file.relative_to(evidence).parts):
                 yield file, file.relative_to(ROOT)
 
 
