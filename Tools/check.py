@@ -1,18 +1,13 @@
 """Run automated tests and optionally export and start the Windows build."""
 
 import argparse
-from contextlib import redirect_stdout
-import hashlib
-import io
 import json
 import os
 import shutil
 from pathlib import Path
 import subprocess
 import sys
-from unittest.mock import patch
 
-import dedicated
 from rack import GAME, ROOT, FLAGS, add_args, host, read_log, sandbox, write
 from release import PROGRAM, WIN, stage
 
@@ -109,28 +104,13 @@ def inventory():
     print("PASS inventory", len(set(names)), "images", len(table("mix")["clips"]), "audio clips")
 
 
-def check_runtime_download(folder):
-    # Exercise the first-install path, even when CI already has a cached engine.
-    payload = b"test runtime"
-    target = folder / "engine.zip"
-    replies = [io.BytesIO(b"damaged archive"), io.BytesIO(payload)]
-    with (
-        patch.object(dedicated, "RUNTIME_SHA", hashlib.sha256(payload).hexdigest()),
-        patch.object(dedicated.urllib.request, "urlopen", side_effect=replies) as fetch,
-        redirect_stdout(io.StringIO()),
-    ):
-        dest = dedicated.fetch_runtime(target)
-    if dest != target or fetch.call_count != 2 or target.read_bytes() != payload:
-        raise RuntimeError("Failed to replace the corrupt download with the verified archive")
-    print("PASS fresh server download and fallback")
-
-
 def project(opts):
     inventory()
     cmd = [opts.engine, "--headless", "--path", GAME]
     with sandbox() as folder:
-        check_runtime_download(folder)
         env = environment(folder / "profile")
+        run([sys.executable, ROOT / "Tools/test_dedicated.py"], env, "OK")
+        print("PASS dedicated server packaging")
         run(cmd + ["--import"], env)
         for name, phrase, extra in (
             ("suite", "PASS rules", ["release"]),

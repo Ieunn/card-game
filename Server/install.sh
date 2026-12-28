@@ -8,6 +8,11 @@ command -v systemd-run >/dev/null && command -v openssl >/dev/null || fail 'Inst
 exec 8>/run/encore-deploy.lock
 flock -n 8 || fail "Another install is in progress."
 sha256sum --check --strict --quiet SHA256SUMS
+if [ -d GodotSharp ]; then
+    command -v dotnet >/dev/null && dotnet --list-runtimes |
+        awk '$1 == "Microsoft.NETCore.App" && int($2) >= 10 { ok=1 } END { exit !ok }' ||
+        fail 'Godot .NET requires a system-wide .NET 10 runtime. On Ubuntu: sudo apt install dotnet-runtime-10.0'
+fi
 
 config=/etc/encore
 dest=/opt/encore
@@ -74,11 +79,21 @@ install -d -m 0755 "$stage"
 install -m 0755 godot start.sh "$stage/"
 cp -R game Legal "$stage/"
 chmod -R a+rX "$stage/game" "$stage/Legal"
+if [ -d GodotSharp ]; then
+    cp -R GodotSharp "$stage/"
+    chmod -R a+rX "$stage/GodotSharp"
+fi
 chmod 0711 "$work"
-systemd-run --quiet --pipe --wait --collect --property=DynamicUser=yes \
+if ! systemd-run --quiet --pipe --wait --collect --property=DynamicUser=yes \
     --property="LoadCredential=private.key:$config/private.key" \
     --property=ProtectHome=yes --property=ProtectSystem=strict --property=PrivateTmp=yes \
-    --property="WorkingDirectory=$stage" --setenv=HOME=/tmp "$stage/start.sh" --check
+    --property="WorkingDirectory=$stage" --setenv=HOME=/tmp "$stage/start.sh" --check > "$work/check.log" 2>&1; then
+    cat "$work/check.log" >&2
+    fail "Server preflight failed."
+fi
+cat "$work/check.log"
+grep -q '^CHECK port=' "$work/check.log" || fail 'Server preflight did not finish.'
+if grep -Eq '^(SCRIPT )?ERROR:' "$work/check.log"; then fail 'Server preflight reported an error.'; fi
 if [ -d "$dest" ]; then
     [ -f "$dest/start.sh" ] && [ -d "$dest/game" ] || fail "$dest is not an Encore installation."
 fi
@@ -109,7 +124,7 @@ if mv -T "$stage" "$dest" &&
     systemctl enable encore.service &&
     systemctl restart encore.service && ready; then
     if [ -d "$work/old" ]; then
-        for file in godot start.sh game Legal; do rm -rf -- "$work/old/$file"; done
+        for file in godot GodotSharp start.sh game Legal; do rm -rf -- "$work/old/$file"; done
         if ! rmdir "$work/old"; then
             echo "Kept additional files in $work/old." >&2
             trap - EXIT
