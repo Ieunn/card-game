@@ -1,0 +1,50 @@
+{
+  "bandA": [
+    "star",
+    "shark",
+    "mix",
+    "cherry"
+  ],
+  "bandB": [
+    "howl",
+    "peach",
+    "frog",
+    "bird"
+  ],
+  "bandC": [
+    "mochi",
+    "jazz",
+    "bandit",
+    "bubble"
+  ],
+  "bandD": [
+    "dots",
+    "punk",
+    "eight",
+    "duck"
+  ],
+  "gold": [
+    "queen",
+    "rex",
+    "puff",
+    "fuzz"
+  ],
+  "faces": [
+    "player",
+    "flame",
+    "tofu",
+    "nova"
+  ],
+  "facesCheer": [
+    "player_cheer",
+    "flame_cheer",
+    "tofu_cheer",
+    "nova_cheer"
+  ],
+  "facesWhoa": [
+    "player_whoa",
+    "flame_whoa",
+    "tofu_whoa",
+    "nova_whoa"
+  ]
+}

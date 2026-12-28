@@ -1,0 +1,33 @@
+config_version=5
+
+[application]
+
+config/name="再来一首！"
+config/name_localized={
+"en": "One More Song!",
+"zh_CN": "再来一首！"
+}
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="OneMoreSong"
+config/icon="res://icon.svg"
+run/main_scene="res://app/main.tscn"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/vsync/vsync_mode=1
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.10, 0.055, 0.15, 1)
+textures/canvas_textures/default_texture_filter=2

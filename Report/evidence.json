@@ -1,0 +1,447 @@
+{
+  "fork": {
+    "hand": [
+      "shark",
+      "star",
+      "punk",
+      "duck"
+    ],
+    "hearts": [
+      11,
+      10
+    ],
+    "paths": [
+      [
+        {
+          "coins": [
+            [
+              "eight",
+              true
+            ]
+          ],
+          "hearts": [
+            18,
+            10
+          ],
+          "lead": "star",
+          "partner": "eight",
+          "performed": [
+            "star",
+            "eight",
+            "bird",
+            "howl",
+            "cherry"
+          ],
+          "stage": [
+            "mochi",
+            "bubble",
+            "jazz",
+            "star"
+          ]
+        },
+        {
+          "coins": [
+            [
+              "dots",
+              false
+            ]
+          ],
+          "hearts": [
+            18,
+            19
+          ],
+          "lead": "frog",
+          "partner": "bubble",
+          "performed": [
+            "frog",
+            "bubble",
+            "star",
+            "jazz",
+            "mochi",
+            "dots"
+          ],
+          "stage": [
+            "bird",
+            "frog",
+            "howl",
+            "eight"
+          ]
+        }
+      ],
+      [
+        {
+          "coins": [
+            [
+              "eight",
+              true
+            ]
+          ],
+          "hearts": [
+            18,
+            10
+          ],
+          "lead": "duck",
+          "partner": "cherry",
+          "performed": [
+            "duck",
+            "cherry",
+            "howl",
+            "bird",
+            "eight"
+          ],
+          "stage": [
+            "mochi",
+            "duck",
+            "bubble",
+            "jazz"
+          ]
+        },
+        {
+          "coins": [
+            [
+              "dots",
+              true
+            ]
+          ],
+          "hearts": [
+            18,
+            24
+          ],
+          "lead": "dots",
+          "partner": "duck",
+          "performed": [
+            "dots",
+            "duck",
+            "mochi",
+            "bubble",
+            "bandit",
+            "puff",
+            "jazz"
+          ],
+          "stage": [
+            "bird",
+            "dots",
+            "eight",
+            "howl"
+          ]
+        }
+      ]
+    ],
+    "stage": [
+      "howl",
+      "cherry",
+      "bird",
+      "eight"
+    ]
+  },
+  "bench": [
+    {
+      "first_sweep": [
+        460,
+        800
+      ],
+      "goal": 44,
+      "matches": 800,
+      "median": 9,
+      "ms": 74531,
+      "picked": {
+        "bandit": 603,
+        "bird": 422,
+        "bubble": 231,
+        "cherry": 231,
+        "dots": 285,
+        "duck": 919,
+        "eight": 552,
+        "frog": 601,
+        "howl": 409,
+        "jazz": 493,
+        "mix": 901,
+        "mochi": 548,
+        "peach": 219,
+        "punk": 222,
+        "shark": 424,
+        "star": 415
+      },
+      "played": {
+        "bandit": 727,
+        "bird": 558,
+        "bubble": 364,
+        "cherry": 287,
+        "dots": 354,
+        "duck": 641,
+        "eight": 395,
+        "frog": 457,
+        "howl": 316,
+        "jazz": 455,
+        "mix": 995,
+        "mochi": 690,
+        "peach": 286,
+        "punk": 288,
+        "shark": 324,
+        "star": 338
+      },
+      "policy": "groove/groove",
+      "range": [
+        6,
+        12
+      ],
+      "reward": false,
+      "seed": 1200,
+      "stats": {
+        "ahead_ends": 729,
+        "answers": 2003,
+        "behind_won": 314,
+        "blowout": 54,
+        "choices": 6961,
+        "close": 394,
+        "coin": 4553,
+        "guest": 6918,
+        "one_way": 0,
+        "points": 66772,
+        "shifts": 328,
+        "sweeps": 3732,
+        "swung": 0,
+        "turns": 7475,
+        "voices": 43207,
+        "won_first": 459
+      },
+      "trials": 5
+    },
+    {
+      "first_sweep": [
+        448,
+        800
+      ],
+      "goal": 44,
+      "matches": 800,
+      "median": 9,
+      "ms": 68711,
+      "picked": {
+        "bandit": 444,
+        "bird": 376,
+        "bubble": 236,
+        "cherry": 234,
+        "dots": 276,
+        "duck": 799,
+        "eight": 536,
+        "frog": 577,
+        "fuzz": 189,
+        "howl": 362,
+        "jazz": 481,
+        "mix": 828,
+        "mochi": 511,
+        "peach": 253,
+        "puff": 275,
+        "punk": 219,
+        "queen": 8,
+        "shark": 435,
+        "star": 448
+      },
+      "played": {
+        "bandit": 532,
+        "bird": 424,
+        "bubble": 281,
+        "cherry": 228,
+        "dots": 348,
+        "duck": 523,
+        "eight": 342,
+        "frog": 411,
+        "fuzz": 601,
+        "howl": 277,
+        "jazz": 405,
+        "mix": 755,
+        "mochi": 516,
+        "peach": 249,
+        "puff": 647,
+        "punk": 195,
+        "queen": 84,
+        "rex": 16,
+        "shark": 326,
+        "star": 327
+      },
+      "policy": "groove/groove",
+      "range": [
+        7,
+        13
+      ],
+      "reward": true,
+      "seed": 1200,
+      "stats": {
+        "ahead_ends": 723,
+        "answers": 2028,
+        "behind_won": 321,
+        "blowout": 45,
+        "choices": 10253,
+        "close": 389,
+        "coin": 4423,
+        "guest": 6088,
+        "one_way": 0,
+        "points": 66859,
+        "shifts": 361,
+        "sweeps": 4143,
+        "swung": 0,
+        "turns": 7487,
+        "voices": 43926,
+        "won_first": 501
+      },
+      "trials": 5
+    }
+  ],
+  "study": [
+    {
+      "after_first_round": [
+        193,
+        151,
+        56
+      ],
+      "batch": "debut",
+      "duet_with_previous": 840,
+      "first_move": {
+        "mix": 400
+      },
+      "first_wins": 271,
+      "last_pair": [
+        14994,
+        10985
+      ],
+      "late_reversals": 16,
+      "matches": 400,
+      "points": [
+        17637,
+        15547
+      ],
+      "previous_sings": 2583,
+      "rival": "groove",
+      "seed": 1200,
+      "turns": 3611,
+      "turns_with_decision": 2282
+    },
+    {
+      "after_first_round": [
+        122,
+        245,
+        33
+      ],
+      "batch": "random",
+      "duet_with_previous": 1007,
+      "first_move": {
+        "bandit": 57,
+        "bird": 21,
+        "cherry": 11,
+        "dots": 32,
+        "duck": 26,
+        "eight": 26,
+        "frog": 33,
+        "howl": 16,
+        "jazz": 24,
+        "mix": 64,
+        "mochi": 46,
+        "peach": 1,
+        "punk": 15,
+        "shark": 12,
+        "star": 16
+      },
+      "first_wins": 221,
+      "last_pair": [
+        14859,
+        11130
+      ],
+      "late_reversals": 12,
+      "matches": 400,
+      "points": [
+        17089,
+        16236
+      ],
+      "previous_sings": 2685,
+      "rival": "groove",
+      "seed": 1200,
+      "turns": 3727,
+      "turns_with_decision": 2159
+    },
+    {
+      "after_first_round": [
+        70,
+        309,
+        21
+      ],
+      "batch": "random_first_pairings",
+      "duet_with_previous": 985,
+      "first_move": {
+        "bandit": 26,
+        "bird": 30,
+        "bubble": 22,
+        "cherry": 19,
+        "dots": 34,
+        "duck": 30,
+        "eight": 23,
+        "frog": 21,
+        "howl": 21,
+        "jazz": 29,
+        "mix": 29,
+        "mochi": 24,
+        "peach": 29,
+        "punk": 23,
+        "shark": 22,
+        "star": 18
+      },
+      "first_wins": 96,
+      "last_pair": [
+        15203,
+        11524
+      ],
+      "late_reversals": 9,
+      "matches": 400,
+      "points": [
+        15656,
+        17659
+      ],
+      "previous_sings": 2680,
+      "rival": "groove",
+      "seed": 1200,
+      "turns": 4210,
+      "turns_with_decision": 2001
+    },
+    {
+      "after_first_round": [
+        192,
+        173,
+        35
+      ],
+      "batch": "random_second_pairings",
+      "duet_with_previous": 933,
+      "first_move": {
+        "bandit": 57,
+        "bird": 21,
+        "cherry": 11,
+        "dots": 32,
+        "duck": 26,
+        "eight": 26,
+        "frog": 33,
+        "howl": 16,
+        "jazz": 24,
+        "mix": 64,
+        "mochi": 46,
+        "peach": 1,
+        "punk": 15,
+        "shark": 12,
+        "star": 16
+      },
+      "first_wins": 344,
+      "last_pair": [
+        15197,
+        10184
+      ],
+      "late_reversals": 8,
+      "matches": 400,
+      "points": [
+        18036,
+        13921
+      ],
+      "previous_sings": 2559,
+      "rival": "groove",
+      "seed": 1200,
+      "turns": 4018,
+      "turns_with_decision": 1970
+    }
+  ]
+}

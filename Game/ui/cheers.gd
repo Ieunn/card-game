@@ -1,0 +1,152 @@
+extends "res://ui/ink.gd"
+
+const REVEAL := .37
+
+var desk
+var flashes := []
+var trail := []
+var coins := []
+var confetti := []
+var clock := 0.0
+var dice := RandomNumberGenerator.new()
+
+
+func setup(board) -> void:
+	desk = board
+	size = FULL.size
+	mouse_filter = MOUSE_FILTER_IGNORE
+	dice.seed = 217
+
+
+func reset() -> void:
+	flashes.clear()
+	coins.clear()
+	trail.clear()
+	queue_redraw()
+
+
+func note(from:Vector2,to:Vector2,col:Color,delay := .0) -> void:
+	var high := minf(from.y,to.y) - clampf(absf(to.x-from.x)*.25,61,137)
+	if high<132:
+		high = 132
+	var q := Vector2((from.x+to.x)*.5,high)
+	trail.append({"a":from,"b":to,"c":q,"color":col,"age":-delay})
+
+
+func add_hearts(pos: Vector2, count: int, totals: Array, side: int, stolen:bool, delay:=0.0) -> void:
+	var goal:Vector2 = desk.meter.target(side)
+	var start := pos
+	if stolen:
+		note(desk.meter.target(1-side),pos,desk.meter.colors[side])
+	var mid := start.lerp(goal,.5)+Vector2(70 if side==0 else -70,-65)
+	flashes.append({"p":start, "n":count, "c":mid, "q":goal, "totals":totals,"side":side,"age":-delay,"done":false})
+
+
+func burst(c:Vector2, col: Color, large:bool=false) -> void:
+	if desk.app.profile.reduced:
+		return
+	var n := 55 if large else 10
+	for i in n:
+		var vel := Vector2.from_angle(dice.randf_range(-PI*.99,-PI*.01))*dice.randf_range(130,420)
+		var color: Color = [PINK,MINT,BLUE,GOLD,PAPER,col][i%6]
+		confetti.append({"p":c,"v":vel*(1.95 if large else 1.0),"size":dice.randf_range(6,13),"c":color,"age":0.0,"life":dice.randf_range(1.2,2.0) if large else .51,"spin":dice.randf_range(-11,11),"shape":i%5})
+
+
+func coin(at:Vector2, hit:bool, invited:Array) -> void:
+	coins.append({"p":at,"hit":hit,"age":0.0,"invited":invited})
+	desk.app.sound.fx("token",0)
+
+
+func tick(dt:float) -> void:
+	clock += dt
+	for f in flashes.duplicate():
+		f.age += dt
+		if f.age >= .40 and not f.done:
+			desk.meter.land(f.totals)
+			desk.app.sound.fx("tick",-2,1.1 + minf(.52, f.n*.095))
+			f.done = true
+		if f.age>.46:
+			flashes.erase(f)
+	for p in confetti.duplicate():
+		p.age += dt
+		if p.age > p.life: confetti.erase(p)
+	for v in trail.duplicate():
+		v.age += dt
+		if v.age > .35: trail.erase(v)
+	for o in coins.duplicate():
+		var old:float = o.age
+		o.age += dt
+		if old < REVEAL and o.age >= REVEAL:
+			desk.coin_landed(o.hit,o.invited)
+			desk.app.sound.fx("beat",0,1.35 if o.hit else .65)
+			if o.hit:
+				burst(o.p,GOLD)
+		if o.age>.74:
+			coins.erase(o)
+	queue_redraw()
+
+
+func _arc(p:Vector2,q:Vector2,c:Vector2,t:float) -> Vector2:
+	return p.lerp(c,t).lerp(c.lerp(q,t),t)
+
+
+func _mic(at:Vector2, tilt:float, color:Color) -> void:
+	draw_set_transform(at,tilt)
+	polygon([-8,2,-5,32,5,32,8,2],PAPER,3.0,DARK)
+	draw_line(Vector2(-6,14),Vector2(6,14),color,5,true)
+	draw_circle(Vector2(0,-7),14,DARK,true,-1,true)
+	draw_circle(Vector2(0,-7),11,color,true,-1,true)
+	draw_line(Vector2(-10,-6),Vector2(10,-6),DARK,3.5,true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw() -> void:
+	var still:bool = desk.app.profile.reduced
+	for t in trail:
+		if t.age<0 or still:
+			continue
+		var tail := clampf((t.age-.22)/.13,0,1)
+		var head := clampf(t.age/.21,0,1)
+		for i in 23:
+			var k := float(i)/22.0
+			if k >= tail and k < head:
+				draw_circle(_arc(t.a,t.b,t.c,k),3.7,t.color,true,-1,true)
+		var tip := _arc(t.a,t.b,t.c,head)
+		if head<1.0:
+			_mic(tip,head*TAU*.83+.47,t.color)
+		else:
+			sparkle(tip,17,t.color)
+	for f in flashes:
+		if f.age<0: continue
+		var u := clampf((f.age-.14)/.27,0,1)
+		var k := u*u*(3-2*u)
+		var pos:Vector2 = f.p if still else _arc(f.p,f.q,f.c,k)
+		var s:float = 60-34*k + (0.0 if still else 8*sin(f.age*17.0))
+		var col:Color = desk.meter.colors[f.side]
+		heart(pos+Vector2(1,3),s+5,DARK)
+		heart(pos,s,col,3,PAPER)
+		if u<.70:
+			line_text(str(f.n),Rect2(pos.x-22,pos.y-29,44,55),34,DARK if f.side else PAPER,NUM)
+	for c in coins:
+		var spin:float = clampf(c.age/.40,0,1)
+		var px:Vector2 = c.p-Vector2(0,0 if still else sin(spin*PI)*76)
+		var sx := 1.0 if still else .12+.88*absf(cos(spin*PI*4))
+		draw_set_transform(px,0,Vector2(sx,1))
+		var face:bool = c.hit if spin >= .90 else cos(spin*PI*4)>=0
+		var col := GOLD if face else FAINT
+		draw_circle(Vector2(0,5),52,DARK,true,-1,true)
+		draw_circle(Vector2.ZERO,48,col,true,-1,true)
+		draw_arc(Vector2.ZERO,40,0,TAU,40,DARK,3,true)
+		pict("star" if face else "close",Vector2.ZERO,35,DARK)
+		draw_set_transform(Vector2.ZERO)
+		if c.age>.38:
+			line_text(desk.db.say("heads" if c.hit else "tails"),Rect2(px.x-77,px.y+42,154,50),29,PAPER,FACE,HORIZONTAL_ALIGNMENT_CENTER,8)
+	for p in confetti:
+		var t:float = p.age
+		var pos:Vector2 = p.p+p.v*t+Vector2.DOWN*620*t*t
+		var s:float = p.size*minf(1,(p.life-t)*5)
+		if p.shape == 0:
+			sparkle(pos,s,p.c,.31,t*p.spin)
+		else:
+			var rod := Vector2.from_angle(p.spin*t)*s*.65
+			draw_line(pos-rod,pos+rod,p.c,maxf(1,s*.49),true)

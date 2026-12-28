@@ -1,0 +1,76 @@
+{
+  "signature": "2106913992",
+  "seed": 859396,
+  "rival": "ace",
+  "opening": true,
+  "songs": [
+    {
+      "index": 1,
+      "seat": 1,
+      "choices": [
+        "rex",
+        "bird",
+        "puff"
+      ]
+    },
+    {
+      "index": 2,
+      "seat": 0,
+      "choices": [
+        "mix",
+        "fuzz",
+        "mochi"
+      ]
+    },
+    {
+      "index": 1,
+      "seat": 3,
+      "choices": []
+    },
+    {
+      "index": 3,
+      "seat": 1,
+      "choices": []
+    },
+    {
+      "index": 1,
+      "seat": 0,
+      "choices": [
+        "puff",
+        "fuzz",
+        "punk"
+      ]
+    },
+    {
+      "index": 1,
+      "seat": 0,
+      "choices": [
+        "puff"
+      ]
+    },
+    {
+      "index": 2,
+      "seat": 3,
+      "choices": [
+        "bird"
+      ]
+    },
+    {
+      "index": 3,
+      "seat": 0,
+      "choices": [
+        "bubble"
+      ]
+    },
+    {
+      "index": 1,
+      "seat": 2,
+      "choices": []
+    }
+  ],
+  "start": 2,
+  "round": [
+    11,
+    10
+  ]
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同样拿七颗心，把谁留给对手？　｜　《再来一首！》试玩复盘</title>
+<style>{{style}}</style>
+</head>
+<body>
+<header class="poster">
+  <div class="wrap">
+    <div class="kicker">《再来一首！》试玩复盘</div>
+    <h1>同样拿七颗心，<br><span>把谁留给对手？</span></h1>
+    <p>我自己打了三局《喵准了！》，又看大副打了三局。<br>最想重打的那一手，恰好把我的计划全打乱了。</p>
+  </div>
+</header>
+<main>
+  <section class="wrap first">
+    <h2>换你打这一手</h2>
+    <p class="opening">我和霜姐各唱了一首，我以 11 比 10 领先。从手里挑一位主唱，和台上的一位搭档合唱。每位乐手只唱一次，唱完就有一颗心。主唱会留在台上，下一首霜姐也能选。</p>
+    <div class="cabinet">
+      <button class="shot mainshot" type="button" aria-label="放大牌桌"><img alt="11 比 10。台上是阿柴、樱桃、啾啾、八拍，手里是大牙、阿星、刺头、大声。" src="{{shot:duel}}"></button>
+      <div class="choose">
+        <h3>让谁上台？</h3>
+        <div class="paths">
+          <button type="button" data-route="0" aria-pressed="true"><span class="faces"></span>阿星和八拍</button>
+          <button type="button" data-route="1" aria-pressed="false"><span class="faces"></span>大声和樱桃</button>
+        </div>
+        <p>两手我都打过，都让比分来到 18 比 10。</p>
+      </div>
+      <div class="reply" aria-live="polite">
+        <div class="band"><h3>轮到霜姐时，台上有谁？</h3><div id="cast"></div></div>
+        <div class="analysis"><div id="score"></div><p id="outcome"></p></div>
+      </div>
+    </div>
+    <p class="fine">两次我都拿了七颗心。霜姐的硬币一次是反面，一次是正面，这五颗心的差距不能全算在站位上。能确定的是，第二次我亲手留给她一个能同时叫来两位邻居的搭档。</p>
+    <p>看回放时，我会在大声上台的瞬间想喊停。这个念头比结尾赢没赢更接近我的目标。游戏里点“看一局”，再选“11 比 10，我来打”，就能从同一手牌试第三种答案。</p>
+  </section>
+
+  <section class="old">
+    <div class="wrap">
+      <h2>旧版确实有点像做数学题</h2>
+      <p class="opening">第一局我把三门炮凑成了 5、5、13，刚好压住对面。到了第三局，我学会了另一招。把牌往独眼身上塞，两边让它输。</p>
+      <div class="album">
+        <div class="slides">
+          <button class="shot" type="button" aria-label="放大旧版牌桌"><img id="oldBoard" alt="独眼打出 62 点" src="{{shot:heavy}}"></button>
+          <div class="track" aria-label="切换对局画面">
+            <button type="button" data-example="0" aria-pressed="true">只打中路</button>
+            <button type="button" data-example="1" aria-pressed="false">一招翻盘</button>
+            <button type="button" data-example="2" aria-pressed="false">早就够了</button>
+          </div>
+        </div>
+        <div class="memo" aria-live="polite">
+          <div data-story="0"><h3>独眼一炮打了 62</h3><p>对八爪大王的第四轮，我把中间那门炮从 4 推到 7，再到 31，最后放上火药桶，翻到 62。画面很痛快。可等下一轮发牌，我心里已经有了答案，还是找翻倍。</p></div>
+          <div data-story="1" hidden><h3>我等的就是这次转舵</h3><p>看大副打雾狼，剩 16 点耐久时，三门敌炮是 21、18、21。飞钩、海怪、急转舵，最弱的敌炮被挪到中路。两边一共能打 45，对面只剩 44。刚才还在算怎么活，这一手已经能赢了。</p></div>
+          <div data-story="2" hidden><h3>胜负已定，牌还没打完</h3><p>胡子船长还剩 27。左路能打 22，中路能打 5。这时我已经在等开炮，大副又扔了一张学舌。它确实让数字变大了，也拖过了最精彩的那个瞬间。</p></div>
+        </div>
+      </div>
+      <p>你说它像 <a href="{{url:artifact}}">Artifact 的三路</a>，也像 <a href="{{url:snap}}">Marvel Snap 的三个地点</a>。我玩下来，最像的是看着一手牌决定哪边值得救，哪边可以放。旧版每次加一点火力，我都得重看三组大小。等我发现单路能直接把船打沉，连取舍也很快变成了找乘法。</p>
+      <details>
+        <summary>六局记录</summary>
+        <div class="tablebox"><table>
+          <thead><tr><th>操作者</th><th>对手</th><th>轮数</th><th>出牌</th><th>最记得的一手</th></tr></thead>
+          <tbody>
+            <tr><td>我</td><td>老海獭</td><td>4</td><td>14</td><td>小橘一口气吃了六张牌，一炮 49。</td></tr>
+            <tr><td>我</td><td>雾狼</td><td>4</td><td>18</td><td>漂流瓶捞出第二架望远镜，临时改打飞钩。</td></tr>
+            <tr><td>我</td><td>八爪大王</td><td>5</td><td>15</td><td>独眼轰出 62，两侧火力都只有 2。</td></tr>
+            <tr><td>大副</td><td>雾狼</td><td>6</td><td>22</td><td>整局没给独眼一张牌，靠两侧翻盘。</td></tr>
+            <tr><td>大副</td><td>红尾</td><td>6</td><td>25</td><td>飞钩和学舌把两侧的敌炮都压到 2。</td></tr>
+            <tr><td>大副</td><td>胡子船长</td><td>5</td><td>19</td><td>两门炮已经够赢，仍继续出牌。</td></tr>
+          </tbody>
+        </table></div>
+        <p>我通过游戏界面逐手选牌，再用“大副掌舵”完整看了三局。这六局都赢了，合计 30 轮，打出 113 张牌。小样本只用来找值得回看的片段。</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap essay">
+    <h2>最值得留下的是第二架望远镜</h2>
+    <p>打雾狼时，漂流瓶给了我一架免费的望远镜。手里本来就有一架。第一架找到私房钱，第二架带回一只飞钩，偷来 11 点火力。我只好把刚才想好的出牌顺序全改掉。这才是旧版里我最想接着玩的十几秒。</p>
+    <div class="two">
+      <figure><button class="shot" type="button" aria-label="放大选嘉宾的画面"><img src="{{shot:guest}}" alt="小号、卷毛和暴龙三位嘉宾"></button>
+        <figcaption>选暴龙能把阿星带回手里。选卷毛，手里的啾啾就有机会模仿主唱，再请一次嘉宾。</figcaption></figure>
+      <div><h3>有些意外，翻开才轮到你做主</h3>
+        <p>我猜你在《炉石传说》里喜欢的，可能是主播翻开<a href="{{url:discover}}">发现给出的三张牌</a>，手指还没点下去的那一秒。你和他看到了同一批东西，各有一个想拿的答案。</p>
+        <p>所以米粒请嘉宾时，我让你看看台上还缺谁，再决定。这一局我拿了暴龙，结果磁带把卷毛请了上来。卷毛又把啾啾叫出来，第一首就唱到了第九个人。</p>
+      </div>
+    </div>
+    <div class="two flip">
+      <figure><button class="shot" type="button" aria-label="放大两位搭档的画面"><img src="{{shot:duet}}" alt="大牙与樱桃在同一个彩色框里，豆包紧挨在右边"></button>
+        <figcaption>大牙和樱桃共用一个位置。手里写“右边的邻居也唱”，上台后就能说“豆包也来唱”。</figcaption></figure>
+      <div><h3>刚帮过你的乐手，转身就能帮对手</h3>
+        <p><a href="{{url:donny}}">《王者万象棋》的制作人</a>谈过旧版背套路的问题。我更在意<a href="{{url:slot}}">攻略中专门留出的一个空位</a>。买来的英雄上去办件事，让下一个人接着用。你既会等新的人，也惦记手上要留下谁。</p>
+        <p>我把这个位置交给双方共用。在一次接手局里，我用啾啾模仿磁带，连请两位嘉宾。下一首，霜姐让留下的啾啾模仿米粒。她拿走了我刚才最得意的玩法。那场我输了，34 比 44。</p>
+      </div>
+    </div>
+    <p><a href="{{url:depth}}">Ben Brode 谈策略深度</a>时举过旋风斩、苦痛侍僧和暴乱狂战士。每张都好读，凑在一起却得想好先做什么。我把“八个词”当成一句提醒。要是玩家还得另查三个术语，省掉的字就白省了。</p>
+  </section>
+
+  <section class="numbers">
+    <div class="wrap">
+      <h2>我试过再送一张牌，最后关掉了</h2>
+      <p>原本全场唱完，还能额外挑一位嘉宾入手。用同一批开局试了两遍，平均每局多停下来选了四次，双方总共还是唱九首左右。这个奖励让人忙了不少，没让我更惦记下一首。</p>
+      <details>
+        <summary>看电脑对局的对照结果</summary>
+        <div class="tablebox"><table class="compare">
+          <thead><tr><th>每种各 800 局</th><th>现在的玩法</th><th>额外挑嘉宾</th></tr></thead>
+          <tbody>
+            <tr><td>每局总首数的中位数</td><td>9</td><td>9</td></tr>
+            <tr><td>平均每局唱到一半要选人的次数</td><td>8.70</td><td>12.82</td></tr>
+            <tr><td>输家离目标只差六颗心以内</td><td>394 局</td><td>389 局</td></tr>
+            <tr><td>先手获胜</td><td>459 局</td><td>501 局</td></tr>
+            <tr><td>第一轮落后一方后来获胜</td><td>314 / 729</td><td>321 / 723</td></tr>
+          </tbody>
+        </table></div>
+        <p>双方都用阿酷的普通打法。每种出法试算五次，开局编号从 1200 到 1999。每首开头选主唱和搭档不计入选人次数。第一轮指双方各唱一次，平局不计入最后一行。两组开局相同，后续抽牌与硬币顺序会变。</p>
+        <p>另取前 400 个开局，双方按原打法配对时，先手赢了 221 局。只把先手每首开头的配对换成随机，唱到一半依旧认真选人，先手只赢了 96 局。这说明配对有分量。胜率测不出你会不会想再开一局。</p>
+      </details>
+      <h3>还差在哪儿</h3>
+      <p>我现在会等对方接哪张牌，也会想接手改一招。接近 44 颗心时，我仍然会算还差几点。更大的缺口是积累。它还没有《万象棋》里把一个人养到变样的牵挂，也没有《炉石》里隔天想出新牌组、回来找人试的理由。</p>
+      <p>所以这版先把一局里的犹豫和意外做好。对我来说，最有用的信号是看完一手，会脱口而出一句“刚才那个让我来”。</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">再来一首！　·　Godot 4.8　·　本地单人对战</div></footer>
+<dialog id="zoom"><button aria-label="关闭大图" type="button">×</button><img alt=""></dialog>
+<template id="oldpics"><img src="{{shot:turn}}" alt="转舵后两侧合计能打 45 点"><img src="{{shot:finish}}" alt="胡子船长只剩 27，左中两路正好 27"></template>
+<script>{{script}}</script>
+<template id="OFL">{{license}}</template>
+</body>
+</html>
