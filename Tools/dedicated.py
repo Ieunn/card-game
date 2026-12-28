@@ -1,5 +1,6 @@
 """Create the private tarball or deploy the same minimal Linux server straight from Git."""
 
+import shutil
 import argparse
 import hashlib
 import io
