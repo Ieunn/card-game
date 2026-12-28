@@ -1,11 +1,13 @@
 extends "res://ui/records.gd"
 
 const Card = preload("res://ui/card.gd")
+const Draft = preload("res://app/band_draft.gd")
 var chosen := 0
-var draft: Dictionary
+var editor: Draft
+var draft: Dictionary:
+	get:
+		return editor.band
 var editing := false
-var is_new := false
-var dirty := false
 var name_box: LineEdit
 var page := 0
 var kind := "all"
@@ -30,7 +32,6 @@ var pointer := Vector2.ZERO
 var exchange_flash := ""
 var exchange_time := .0
 var clock := 0.0
-var safe_title := ""
 var flash := 0.0
 var max_price := 0
 var current_name: String:
@@ -52,10 +53,8 @@ func select(i: int) -> void:
 	if app.profile.bands.is_empty():
 		templates = true
 	chosen = clampi(i, 0, shelf.size() - 1)
-	draft = shelf[chosen].duplicate(true)
-	is_new = false
+	editor = Draft.new(db, shelf[chosen])
 	editing = false
-	dirty = false
 	incoming = ""
 	album_page = int(float(chosen) / PER_PAGE)
 	refresh()
@@ -107,19 +106,10 @@ func _albums() -> void:
 
 
 func _build_filter() -> void:
-	btn("filter:all", Rect2(113, 34, 92, 57), db.say("all"), "filter", GOLD if kind == "all" else DARK, "", 24, -1)
-	for i in 2:
-		var k: String = ["singer", "record"][i]
-		btn(
-			"filter:" + k,
-			Rect2(204 + i * 112, 34, 113, 57),
-			db.say(k),
-			"filter",
-			GOLD if kind == k else DARK,
-			k,
-			24,
-			-1
-		)
+	for i in 3:
+		var k: String = ["all", "singer", "record"][i]
+		var at := Rect2(111 + i * 104, 34, 102, 57)
+		btn("filter:" + k, at, db.say(k), "filter", GOLD if kind == k else DARK, "", 24, -1)
 	var genre: String = db.rules.leads[draft.lead].genre
 	for i in 2:
 		var k: String = "genre" if i == 0 else "neutral"
@@ -178,7 +168,7 @@ func _card_input(e: InputEvent, id: String) -> void:
 		else:
 			command("remove", id)
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		if draft.cards.count(id) < db.rules.copies:
+		if editor.can_add(id):
 			grab = id
 			press_at = pointer
 
@@ -257,7 +247,7 @@ func _list() -> void:
 
 
 func _rename(_text: String) -> void:
-	dirty = true
+	editor.dirty = true
 	queue_redraw()
 
 
@@ -267,96 +257,63 @@ func row(i: int) -> Rect2:
 
 
 func from_recording(band: Dictionary) -> void:
-	band.erase("style")
 	var i: int = app.profile.match_band(band)
 	if i >= 0:
 		templates = false
 		select(i)
 		_start_edit(false, false)
 	elif app.profile.bands.size() < db.rules.set_limit:
-		draft = band
+		editor = Draft.new(db, band)
 		_start_edit(true, false)
 
 
 func _start_edit(new: bool, empty: bool) -> void:
-	is_new = new
 	editing = true
-	dirty = false
 	kind = "all"
 	affinity = ""
 	price = -1
 	page = 0
 	if new:
-		if empty:
-			draft = {
-				"lead": draft.lead,
-				"cards": [],
-				"name":
-				db.say("userband", {"n": 1 + app.profile.bands.filter(func(b): return not b.has("preset")).size()})
-			}
-		else:
-			draft.name = (
-				(db.title(draft) if draft.has("remix_of") else db.say("copy.title", {"title": db.title(draft)}))
-				. left(20)
-			)
-			for k in ["preset", "rid", "remix_of"]:
-				draft.erase(k)
+		editor.compose(app.profile, empty)
 	else:
-		draft = app.profile.bands[chosen].duplicate(true)
-	safe_title = db.title(draft)
+		editor = Draft.new(db, app.profile.bands[chosen], chosen)
 	refresh()
 
 
 func _store() -> void:
-	if not db.valid_set(draft) or draft.cards.size() != db.rules.deck_size:
+	var index := editor.commit(app.profile, current_name)
+	if index < 0:
 		return
-	var label := current_name
-	if label != "" and label != safe_title:
-		draft.name = label
-	draft.edited = true
 	templates = false
-	if not draft.cards.has(draft.get("cover")):
-		draft.cover = draft.cards.front()
-	if is_new:
-		chosen = app.profile.bands.size()
-		app.profile.bands.append(draft.duplicate(true))
-	else:
-		app.profile.bands[chosen] = draft.duplicate(true)
-	app.profile.selected = chosen
-	app.profile.save()
 	app.sound.fx("claps", -6)
-	select(chosen)
+	select(index)
 
 
 func _change(id: String, add: bool) -> void:
-	if not editing or not db.allowed(id, draft.lead):
+	if not editing:
 		return
-	if add and draft.cards.count(id) >= db.rules.copies:
-		flash = .32
-		app.sound.fx("miss", -8)
-		return
-	if not add and not draft.cards.has(id):
-		return
-	if add and draft.cards.size() >= db.rules.deck_size:
-		incoming = "" if incoming == id else id
-		app.sound.fx("flip", -4)
-		return
-	if add:
-		draft.cards.append(id)
-		exchange_flash = id
-	elif incoming != "":
-		var selected := incoming
-		incoming = ""
-		if selected == id:
+	var change := editor.change(id, add, incoming)
+	match change:
+		Draft.IGNORE:
 			return
-		draft.cards[draft.cards.find(id)] = selected
-		exchange_flash = selected
-		app.sound.fx("flip", -7)
-	else:
-		draft.cards.erase(id)
-		exchange_flash = ""
+		Draft.LIMIT:
+			flash = .32
+			app.sound.fx("miss", -8)
+			return
+		Draft.CHOOSE:
+			incoming = "" if incoming == id else id
+			app.sound.fx("flip", -4)
+			return
+		Draft.CANCEL:
+			incoming = ""
+			return
+		Draft.REPLACE:
+			exchange_flash = incoming
+			incoming = ""
+			app.sound.fx("flip", -7)
+		_:
+			exchange_flash = id if add else ""
 	exchange_time = .42
-	dirty = true
 	app.sound.fx("deal", -3, 1.09 if add else .85)
 	refresh()
 
@@ -367,7 +324,7 @@ func back() -> void:
 			incoming = ""
 		elif is_instance_valid(name_box) and name_box.has_focus():
 			name_box.release_focus()
-		elif dirty:
+		elif editor.dirty:
 			app.modal("discard")
 		else:
 			select(chosen)
@@ -417,14 +374,11 @@ func command(cmd: String, v: String) -> void:
 			app.profile.save()
 			app.home()
 		"reset":
-			draft = db.starter(draft.preset)
+			editor.reset()
 			name_box.text = db.title(draft)
-			safe_title = name_box.text
-			dirty = true
 			refresh()
 		"confirm_clear":
-			draft.cards = []
-			dirty = true
+			editor.clear()
 			refresh()
 		"confirm_erase":
 			if templates:
@@ -445,10 +399,8 @@ func command(cmd: String, v: String) -> void:
 				if templates and app.profile.bands.size() >= db.rules.set_limit:
 					return
 				_start_edit(templates, false)
-			draft.lead = requested_lead
-			draft.cards = draft.cards.filter(func(id): return db.allowed(id, requested_lead))
+			editor.change_lead(requested_lead)
 			incoming = ""
-			dirty = true
 			kind = "all"
 			page = 0
 			price = -1

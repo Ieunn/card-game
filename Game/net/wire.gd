@@ -17,12 +17,8 @@ static func read(packet: PackedByteArray, limit: int) -> Dictionary:
 	return Store.normalize(parser.data)
 
 
-static func session_id() -> String:
-	return Crypto.new().generate_random_bytes(24).hex_encode()
-
-
-static func configure(peer: WebSocketPeer, server: bool) -> void:
-	peer.inbound_buffer_size = INPUT_LIMIT * 4 if server else OUTPUT_LIMIT * 2
-	peer.outbound_buffer_size = OUTPUT_LIMIT if server else INPUT_LIMIT * 4
+static func configure(peer: WebSocketPeer) -> void:
+	peer.inbound_buffer_size = OUTPUT_LIMIT * 2
+	peer.outbound_buffer_size = INPUT_LIMIT * 4
 	peer.max_queued_packets = 40
 	peer.heartbeat_interval = 7.0

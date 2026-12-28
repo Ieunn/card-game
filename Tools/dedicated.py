@@ -1,4 +1,4 @@
-"""Create the private tarball or deploy the same minimal Linux server straight from Git."""
+"""Publish the standalone .NET host, deploy on Linux or create a portable archive."""
 
 import argparse
 import hashlib
@@ -10,39 +10,14 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
-from xml.sax.saxutils import quoteattr
-
-import server_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "Server"
 GAME = ROOT / "Game"
-PROJECT = b"""config_version=5
-[application]
-config/name="EncoreServer"
-config/use_custom_user_dir=true
-config/custom_user_dir_name="EncoreServer"
-"""
-MANAGED_SETTINGS = b"""config/features=PackedStringArray("4.8", "C#")
-[dotnet]
-project/assembly_name="EncoreServer"
-"""
-
-
-def sources():
-    for folder in ("core", "net", "content", "server"):
-        for f in sorted((GAME / folder).rglob("*")):
-            parts = f.relative_to(GAME).parts
-            if f.suffix not in (".gd", ".cs") or set(parts) & {"bin", "obj", ".godot"}:
-                continue
-            if f.name not in ("web_socket.gd", "gateway.gd", "media.gd"):
-                yield "game/" + f.relative_to(GAME).as_posix(), f
-    for key in ("cards", "sets", "show", "tempo", "mix", "shop", "zh_CN", "en"):
-        yield f"game/data/{key}.json", GAME / "data" / (key + ".json")
-    for f in ("start.sh", "install.sh", "encore.service", "server.json"):
-        yield f, SERVER / f
-    for f in sorted((ROOT / "Legal").glob("*.txt")):
-        yield "Legal/" + f.name, f
+ASSEMBLY = "EncoreServer.dll"
+TABLES = ("cards", "sets", "show", "shop")
+FILES = (ASSEMBLY, "Encore.Rules.dll", "EncoreServer.deps.json", "EncoreServer.runtimeconfig.json")
+FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def certificate():
@@ -50,61 +25,77 @@ def certificate():
     return (GAME / "data" / trust).read_bytes()
 
 
-def build_managed(root):
-    """Build only server sources. The verified editor ships all four Godot NuGet packages."""
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def publish(target):
+    if not (ROOT / "Rules/Encore.Rules.csproj").is_file() or not (ROOT / "Directory.Build.props").is_file():
+        raise ValueError(
+            "Missing shared rules. For an older sparse checkout run: git sparse-checkout add Rules"
+        )
     sdk = shutil.which("dotnet")
-    versions = subprocess.check_output([sdk, "--list-sdks"], text=True).splitlines() if sdk else []
-    majors = [line.partition(".")[0] for line in versions]
-    if not any(v.isdecimal() and int(v) >= 10 for v in majors):
-        raise ValueError("Building server C# requires the .NET 10 SDK. On Ubuntu: sudo apt install dotnet-sdk-10.0")
-    workspace = root.parent / "build"
-    shutil.copytree(root / "game", workspace)
-    project = "EncoreServer.csproj"
-    shutil.copyfile(SERVER / project, workspace / project)
-    packages = root / "GodotSharp/Tools/nupkgs"
-    (workspace / "NuGet.Config").write_text(
-        "<configuration><packageSources><clear/>"
-        f'<add key="godot" value={quoteattr(str(packages))}/>'
-        "</packageSources></configuration>\n",
-        encoding="utf8",
-    )
-    env = dict(
-        os.environ,
-        DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false",
-        DOTNET_CLI_HOME=str(root.parent / "cli"),
-        DOTNET_CLI_TELEMETRY_OPTOUT="1",
-        DOTNET_GENERATE_ASPNET_CERTIFICATE="false",
-        DOTNET_NOLOGO="1",
-        DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true",
-        NUGET_PACKAGES=str(root.parent / "packages"),
-    )
-    # --headless --script uses Godot's editor layout, including the Debug assembly path.
-    output = root / "game/.godot/mono/temp/bin/Debug"
-    subprocess.run(
-        [sdk, "build", project, "--disable-build-servers", "-c", "Debug", "-o", str(output)],
-        cwd=workspace,
-        env=env,
-        check=True,
-    )
-    if not (output / "EncoreServer.dll").is_file():
-        raise ValueError("Missing managed server assembly.")
+    if not sdk or not any(
+        line.startswith("10.")
+        for line in subprocess.check_output([sdk, "--list-sdks"], text=True, creationflags=FLAGS).splitlines()
+    ):
+        raise ValueError(
+            "Building the server requires .NET 10 SDK. On Ubuntu: sudo apt install dotnet-sdk-10.0"
+        )
+    # Both projects use the SDK's reference packs. No editor, client or NuGet feed is required.
+    with tempfile.TemporaryDirectory(prefix="build-", dir=target.parent) as tmp:
+        work = Path(tmp).resolve()
+        out = work / "published"
+        local = work / "offline"
+        local.mkdir()
+        env = dict(
+            os.environ,
+            DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false",
+            DOTNET_CLI_HOME=str(work / "cli"),
+            DOTNET_CLI_TELEMETRY_OPTOUT="1",
+            DOTNET_GENERATE_ASPNET_CERTIFICATE="false",
+            DOTNET_NOLOGO="1",
+            DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true",
+            NUGET_PACKAGES=str(work / "packages"),
+        )
+        subprocess.run(
+            [
+                sdk,
+                "publish",
+                SERVER / "EncoreServer.csproj",
+                "--disable-build-servers",
+                "-m:1",
+                "-c",
+                "Release",
+                "--no-self-contained",
+                "--source",
+                local,
+                "--artifacts-path",
+                work / "build",
+                "-o",
+                out,
+                "-p:DebugType=None",
+                "-p:NuGetAudit=false",
+            ],
+            cwd=ROOT,
+            env=env,
+            check=True,
+            creationflags=FLAGS,
+        )
+        subprocess.run(
+            [sdk, out / ASSEMBLY, "--check-content", out / "data"], check=True, env=env, creationflags=FLAGS
+        )
+        (target / "data").mkdir(parents=True)
+        for name in (*FILES, *(f"data/{key}.json" for key in TABLES)):
+            shutil.copyfile(out / name, target / name)
 
 
-def stage(root, runtime, engine="auto", identity=None, installed=None):
-    files = list(sources())
-    managed = any(src.suffix == ".cs" for _, src in files)
+def stage(root, identity=None):
     root.mkdir()
-    server_runtime.stage(root, runtime, engine, managed, installed)
-    for name, src in files:
-        data = src.read_bytes()
-        if src.suffix in (".sh", ".service", ".json", ".gd", ".cs"):
-            data = data.replace(b"\r\n", b"\n")
-        target = root / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-    (root / "game/project.godot").write_bytes(PROJECT + (MANAGED_SETTINGS if managed else b""))
-    if managed:
-        build_managed(root)
+    publish(root / "app")
+    for name in ("start.sh", "install.sh", "encore.service", "server.json"):
+        (root / name).write_bytes((SERVER / name).read_bytes().replace(b"\r\n", b"\n"))
     cert = certificate()
     if identity is not None:
         if cert != (identity / "server.crt").read_bytes():
@@ -113,19 +104,19 @@ def stage(root, runtime, engine="auto", identity=None, installed=None):
         (root / "private.key").chmod(0o600)
     (root / "server.crt").write_bytes(cert)
     hashes = [
-        server_runtime.digest(path) + "  " + path.relative_to(root).as_posix()
+        digest(path) + "  " + path.relative_to(root).as_posix()
         for path in sorted(root.rglob("*"))
         if path.is_file()
     ]
     (root / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="utf8", newline="\n")
 
 
-def package(identity, runtime, out, engine="auto"):
+def package(out, identity=None):
     out = out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
         root = Path(temp) / "encore"
-        stage(root, runtime, engine, identity=identity)
+        stage(root, identity)
         tmp = Path(temp) / "package.tar.gz"
         with tarfile.open(tmp, "w:gz", compresslevel=5) as pack:
             for path in sorted(root.rglob("*")):
@@ -134,7 +125,7 @@ def package(identity, runtime, out, engine="auto"):
                 name = path.relative_to(root).as_posix()
                 entry = tarfile.TarInfo("encore/" + name)
                 entry.size = path.stat().st_size
-                entry.mode = 0o755 if name in ("godot", "install.sh", "start.sh") else 0o644
+                entry.mode = 0o755 if name in ("install.sh", "start.sh") else 0o644
                 if name == "private.key":
                     entry.mode = 0o600
                 with path.open("rb") as stream:
@@ -159,9 +150,9 @@ def package(identity, runtime, out, engine="auto"):
     print(out, out.stat().st_size, "bytes", len(manifest), "files")
 
 
-def deploy(runtime, key, generate, engine="auto"):
-    if platform.system() != "Linux" or platform.machine() != "x86_64":
-        raise SystemExit("Run --install on the Linux x86_64 server.")
+def deploy(key, generate):
+    if platform.system() != "Linux":
+        raise SystemExit("Run --install on the Linux server.")
     if key is not None and not key.is_file():
         raise SystemExit("No such key file.")
     if not key and not generate and not Path("/etc/encore/server.crt").is_file():
@@ -170,7 +161,7 @@ def deploy(runtime, key, generate, engine="auto"):
         )
     with tempfile.TemporaryDirectory(prefix="encore-") as temp:
         root = Path(temp) / "encore"
-        stage(root, runtime, engine, installed=server_runtime.INSTALLED)
+        stage(root)
         cmd = ["sh", str(root / "install.sh"), "--git"]
         if key:
             cmd += ["--key", str(key.resolve())]
@@ -183,29 +174,24 @@ def deploy(runtime, key, generate, engine="auto"):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("runtime", nargs="?", type=Path, help="Official Godot 4.8 Linux x86_64 standard or .NET ZIP")
     cli.add_argument("--install", action="store_true", help="Install or upgrade this checkout on Ubuntu")
-    cli.add_argument(
-        "--engine",
-        choices=("auto", *server_runtime.ENGINES),
-        default="auto",
-        help="Auto detects the ZIP, requires .NET for C# and otherwise keeps the installed edition",
-    )
     tls = cli.add_mutually_exclusive_group()
     tls.add_argument("--key", type=Path, help="First install, private key matching Game/data/tour.crt")
-    tls.add_argument(
-        "--new-identity", action="store_true", help="First install, issue a fresh certificate for clients"
+    tls.add_argument("--new-identity", action="store_true", help="First install, issue a fresh certificate")
+    tls.add_argument("--identity", type=Path, help="Include the matching private key in a private archive")
+    cli.add_argument(
+        "--output", type=Path, help="Archive destination (default: Private/encore-ubuntu.tar.gz)"
     )
-    cli.add_argument("--identity", type=Path, default=ROOT / "Private" / "identity")
-    cli.add_argument("--output", type=Path, default=ROOT / "Private" / "encore-ubuntu-x86_64.tar.gz")
     args = cli.parse_args()
     try:
         if args.install:
-            deploy(args.runtime, args.key, args.new_identity, args.engine)
+            if args.identity or args.output:
+                cli.error("--identity and --output are archive options.")
+            deploy(args.key, args.new_identity)
         else:
-            if args.key or args.new_identity or not args.runtime:
-                cli.error("Supply the runtime ZIP for a private bundle, or use --install to deploy.")
-            package(args.identity, args.runtime, args.output, args.engine)
+            if args.key or args.new_identity:
+                cli.error("Use --install with --key or --new-identity.")
+            package(args.output or ROOT / "Private" / "encore-ubuntu.tar.gz", args.identity)
     except subprocess.CalledProcessError as exc:
         cli.exit(exc.returncode, f"Failed to run {exc.cmd[0]}. See output above.\n")
     except (OSError, ValueError) as exc:

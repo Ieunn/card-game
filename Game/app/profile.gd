@@ -1,7 +1,6 @@
 extends RefCounted
 
 const Store = preload("res://content/json_store.gd")
-const Show = preload("res://core/show.gd")
 const Wardrobe = preload("res://app/wardrobe.gd")
 const USER_PATH := "user://tour.json"
 const LEGACY_PATH := "user://tonight.json"
@@ -16,6 +15,7 @@ var opponent := ""
 var speed := 0
 var selected := 0
 var bands := []
+var _unavailable := []
 var next_first := 0
 var ongoing := {}
 var shows := []
@@ -31,13 +31,13 @@ var band: Dictionary:
 		return {} if bands.is_empty() else bands[selected]
 
 
-func _init(db, writable := true, location := USER_PATH) -> void:
+func _init(db, writable := true, location := USER_PATH, current := {}) -> void:
 	live = writable
 	path = location
 	edition = db.signature
 	level = db.rules.default_rival
 	next_first = db.rules.starting_player
-	var data: Dictionary = Store.read(path) if live else {}
+	var data: Dictionary = current if not current.is_empty() else (Store.read(path) if live else {})
 	_can_rotate = not data.is_empty()
 	if live and data.is_empty():
 		data = Store.read(path + ".bak")
@@ -60,22 +60,24 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 			set(k, clampf(float(data[k]), 0, 1))
 	if data.get("bands") is Array:
 		var used := {}
-		for b in data.bands:
-			if bands.size() >= db.rules.set_limit:
-				break
+		for i in data.bands.size():
+			var b = data.bands[i]
 			if not b is Dictionary:
 				continue
 			var k = b.get("preset", "")
-			if k != "":
-				if used.has(k) or not db.sets.has(k):
-					continue
-				if not b.get("edited", false):
-					var lead = b.get("lead")
-					b = db.starter(k)
-					if not legacy and db.rules.leads.has(lead) and db.compatible(b, lead):
-						b.lead = lead
-			if not db.valid_set(b):
+			if not k is String or used.has(k):
 				continue
+			if k != "" and db.sets.has(k) and not b.get("edited", false):
+				var lead = b.get("lead")
+				b = db.starter(k)
+				if not legacy and db.rules.leads.has(lead) and db.compatible(b, lead):
+					b.lead = lead
+			if bands.size() >= db.rules.set_limit or (k != "" and not db.sets.has(k)) or not db.valid_set(b):
+				if b.get("cards") is Array and b.get("lead") is String:
+					_unavailable.append(b)
+				continue
+			if data.get("selected") is int and i == data.selected:
+				selected = bands.size()
 			if k != "":
 				used[k] = true
 			bands.append(b)
@@ -90,8 +92,6 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 			bands.append(db.starter(k))
 	if rivals().has(data.get("opponent")):
 		opponent = data.opponent
-	if data.get("selected") is int:
-		selected = clampi(data.selected, 0, maxi(0, bands.size() - 1))
 	if not data.get("editions") is Dictionary:
 		return
 	editions = data.editions
@@ -110,10 +110,10 @@ func _init(db, writable := true, location := USER_PATH) -> void:
 
 
 static func validate(db, t: Variant, finished: bool) -> bool:
-	if not Show.valid_header(db, t):
+	if not t is Dictionary or not t.get("moves") is Array:
 		return false
-	var match_data := Show.new(db, t, false)
-	if not match_data.restore(t) or (match_data.table.winner >= 0) != finished:
+	var match_data: Dictionary = db.engine.Restore(t, -1, false)
+	if match_data.is_empty() or (match_data.table.winner >= 0) != finished:
 		return false
 	if finished:
 		t.hearts = match_data.table.hearts.duplicate()
@@ -192,12 +192,10 @@ func record(show, online: bool) -> void:
 	shows.resize(mini(shows.size(), 6))
 
 
-func save() -> void:
+func snapshot() -> Dictionary:
 	rivals()
-	if not live:
-		return
 	editions[edition] = {"first": next_first, "shows": shows, "ongoing": ongoing}
-	var data: Dictionary = {"editions": editions, "collection": wardrobe.export_data()}
+	var data: Dictionary = {"editions": editions, "collection": wardrobe.export_data(), "bands": bands + _unavailable}
 	for k in [
 		"muted",
 		"music",
@@ -208,11 +206,17 @@ func save() -> void:
 		"level",
 		"opponent",
 		"language",
-		"bands",
 		"selected",
 		"soundcheck"
 	]:
 		data[k] = get(k)
+	return data
+
+
+func save() -> void:
+	var data := snapshot()
+	if not live:
+		return
 	if Store.write(path, data, _can_rotate) == OK:
 		_can_rotate = true
 	else:

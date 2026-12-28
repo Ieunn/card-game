@@ -25,7 +25,7 @@ func start(config: Dictionary, folder: String) -> Error:
 	elif not (url.begins_with("ws://127.0.0.1:") and url.substr(15).get_slice("/", 0).is_valid_int()):
 		return ERR_INVALID_PARAMETER
 	peer = WebSocketPeer.new()
-	Wire.configure(peer, false)
+	Wire.configure(peer)
 	return peer.connect_to_url(url, options)
 
 

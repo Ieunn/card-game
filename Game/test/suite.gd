@@ -4,7 +4,7 @@ const Store = preload("res://content/json_store.gd")
 
 const Catalog = preload("res://content/catalog.gd")
 const Profile = preload("res://app/profile.gd")
-const Show = Profile.Show
+const Show = preload("res://core/show.gd")
 const Dealer = Show.Dealer
 const Resolve = Show.Resolve
 const Validation = Catalog.Validation
@@ -64,7 +64,10 @@ func fresh(stage := [], hand := [], lead := "summer", seed_value := 125) -> Dict
 	t.skills[0] = lead
 	t.beats = 12
 	for id in stage:
-		Dealer.Stage.place(t, Dealer.make(t, id))
+		var member := Dealer.make(t, id)
+		t.arrivals += 1
+		member.entered = t.arrivals
+		t.stage.append(member)
 	for id in hand:
 		t.hands[0].append(Dealer.make(t, id))
 	return t
@@ -202,11 +205,11 @@ func openings() -> void:
 	stuck.stage.clear()
 	stuck.hands[0][0] = Dealer.make(stuck, "soda")
 	stuck.hands[1][0] = Dealer.make(stuck, "drum")
-	expect(Dealer.locked(db, stuck), "spare beats or steals cannot produce a musician")
+	expect(db.engine.Locked(stuck), "spare beats or steals cannot produce a musician")
 	stuck.hands[0][0] = Dealer.make(stuck, "bird")
-	expect(not Dealer.locked(db, stuck), "a musician in either hand prevents a refill")
+	expect(not db.engine.Locked(stuck), "a musician in either hand prevents a refill")
 	stuck.hands[0].pop_front()
-	expect(not Dealer.locked(db, stuck), "room to draw prevents a refill")
+	expect(not db.engine.Locked(stuck), "room to draw prevents a refill")
 	var table := fresh([], ["bird"])
 	table.decks[0] = []
 	play(table, 0)
@@ -229,11 +232,9 @@ func shared_stage() -> void:
 	play(t, 0)
 	expect(ids(t.stage) == ["mochi", "bird", "star", "bird"], "fifth pushes oldest, one copy at a time")
 	expect(t.hearts[0] == 8, "exit, farewell, arrival and performance")
-	t = fresh(["ray", "peach", "bird", "fox"], ["queen"])
-	var key := "summer/spins/-1"
-	db.selection_cache[key] = ["taxi"]
+	t = fresh(["ray", "peach", "bird", "fox"], ["queen"], "summer", 4)
 	go(t, ["play", t.hands[0][0].uid, 0, 1], "a departure can revive a musician")
-	db.selection_cache.erase(key)
+	expect(events("spin").any(func(e): return e.card.id == "taxi"), "revive record actually spun")
 	expect(
 		ids(t.stage) == ["bird", "queen", "fox", "ray"] and t.past == ["peach"],
 		"paid placement survives a full-stage revival"
@@ -270,8 +271,9 @@ func placement() -> void:
 	expect(ids(t.stage) == ["peach", "duck", "fox"] and events("encore").size() == 2, "both adjacent calls")
 	var first: int = t.stage.front().uid
 	go(t, ["play", t.hands[0][0].uid, 0, 0], "leftmost")
-	expect(t.stage[1].less == 1 and Dealer.Stage.oldest(t.stage).uid == first, "position and age are different")
-	var future := Dealer.Stage.before_entry(t.stage, db.rules.stage_size)
+	expect(t.stage[1].less == 1 and db.engine.Preview(t, 0).oldest == first, "position and age are different")
+	var pushed: int = db.engine.Preview(t, 0).pushed
+	var future: Array = t.stage.filter(func(c): return c.uid != pushed)
 	expect(ids(future) == ["gecko", "duck", "fox"] and t.stage.size() == 4, "non-mutating projection")
 	go(t, ["play", t.hands[0][0].uid, 0, 1], "full stage")
 	expect(
@@ -280,7 +282,7 @@ func placement() -> void:
 	t = fresh(["peach", "bird"], ["switcheroo", "riff"])
 	var first_uid: int = t.stage[0].uid
 	play(t, 0)
-	expect(ids(t.stage) == ["bird", "peach"] and Dealer.Stage.oldest(t.stage).uid == first_uid, "swap preserves ages")
+	expect(ids(t.stage) == ["bird", "peach"] and db.engine.Preview(t, 0).oldest == first_uid, "swap preserves ages")
 	expect(not Dealer.legal(db, t, ["play", t.hands[0][0].uid, first_uid, 0]), "record has no slot")
 	t = fresh(["peach", "bird"], ["giraffe"], "sun")
 	go(t, ["play", t.hands[0][0].uid, 0, 1], "two different sides")
@@ -329,7 +331,7 @@ func talents() -> void:
 				"talent leaves lead and beat available"
 			)
 			var old: int = trial.beats
-			var aim: int = Dealer.options(trial, Dealer.need(db, trial, 0))[0]
+			var aim: int = db.engine.Targets(trial, db.engine.Need(trial, 0))[0]
 			go(trial, ["play", 0, aim], "activate " + option)
 			expect(trial.beats == old - db.skills[option].cost and trial.used, "pay the new cost")
 			if not trial.offers.is_empty():
@@ -511,7 +513,7 @@ func all_actions() -> void:
 		t.played = 1
 		t.past = ["bird"]
 		t.hearts[1] = 2
-		var m := ["play", t.hands[0][0].uid, Dealer.options(t, Dealer.need(db, t, t.hands[0][0].uid))[0]]
+		var m := ["play", t.hands[0][0].uid, db.engine.Targets(t, db.engine.Need(t, t.hands[0][0].uid))[0]]
 		expect(m in Dealer.choices(db, t), "reachable " + id)
 		var mirror := t.duplicate(true)
 		go(t, m, id)

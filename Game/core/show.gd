@@ -37,37 +37,8 @@ static func pairing(
 	}
 
 
-# UIDs, random draws and mulligans must keep the original physical deal order.
-static func from_seat(recording: Dictionary, seat: int) -> Dictionary:
-	var result := recording.duplicate(true)
-	if seat == 0:
-		return result
-	result.first = 1 - result.first
-	result.deal_first = 1 - result.get("deal_first", 0)
-	result.bands.reverse()
-	if result.has("hearts"):
-		result.hearts.reverse()
-	if result.get("winner", -1) >= 0:
-		result.winner = 1 - result.winner
-	if not result.moves.is_empty() and result.moves[0][0] == "open":
-		var opening: Array = result.moves[0]
-		result.moves[0] = ["open", opening[2], opening[1]]
-	return result
-
-
 static func valid_header(db, t: Variant) -> bool:
-	if not t is Dictionary or t.get("signature") != db.signature:
-		return false
-	if not t.get("seed") is int or t.seed < 0 or t.seed > 4503599627370495 or t.get("first") not in [0, 1]:
-		return false
-	if t.get("deal_first", 0) not in [0, 1]:
-		return false
-	if not db.rules.rivals.has(t.get("level")) or not t.get("bands") is Array or t.bands.size() != 2:
-		return false
-	for band in t.bands:
-		if not db.valid_set(band):
-			return false
-	return true
+	return t is Dictionary and db.engine.ValidRecording(t)
 
 
 func _init(catalog, ticket: Dictionary, store_history := true, left := "", right := "") -> void:
@@ -77,7 +48,7 @@ func _init(catalog, ticket: Dictionary, store_history := true, left := "", right
 		header[k] = ticket[k]
 	if ticket.get("deal_first", 0) != 0:
 		header.deal_first = ticket.deal_first
-	table = Dealer.fresh(db, header.seed, header.bands, header.first, header.get("deal_first", 0))
+	table = db.engine.DealCards(header)
 	solver = Resolve.new(db)
 	tracking = store_history
 	bots = [
@@ -99,27 +70,25 @@ func plan() -> Array:
 
 
 func act(move: Variant, animate := false) -> bool:
-	if not Dealer.legal(db, table, move):
+	var before := table.duplicate(true) if tracking else {}
+	if not solver.apply(table, move, animate):
 		return false
 	if tracking:
-		history.append(table.duplicate(true))
+		history.append(before)
 	moves.append(move.duplicate())
-	solver.apply(table, move, animate)
 	clips = solver.timeline
 	return true
 
 
 func restore(ticket_data: Dictionary, limit := -1) -> bool:
-	if not valid_header(db, ticket_data) or not ticket_data.get("moves") is Array or ticket_data.moves.size() > 1024:
+	if not moves.is_empty() or not ticket_data.get("moves") is Array:
 		return false
-	if not moves.is_empty():
+	var restored: Dictionary = db.engine.Restore(ticket_data, limit, tracking)
+	if restored.is_empty():
 		return false
-	var n: int = ticket_data.moves.size() if limit < 0 else limit
-	if n > ticket_data.moves.size():
-		return false
-	for i in n:
-		if not act(ticket_data.moves[i]):
-			return false
+	table = restored.table
+	history = restored.history
+	moves = ticket_data.moves.slice(0, limit if limit >= 0 else ticket_data.moves.size(), 1, true)
 	return true
 
 

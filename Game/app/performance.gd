@@ -1,7 +1,6 @@
 extends RefCounted
 
 const Show = preload("res://core/show.gd")
-const Resolve = Show.Resolve
 var app
 var view
 var db
@@ -50,7 +49,7 @@ func keep(mulligan: Array) -> void:
 
 
 func _snapshot() -> Dictionary:
-	return Resolve.view(show.table)
+	return db.engine.View(show.table)
 
 
 func _plan() -> Array:

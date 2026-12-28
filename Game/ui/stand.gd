@@ -94,7 +94,7 @@ func _beats(t: Dictionary) -> void:
 		impact(center - Vector2(27, 12), Vector2(67, 61) * sin(desk.beat_fx * PI), GOLD, 9)
 	beat_badge(center - Vector2(27, 12), amount, tone if amount > 0 else FAINT, 30)
 	line_text(db.say("beat.one" if amount == 1 else "beat"), Rect2(center.x + 11, center.y - 39, 67, 55), 30, PAPER)
-	var slots: int = maxi(amount, desk.Dealer.allowance(db, t, t.side))
+	var slots: int = maxi(amount, desk.options.allowance)
 	var step: float = 154.0 / maxi(1, slots)
 	for i in slots:
 		slash(
@@ -109,10 +109,7 @@ func _hero(t: Dictionary) -> void:
 	var id: String = t.skills[a]
 	var hero: Dictionary = db.skills[id]
 	var can: bool = (
-		desk.playable()
-		and t.beats >= hero.cost
-		and not t.used
-		and not desk.Dealer.options(t, desk.Dealer.need(db, t, 0)).is_empty()
+		desk.playable() and t.beats >= hero.cost and not t.used and not desk.options.pieces[0].targets.is_empty()
 	)
 	var fill := GOLD if can or desk.gig.spectating() else FAINT
 	var hot: bool = desk.pointer.area == "skill" or desk.pointer.selected == 0 or desk.pointer.held == 0

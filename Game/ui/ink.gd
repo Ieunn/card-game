@@ -1,5 +1,7 @@
 extends "res://ui/print.gd"
 
+const PRICE_WIDTH := 48.0
+
 
 func sparkle(c: Vector2, radius: float, color: Color, thick := .26, rot := 0.0, count := 4) -> void:
 	if radius < 1.0:
@@ -299,17 +301,25 @@ func seal(catalog, genre: String, c: Vector2, radius: float, named := false) -> 
 	insignia(genre, c, radius * .66, tone)
 
 
-func kind_stamp(record: bool, center: Vector2, r: float, front: Color, back: Color) -> void:
+func _row_price(tag: Rect2, price: int, record: bool, active: bool) -> void:
+	var c := tag.get_center()
+	var h := tag.size.y
+	var ink := GOLD if record else BLACK
 	if record:
-		draw_circle(center, r, front, true, -1, true)
-		draw_arc(center, r * .78, -1.48, -.34, 12, back, r * .13, true)
-		draw_arc(center, r * .78, 1.73, 2.79, 12, back, r * .13, true)
-		draw_circle(center, r * .42, back, true, -1, true)
-		draw_circle(center, r * .19, front, true, -1, true)
+		var r := h * .49
+		draw_circle(c, r, BLACK, true, -1, true)
+		draw_arc(c, r - 1, 0, TAU, 40, Color("#786d94"), 1.6, true)
+		for start in [-.91, PI - .91]:
+			draw_arc(c, r * .8, start, start + .58, 10, Color("#ddd4ef"), r * .16, true)
 	else:
-		pict("mic", center, r * 1.06, front)
-		draw_arc(center + Vector2(-.43, .74) * r, r * .24, .07, 3.68, 12, front, r * .15, true)
-		draw_line(center + Vector2(-.32, -.37) * r, center + Vector2(.42, .34) * r, back, r * .14, true)
+		var paper := DARK if active else GOLD
+		slash(tag, paper, 5)
+		draw_circle(Vector2(tag.position.x + 3, c.y), 4, DARK, true, -1, true)
+		var seam := Color(PAPER if active else BLACK, .65)
+		draw_dashed_line(tag.end - Vector2(8, h), tag.end - Vector2(13, 0), seam, 1.5, 3.5)
+	var fs := mini(32, roundi(h * (.86 if record else .96)))
+	tag.position -= Vector2(1 if record else 3, roundf(fs * .065))
+	line_text(str(price), tag, fs, PAPER if active else ink, NUM)
 
 
 func card_row(
@@ -324,21 +334,21 @@ func card_row(
 	var y := p.position.y
 	var front := BLACK if active else PAPER
 	var edge := genre_color(catalog, genre)
-	slash(p, base, 6)
+	if record and not active:
+		base = base.lerp(Color("#243265"), .65)
+	var tag := Rect2(x, y, PRICE_WIDTH, h)
+	slash(p.grow_individual(-PRICE_WIDTH * .5, 0, 0, 0) if record else p, base, 6)
 	var photo := art(data.art)
 	var rect := Rect2(p.end.x - 127, y, 81, h)
 	var source := Rect2(0, photo.get_height() * .23, photo.get_width(), photo.get_width() * h / 81.0)
 	draw_texture_rect_region(photo, rect, source)
 	slash(Rect2(rect.position.x - 10, y, 20, h), base, 9)
 	slash(Rect2(rect.end.x - 6, y, 16, h), base, 8)
-	var tag := Rect2(x + 1, y, 42, h)
-	slash(tag, GOLD if not active else DARK, 6)
-	line_text(str(data.cost), tag, mini(32, int(h * 1.08)), BLACK if not active else PAPER, NUM)
+	_row_price(tag, data.cost, record, active)
 	var r := minf(13, h * .381)
-	kind_stamp(record, Vector2(x + 62, cy), r, front, base)
 	line_text(
 		catalog.name_of(k),
-		Rect2(x + 86, y, p.size.x - 242, h),
+		p.grow_individual(-PRICE_WIDTH - 11, 0, -168, 0),
 		mini(26, int(h * .83)),
 		front,
 		FACE,

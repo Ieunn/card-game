@@ -1,8 +1,8 @@
 extends Control
 
-const Store = preload("res://content/json_store.gd")
+const Releases = preload("res://content/releases.gd")
 const Show = preload("res://core/show.gd")
-const Catalog = preload("res://content/catalog.gd")
+const Store = preload("res://content/json_store.gd")
 const Profile = preload("res://app/profile.gd")
 const Sound = preload("res://app/sound.gd")
 const Home = preload("res://ui/home.gd")
@@ -19,6 +19,8 @@ const Conductor = preload("res://app/performance.gd")
 const Ink = preload("res://ui/ink.gd")
 
 var db
+var releases
+var data_root := ""
 var profile
 var screen
 var overlay
@@ -41,27 +43,42 @@ var exiting := false
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	db = Catalog.new()
-	profile = Profile.new(db, not testing, save_path)
-	intro_data = db.lesson
-	if not testing or not link_settings.is_empty():
-		if not testing and local_cache.is_empty():
-			local_cache = "user://session.json"
-		link = Gateway.new(db, link_settings, local_cache, make_transport, get_identity)
-		link.stage.connect(_network_stage)
-		link.problem.connect(_network_error)
-	db.locale = profile.language
 	_fit()
-	get_window().title = db.say("title")
+	if not testing and local_cache.is_empty():
+		local_cache = "user://session.json"
+	releases = Releases.new(data_root)
+	var saved := {}
+	if not testing or not link_settings.is_empty():
+		if link_settings.is_empty():
+			link_settings = Gateway.settings_at(releases.root)
+		saved = Gateway.saved_session(local_cache, link_settings)
+	_use_catalog(releases.initial(saved.get("release", "")))
 	if profile.fullscreen and not testing:
 		get_window().mode = Window.MODE_FULLSCREEN
+	if OS.is_stdout_verbose():
+		print("Encore home ready ", Time.get_ticks_msec(), " ms, rules ", db.signature)
+
+
+func _use_catalog(next) -> void:
+	var current: Dictionary = profile.snapshot() if profile else {}
+	if link:
+		link.shutdown()
+	if sound:
+		clear(sound)
+	db = next
+	profile = Profile.new(db, not testing, save_path, current)
+	intro_data = db.lesson
+	db.locale = profile.language
+	get_window().title = db.say("title")
+	if not testing or not link_settings.is_empty():
+		link = Gateway.new(db, link_settings, local_cache, make_transport, get_identity, releases.root)
+		link.stage.connect(_network_stage)
+		link.problem.connect(_network_error)
 	sound = Sound.new()
 	add_child(sound)
 	sound.setup(profile, db.mix, db.folder)
 	Ink.warm(db)
 	home()
-	if OS.is_stdout_verbose():
-		print("Encore home ready ", Time.get_ticks_msec(), " ms, rules ", db.signature)
 
 
 func _fit() -> void:
@@ -268,6 +285,10 @@ func _process(dt: float) -> void:
 		if not pending_stage.is_empty() and not overlay:
 			if screen is Home or (screen is Lineup and screen.tuner and screen.tuner.completed):
 				_join_live(pending_stage)
+	if screen is Home and not overlay and pending_stage.is_empty() and (not link or link.idle()):
+		var next = releases.poll(db.revision, dt)
+		if next:
+			_use_catalog(next)
 	if gig and (not overlay or gig.mode == "online"):
 		var elapsed: float = minf(dt, .15) * gig.get_speed()
 		screen.step(elapsed)

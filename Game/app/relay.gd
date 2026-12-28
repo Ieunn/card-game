@@ -21,14 +21,9 @@ func _commit(packet: Dictionary) -> void:
 	revision = packet.rev
 	cause = packet.cause
 	if packet.has("replay"):
-		var oriented := Show.from_seat(packet.replay, packet.seat)
-		var saved := Show.new(db, oriented, false)
-		if (
-			saved.restore(oriented)
-			and saved.table.winner == show.table.winner
-			and saved.table.hearts == show.table.hearts
-		):
-			show.header = {"bands": oriented.bands}
+		var bands: Array = db.engine.VerifyResult(packet.replay, packet.seat, show.table.hearts, show.table.winner)
+		if bands.size() == 2:
+			show.header = {"bands": bands}
 	if cause != "" and show.table.winner >= 0 and not archived:
 		archived = true
 		app.profile.record(show, true)

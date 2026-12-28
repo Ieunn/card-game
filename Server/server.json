@@ -15,5 +15,11 @@
   "result_seconds": 75,
   "strikes": 2,
   "move_limit": 480,
-  "data": ""
+  "data": "",
+  "path": "/concert",
+  "tick_ms": 100,
+  "hello_seconds": 8,
+  "send_queue": 12,
+  "packet_burst": 20,
+  "packets_per_second": 8
 }

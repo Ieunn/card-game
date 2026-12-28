@@ -201,9 +201,7 @@ func _nameplate(edge: Color) -> void:
 	var plate := Rect2(cx - width * .5, 177, width, 61)
 	brush(plate, BLACK, "streak")
 	var label := PAPER if genre.is_empty() and not talent else edge
-	if not talent:
-		kind_stamp(record, Vector2(32 if musician else 35, 208), 14, label, BLACK)
-	var r := Rect2(52 if not talent else 25, 180, 126 if musician else 166 if record else 196, 53)
+	var r := Rect2(15, 180, 161, 53) if musician else Rect2(25, 180, W - 50, 53)
 	line_text(title, r, 35, label if not musician else PAPER, FACE)
 	if musician:
 		heart_badge(Vector2(211, 207), points, points > db.cards[key].value)

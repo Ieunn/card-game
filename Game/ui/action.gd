@@ -107,12 +107,8 @@ func _draw() -> void:
 			front = BLACK if selected else GOLD if active else PAPER
 			if selected or active:
 				brush(r.grow(2), fill if selected else Color("#493153"), "paint")
-			if icon != "" and (icon.begins_with("genre.") or icon in ["record", "singer"]):
-				var p := Vector2(25, c.y)
-				if icon.begins_with("genre."):
-					insignia(icon.get_slice(".", 1), p, 13, front)
-				else:
-					kind_stamp(icon == "record", p, 12, front, fill)
+			if icon.begins_with("genre."):
+				insignia(icon.get_slice(".", 1), Vector2(25, c.y), 13, front)
 				line_text(title, Rect2(41, 0, size.x - 49, size.y), fs, front, NUM if latin else FACE)
 				return
 		"tag":

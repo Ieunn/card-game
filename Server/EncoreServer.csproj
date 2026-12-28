@@ -1,9 +1,14 @@
-<Project Sdk="Godot.NET.Sdk/4.8.0">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <GodotTargetPlatform>linuxbsd</GodotTargetPlatform>
-    <EnableDynamicLoading>true</EnableDynamicLoading>
-    <DebugType>none</DebugType>
-    <Optimize>true</Optimize>
+    <UseAppHost>false</UseAppHost>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Encore.Tests" />
+    <ProjectReference Include="../Rules/Encore.Rules.csproj" />
+    <Content Include="server.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Game/data/cards.json;../Game/data/show.json;../Game/data/sets.json;../Game/data/shop.json"
+             Link="data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

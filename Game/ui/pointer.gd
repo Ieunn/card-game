@@ -1,6 +1,5 @@
 extends RefCounted
 
-const Dealer = preload("res://core/dealer.gd")
 const Skill := 0
 const None := -1
 var v
@@ -105,11 +104,8 @@ func _space(p: Vector2) -> void:
 		return
 	if not Rect2(222, 133, 1156, 410).has_point(p) or not v.db.cards[v.pieces[held].key].has("value"):
 		return
-	var row: Array = v.state.stage
-	var prior := Dealer.Stage.before_entry(row, v.db.rules.stage_size)
-	if prior.size() != row.size():
-		pushed = Dealer.Stage.oldest(row).uid
-	var n := prior.size() + 1
+	pushed = v.options.pushed
+	var n: int = v.options.slots
 	var best := 10000.0
 	for i in n:
 		var dx := absf(v.Formation.stage(i, n).x - p.x)
@@ -230,10 +226,10 @@ func event(e: InputEvent) -> void:
 func _prepare(uid: int) -> bool:
 	var t: Dictionary = v.state
 	var db = v.db
-	var c: Dictionary = Dealer.card(t, uid) if uid != 0 else {}
-	var amount: int = db.skills[t.skills[t.side]].cost if uid == 0 else Dealer.cost(db, t, c)
-	var goal := Dealer.need(db, t, uid)
-	choices = Dealer.options(t, goal)
+	var info: Dictionary = v.options.pieces[uid]
+	var amount: int = info.cost
+	var goal: String = info.goal
+	choices = info.targets
 	var note := ""
 	if uid == 0 and t.used:
 		note = db.say("skill.used")

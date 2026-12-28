@@ -71,7 +71,11 @@ func _init() -> void:
 				var list: Array = []
 				for i in db.rules.copies:
 					list.append_array(db.candidates(band.lead, "all"))
-				Dealer.shuffle(list, rng)
+				for n in range(list.size() - 1, 0, -1):
+					var j := rng.randi_range(0, n)
+					var swap = list[n]
+					list[n] = list[j]
+					list[j] = swap
 				band.cards = list.slice(0, db.rules.deck_size)
 		if not db.valid_set(a) or not db.valid_set(b):
 			printerr("Invalid band ", a.preset, " ", b.preset)

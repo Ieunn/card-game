@@ -22,7 +22,8 @@ func _init() -> void:
 		quit(1)
 		return
 	var t: Dictionary = original.table
-	var row := Dealer.Stage.before_entry(t.stage, db.rules.stage_size)
+	var pushed: int = db.engine.Preview(t, 0).pushed
+	var row: Array = t.stage.filter(func(c): return c.uid != pushed)
 	var playing := Dealer.card(t, final[1])
 	var board := {
 		"signature": db.signature,

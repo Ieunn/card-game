@@ -178,7 +178,7 @@ func _process(_dt: float) -> bool:
 			g.table.hearts[x.seat] == x.state.hearts[0] and g.table.hearts[y.seat] == y.state.hearts[0], "score replay"
 		)
 		for packet in [x, y]:
-			var local := Show.from_seat(packet.replay, packet.seat)
+			var local: Dictionary = db.engine.LocalRecording(packet.replay, packet.seat)
 			var review := Show.new(db, local)
 			check(
 				(

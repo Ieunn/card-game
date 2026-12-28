@@ -9,10 +9,12 @@ StartLimitBurst=6
 Type=simple
 DynamicUser=yes
 StateDirectory=encore
+RuntimeDirectory=encore
 WorkingDirectory=/opt/encore
 Environment=HOME=/var/lib/encore
 LoadCredential=private.key:/etc/encore/private.key
 ExecStart=/opt/encore/start.sh
+ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=4
 TimeoutStopSec=10

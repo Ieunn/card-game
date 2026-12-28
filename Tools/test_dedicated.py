@@ -1,185 +1,200 @@
-"""Exercise the real installer and packager with tiny, offline Godot distributions."""
+"""Integration checks for the published Linux service. Bind only to loopback."""
 
-from contextlib import redirect_stdout
-from dataclasses import replace
-import hashlib
-import io
-import os
+from contextlib import contextmanager
+import json
 from pathlib import Path
+import shutil
+import socket
 import subprocess
 import tarfile
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
-import zipfile
 
-import dedicated
-import server_runtime as runtime
-
-
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
+import content
+import dedicated as host
 
 
-def fixture(path, engine):
-    binary = engine.name.encode()
-    support = ""
-    with zipfile.ZipFile(path, "w") as zip_out:
-        zip_out.writestr(engine.executable, binary)
-        if engine.support_sha:
-            name = "GodotSharp/Api/Debug/GodotSharp.dll"
-            data = b"managed support"
-            zip_out.writestr(engine.executable.rsplit("/", 1)[0] + "/" + name, data)
-            support = sha(f"{sha(data)}  {name}\n".encode())
-    return replace(engine, zip_sha=runtime.digest(path), binary_sha=sha(binary), support_sha=support)
+def write(path, data):
+    path.write_text(json.dumps(data), encoding="utf8")
+
+
+def config(root):
+    settings = json.loads((host.SERVER / "server.json").read_text(encoding="utf8"))
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        settings.update(bind="127.0.0.1", port=sock.getsockname()[1], tls=False)
+    path = root / "server.json"
+    write(path, settings)
+    return path
+
+
+@contextmanager
+def running(assembly, folder):
+    log = folder / "server.log"
+    with log.open("w", encoding="utf8") as stream:
+        proc = subprocess.Popen(
+            ["dotnet", assembly, "--config", config(folder)],
+            stdout=stream,
+            stderr=subprocess.STDOUT,
+            creationflags=host.FLAGS,
+        )
+
+    def wait_for(phrase):
+        deadline = time.monotonic() + 25
+        while time.monotonic() < deadline:
+            text = log.read_text(encoding="utf8", errors="replace")
+            if proc.poll() is not None:
+                break
+            if phrase in text:
+                return text
+            time.sleep(0.08)
+        raise AssertionError(f"Expected {phrase} in {text[-800:]}")
+
+    try:
+        wait_for("READY port=")
+        yield wait_for
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+        proc.wait(15)
 
 
 class ServerDeploy(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        cls.bundle = cls.root / "server.tar.gz"
+        host.package(cls.bundle)
+        with tarfile.open(cls.bundle) as archive:
+            archive.extractall(cls.root, filter="data")
+        cls.staged = cls.root / "encore"
+        cls.assembly = cls.staged / "app" / host.ASSEMBLY
+
     def setUp(self):
-        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.standard = self.tmp / "plain.zip"
-        self.dotnet = self.tmp / "renamed.zip"
-        plain = fixture(self.standard, runtime.STANDARD)
-        mono = fixture(self.dotnet, runtime.DOTNET)
-        self.enterContext(
-            patch.multiple(runtime, STANDARD=plain, DOTNET=mono, ENGINES={plain.name: plain, mono.name: mono})
-        )
-        self.fetch = self.enterContext(patch.object(runtime.urllib.request, "urlopen"))
-        self.enterContext(redirect_stdout(io.StringIO()))
+        temp = tempfile.TemporaryDirectory(dir=self.root)
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
 
-    def install(self, name, archive=None, requested="auto", managed=False, previous=None):
-        root = self.tmp / name
-        root.mkdir()
-        runtime.stage(root, archive, requested, managed, previous)
-        return root
+    def test_standalone_package(self):
+        expected = {"SHA256SUMS", "install.sh", "start.sh", "server.crt", "server.json", "encore.service"}
+        expected.update("app/" + key for key in host.FILES)
+        expected.update("app/data/" + key + ".json" for key in host.TABLES)
+        with tarfile.open(self.bundle) as archive:
+            self.assertEqual({n.removeprefix("encore/") for n in archive.getnames()}, expected)
+            self.assertEqual(archive.getmember("encore/start.sh").mode, 0o755)
+        for line in (self.staged / "SHA256SUMS").read_text().splitlines():
+            digest, name = line.split("  ")
+            self.assertEqual(digest, host.digest(self.staged / name))
+        self.assertNotIn(b"\r", (self.staged / "install.sh").read_bytes())
+        self.assertNotIn("Godot", (self.staged / "app/EncoreServer.deps.json").read_text())
+        self.assertEqual((self.staged / "server.crt").read_bytes(), host.certificate())
 
-    def test_fresh_download_retries_bad_digest_then_reuses_binary(self):
-        self.fetch.side_effect = [io.BytesIO(b"damaged archive"), io.BytesIO(self.standard.read_bytes())]
-        first = self.install("first")
-        second = self.install("update", previous=first)
-        self.assertEqual(self.fetch.call_count, 2)
-        self.assertEqual((second / "godot").read_bytes(), b"standard")
-
-    def test_renamed_dotnet_archive_survives_plain_update(self):
-        first = self.install("linux", self.dotnet)
-        second = self.install("update", previous=first)
-        self.assertEqual(runtime.support_digest(second), runtime.DOTNET.support_sha)
-        self.assertEqual((second / "godot").read_bytes(), b"dotnet")
-        self.fetch.assert_not_called()
-
-    def test_missing_dll_redownloads_same_edition(self):
-        first = self.install("linux", self.dotnet)
-        next(first.rglob("*.dll")).unlink()
-        self.fetch.return_value = io.BytesIO(self.dotnet.read_bytes())
-        repaired = self.install("update", previous=first)
-        self.assertTrue(self.fetch.call_args.args[0].endswith(runtime.DOTNET.archive))
-        self.assertEqual(runtime.support_digest(repaired), runtime.DOTNET.support_sha)
-
-    def test_request_dotnet_without_changing_source(self):
-        self.fetch.return_value = io.BytesIO(self.dotnet.read_bytes())
-        root = self.install("dotnet", requested="dotnet")
-        self.assertEqual(runtime.support_digest(root), runtime.DOTNET.support_sha)
-        self.fetch.assert_called_once()
-
-    def test_source_upgrade_and_explicit_switch_back(self):
-        first = self.install("linux", self.standard)
-        self.fetch.return_value = io.BytesIO(self.dotnet.read_bytes())
-        managed = self.install("upgrade", managed=True, previous=first)
-        self.assertTrue(self.fetch.call_args.args[0].endswith(runtime.DOTNET.archive))
-        plain = self.install("back", self.standard, "standard", previous=managed)
-        self.assertFalse((plain / "GodotSharp").exists())
-
-    def test_rejects_mismatch_and_damage_without_downloading(self):
-        with self.assertRaisesRegex(ValueError, "C#"):
-            self.install("incompatible", self.standard, managed=True)
-        with self.assertRaisesRegex(ValueError, "C#"):
-            self.install("forced", requested="standard", managed=True)
-        with self.assertRaisesRegex(ValueError, "Selected"):
-            self.install("mismatch", self.dotnet, "standard")
-        self.standard.write_bytes(b"not a verified runtime")
-        with self.assertRaisesRegex(ValueError, "Unknown"):
-            self.install("unknown", self.standard)
-        self.fetch.assert_not_called()
-
-    def test_server_sources_build_before_install_and_keep_client_out(self):
-        game = self.tmp / "Game"
-        for folder in ("server/matches", "core", "client", "server/obj"):
-            source = game / folder / "Test.cs"
-            source.parent.mkdir(parents=True)
-            source.write_text("class Test {}")
-        with patch.object(dedicated, "GAME", game):
-            sources = [(name, file) for name, file in dedicated.sources() if file.suffix == ".cs"]
-        self.assertEqual([name for name, _ in sources], ["game/core/Test.cs", "game/server/matches/Test.cs"])
-        with patch.object(dedicated, "sources", return_value=sources), patch.object(
-            dedicated, "build_managed", side_effect=ValueError("invalid project")
-        ) as build:
-            with self.assertRaisesRegex(ValueError, "invalid project"):
-                dedicated.stage(self.tmp / "stage", self.dotnet)
-        build.assert_called_once()
-        self.assertFalse((self.tmp / "stage/SHA256SUMS").exists())
-
-    def test_offline_packages_include_verified_files_and_only_one_key(self):
-        identity = self.tmp / "identity"
+    def test_only_explicit_private_package_includes_key(self):
+        identity = self.folder / "test"
         identity.mkdir()
-        (identity / "server.crt").write_bytes(dedicated.certificate())
-        (identity / "private.key").write_bytes(b"test fixture")
-        gd_only = [(name, src) for name, src in dedicated.sources() if src.suffix != ".cs"]
-        for archive in (self.standard, self.dotnet):
-            out = archive.with_suffix(".tar.gz")
-            with (
-                patch.object(dedicated, "sources", return_value=gd_only),
-                patch.object(dedicated, "build_managed") as build,
-            ):
-                dedicated.package(identity, archive, out)
-            build.assert_not_called()
-            with tarfile.open(out) as bundle:
-                self.assertEqual(bundle.getmember("encore/private.key").mode, 0o600)
-                self.assertEqual(bundle.getmember("encore/godot").mode, 0o755)
-                self.assertEqual(sum(n.endswith(".key") for n in bundle.getnames()), 1)
-                self.assertEqual(any("/GodotSharp/" in n for n in bundle.getnames()), archive == self.dotnet)
-        self.fetch.assert_not_called()
+        (identity / "private.key").write_bytes(b"fixture")
+        dest = self.folder / "private.tar.gz"
+        with patch.object(host, "publish", lambda out: shutil.copytree(self.staged / "app", out)):
+            (identity / "server.crt").write_bytes(b"other")
+            with self.assertRaises(ValueError):
+                host.package(dest, identity)
+            self.assertFalse(dest.exists())
+            (identity / "server.crt").write_bytes(host.certificate())
+            host.package(dest, identity)
+        with tarfile.open(dest) as archive:
+            keys = [n for n in archive.getmembers() if n.name.endswith(".key")]
+            self.assertEqual(len(keys), 1)
+            self.assertEqual(keys[0].mode, 0o600)
 
-
-@unittest.skipUnless(os.environ.get("ENCORE_TEST_DOTNET_ZIP"), "Requires the official .NET ZIP and SDK")
-class ManagedServer(unittest.TestCase):
-    def test_gdscript_calls_compiled_csharp(self):
-        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        root = tmp / "encore"
-        probe = tmp / "Seat.cs"
-        probe.write_text(
-            "using Godot;\n"
-            "public partial class Seat : RefCounted { public int Next(int seat) => 1 - seat; }\n",
-            encoding="utf8",
-        )
-        caller = tmp / "bridge.gd"
-        caller.write_text(
-            "extends SceneTree\n"
-            "func _init():\n"
-            '    var seat = load("res://server/Seat.cs").new()\n'
-            "    if seat.Next(0) == 1 and seat.Next(1) == 0:\n"
-            '        print("PASS managed call")\n'
-            "        quit(0)\n"
-            "    else:\n"
-            "        quit(1)\n",
-            encoding="utf8",
-        )
-        sources = [("game/server/" + file.name, file) for file in (probe, caller)]
-        with patch.object(dedicated, "sources", return_value=sources):
-            dedicated.stage(root, Path(os.environ["ENCORE_TEST_DOTNET_ZIP"]))
-        host = os.environ.get("ENCORE_TEST_DOTNET_HOST", str(root / "godot"))
-        result = subprocess.run(
-            [host, "--headless", "--path", root / "game", "--quit-after", "90", "--script", "res://server/bridge.gd"],
-            env=dict(os.environ, HOME=str(tmp), APPDATA=str(tmp), XDG_DATA_HOME=str(tmp)),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+    def check_config(self, path):
+        return subprocess.run(
+            ["dotnet", self.assembly, "--config", path, "--check"],
+            capture_output=True,
             text=True,
-            encoding="utf8",
-            errors="replace",
-            timeout=120,
+            timeout=30,
+            creationflags=host.FLAGS,
         )
-        self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("PASS managed call", result.stdout)
-        self.assertNotIn("ERROR:", result.stdout)
+
+    def test_preflight_with_existing_server_settings(self):
+        path = config(self.folder)
+        old = json.loads(path.read_text())
+        for key in ("path", "tick_ms", "send_queue", "packet_burst", "packets_per_second", "hello_seconds"):
+            old.pop(key)
+        write(path, old)
+        probe = self.check_config(path)
+        self.assertEqual(probe.returncode, 0, probe.stderr)
+        self.assertIn(f"CHECK port={old['port']}", probe.stdout)
+        for change in (
+            dict(port=0),
+            dict(bind="0.0.0.0"),
+            dict(data="missing"),
+            dict(tls=True),
+            dict(max_rooms=-1),
+        ):
+            write(path, old | change)
+            self.assertNotEqual(self.check_config(path).returncode, 0, change)
+
+    def test_untrusted_update_is_not_activated(self):
+        root = self.folder / "content"
+        source = self.folder / "source"
+        shutil.copytree(self.staged / "app/data", source)
+        (source / "private.key").write_bytes(b"test")
+        content.publish(root, "v1", source, server=self.assembly)
+        self.assertEqual({p.stem for p in (root / "releases/v1").iterdir()}, set(host.TABLES))
+        marker = root / "active.json"
+        first = marker.read_bytes()
+        write(source / "show.json", {})
+        for key in ("v1", "bad", "../escape", "base"):
+            with self.assertRaises(ValueError):
+                content.publish(root, key, source, server=self.assembly)
+            self.assertEqual(marker.read_bytes(), first)
+        self.assertFalse((root / "releases/bad").exists())
+
+    def test_reload_and_rollback_without_restart(self):
+        root = self.folder / "content"
+        source = self.folder / "source"
+        shutil.copytree(self.staged / "app/data", source)
+        rules = json.loads((source / "show.json").read_text())
+        rules["goal"] += 1
+        write(source / "show.json", rules)
+        with running(self.assembly, self.folder) as wait:
+            content.publish(root, "next", source, server=self.assembly)
+            output = wait("RELOADED release=next")
+            before = output.partition("rules=")[2].split()[0]
+            after = output.rpartition("rules=")[2].split()[0]
+            self.assertNotEqual(before, after)
+            bad = root / "releases/bad"
+            shutil.copytree(source, bad)
+            write(bad / "cards.json", {"card": None})
+            content.activate(root, "bad")
+            wait("REJECTED content")
+            content.publish(root, "base", server=self.assembly)
+            wait("RELOADED release=base rules=" + before)
+
+    def test_git_install_reuses_identity_without_retaining_user_key(self):
+        seen = []
+        key = self.folder / "custom.key"
+        key.write_bytes(b"fixture")
+
+        def install(args, cwd, **_):
+            self.assertTrue((cwd / "install.sh").is_file())
+            self.assertFalse((cwd / "private.key").exists())
+            seen.append([str(v) for v in args])
+
+        with patch.object(host.platform, "system", return_value="Linux"), patch.object(
+            host.os, "geteuid", return_value=1000, create=True
+        ), patch.object(host, "stage", lambda path: shutil.copytree(self.staged, path)), patch.object(
+            host.subprocess, "run", install
+        ):
+            host.deploy(key, False)
+            host.deploy(None, True)
+        self.assertEqual(seen[0][:2], ["sudo", "sh"])
+        self.assertEqual(seen[0][-3:], ["--git", "--key", str(key.resolve())])
+        self.assertEqual(seen[1][-2:], ["--git", "--new-identity"])
 
 
 if __name__ == "__main__":

@@ -4,26 +4,19 @@ import argparse
 import hashlib
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 from zipfile import ZIP_DEFLATED, ZipFile
+
+from content import CLIENT
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "Game"
 WIN = ROOT / "Win"
 NAME = "再来一首"
 PROGRAM = NAME + "！.exe"
-CLIENT_TABLES = (
-    "cards.json",
-    "sets.json",
-    "show.json",
-    "zh_CN.json",
-    "en.json",
-    "shop.json",
-    "mix.json",
-    "tempo.json",
-    "soundcheck.json",
-    "online.json",
-    "tour.crt",
-)
+RUNTIME = "data_Encore_windows_x86_64"
+CLIENT_TABLES = (*(name + ".json" for name in CLIENT), "online.json", "tour.crt")
 PRIVATE = {".key", ".pem", ".pfx", ".p12", ".dat", ".gz", ".bak", ".tmp"}
 
 
@@ -33,8 +26,33 @@ def common():
         yield path, path.relative_to(ROOT)
 
 
+def verify_host(path):
+    if sys.platform != "win32":
+        return
+    version = subprocess.check_output(
+        [path.resolve(), "--version"], text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW
+    ).strip()
+    if not version.startswith("4.8.") or ".mono." not in version:
+        raise ValueError(f"Expected Godot 4.8 .NET, found {version!r} in {path}. Check the export template.")
+
+
 def windows():
     yield WIN / PROGRAM, Path(PROGRAM)
+    runtime = WIN / RUNTIME
+    for required in (
+        "Encore.dll",
+        "Encore.Rules.dll",
+        "Encore.runtimeconfig.json",
+        "GodotSharp.dll",
+        "coreclr.dll",
+    ):
+        if not (runtime / required).is_file():
+            raise FileNotFoundError(runtime / required)
+    for path in sorted(runtime.rglob("*")):
+        if path.is_file() and path.suffix != ".pdb":
+            if path.name == "EncoreServer.dll" or path.name == "GodotSharpEditor.dll":
+                raise ValueError(f"Unexpected assembly: {path}")
+            yield path, path.relative_to(WIN)
     for name in CLIENT_TABLES:
         yield GAME / "data" / name, Path("data") / name
     yield from common()
@@ -42,9 +60,16 @@ def windows():
 
 def source():
     yield from common()
-    for name in ["改牌.md", "README.md", "试玩复盘.html", ".gitattributes", ".gitignore"]:
+    for name in [
+        "Directory.Build.props",
+        "改牌.md",
+        "README.md",
+        "试玩复盘.html",
+        ".gitattributes",
+        ".gitignore",
+    ]:
         yield ROOT / name, Path(name)
-    for directory in ["Game", "Tools", "Art", "Report", "Server"]:
+    for directory in ["Game", "Tools", "Art", "Report", "Server", "Rules", "Tests"]:
         for path in sorted((ROOT / directory).rglob("*")):
             target = path.relative_to(ROOT)
             if not path.is_file() or set(target.parts) & {
@@ -55,7 +80,11 @@ def source():
                 "node_modules",
             }:
                 continue
-            if path.name.startswith("pilot.") or path.suffix in {".pyc", ".tmp", ".bak"}:
+            if (
+                path.name == "sound.py"
+                or path.name.startswith("pilot.")
+                or path.suffix in {".pyc", ".tmp", ".bak"}
+            ):
                 continue
             yield path, target
 
@@ -90,6 +119,7 @@ def pack(label, entries):
 
 
 def stage(folder, refresh=False):
+    verify_host(WIN / PROGRAM)
     for src, target in windows():
         protect(src, target)
         dest = folder / target

@@ -13,6 +13,7 @@ const back_box := Formation.BACKS
 const pile_box := Formation.DRAW
 var gig
 var state := {}
+var options := {}
 var stage := []
 var hand := []
 var offers := []
@@ -255,6 +256,7 @@ func _sync(immediate := false) -> void:
 	hand = []
 	var side := visible_side()
 	var opened := opening()
+	options = db.engine.Preview(state, side)
 	for row in ["stage", "hand"]:
 		var data: Array = state.stage if row == "stage" else state.hands[side]
 		var n := data.size()
@@ -281,8 +283,9 @@ func _sync(immediate := false) -> void:
 					c.scale = Vector2.ONE * .43
 			old.erase(item.uid)
 			c.visible = not opened or row == "hand"
-			c.cost = Dealer.cost(db, state, item, side)
-			c.points = Dealer.value(db, item)
+			var info: Dictionary = options.pieces[item.uid]
+			c.cost = info.cost
+			c.points = info.value
 			c.queue_redraw()
 			pieces[item.uid] = c
 			if row == "stage":
@@ -305,7 +308,7 @@ func _pose(dt: float, immediate := false) -> void:
 	var opened := opening()
 	var slot: int = pointer.gap
 	var lifted: int = pointer.pushed
-	var final_size := mini(stage.size() + 1, db.rules.stage_size)
+	var final_size: int = options.slots
 	var idx := 0
 	for row in [stage, hand]:
 		var n: int = row.size()

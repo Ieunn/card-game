@@ -11,6 +11,7 @@ signal problem(code: String)
 var config: Dictionary
 var folder: String
 var build: String
+var release_id: String
 var state := "offline"
 var room := ""
 var revision := -1
@@ -37,27 +38,54 @@ var _ending := false
 # The platform host can inject an authenticated identity and a transport with
 # the same start / poll / receive / send / close surface. No scripts in JSON.
 func _init(
-	catalog, settings: Dictionary = {}, cache := "user://session.json", adapter := Callable(), credentials := Callable()
+	catalog,
+	settings: Dictionary = {},
+	cache := "user://session.json",
+	adapter := Callable(),
+	credentials := Callable(),
+	network_root := ""
 ) -> void:
 	build = catalog.signature
-	folder = catalog.folder
+	release_id = catalog.revision
+	folder = network_root if network_root != "" else catalog.folder
 	if not OS.has_feature("editor") and folder == "":
 		folder = OS.get_executable_path().get_base_dir().path_join("data")
 	config = settings
 	factory = adapter
 	identity = credentials
 	if config.is_empty():
-		var path := folder.path_join("online.json")
-		config = Store.read(path if folder != "" and FileAccess.file_exists(path) else "res://data/online.json")
+		config = settings_at(folder)
 	_cache = cache
-	if cache != "":
-		var saved := Store.read(cache)
-		if saved.get("endpoint") == config.get("endpoint") and saved.get("until") is int and saved.get("key") is String:
-			if saved.until > Time.get_unix_time_from_system():
-				_token = saved.key
+	_token = saved_session(cache, config).get("key", "")
 	if not _valid():
 		_stopped = true
 		state = "config"
+
+
+static func settings_at(root: String) -> Dictionary:
+	var file := root.path_join("online.json")
+	return Store.read(file if root != "" and FileAccess.file_exists(file) else "res://data/online.json")
+
+
+static func saved_session(cache: String, settings: Dictionary) -> Dictionary:
+	if cache == "":
+		return {}
+	var data := Store.read(cache)
+	if data.get("endpoint") != settings.get("endpoint") or not data.get("key") is String:
+		return {}
+	if not data.get("until") is int or data.until <= Time.get_unix_time_from_system():
+		return {}
+	return data
+
+
+func idle() -> bool:
+	return (
+		room == ""
+		and _token == ""
+		and wanted.is_empty()
+		and not pending
+		and state not in ["joining", "leaving", "waiting"]
+	)
 
 
 func _valid() -> bool:
@@ -90,7 +118,13 @@ func _save(token: String) -> void:
 			DirAccess.remove_absolute(_cache)
 		return
 	Store.write(
-		_cache, {"endpoint": config.endpoint, "key": _token, "until": int(Time.get_unix_time_from_system()) + 3600}
+		_cache,
+		{
+			"endpoint": config.endpoint,
+			"key": _token,
+			"release": release_id,
+			"until": int(Time.get_unix_time_from_system()) + 3600
+		}
 	)
 
 

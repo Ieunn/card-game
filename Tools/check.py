@@ -7,23 +7,10 @@ import shutil
 from pathlib import Path
 import subprocess
 import sys
+from xml.sax.saxutils import quoteattr
 
-from rack import GAME, ROOT, FLAGS, add_args, host, read_log, sandbox, write
-from release import PROGRAM, WIN, stage
-
-
-def environment(folder):
-    folder.mkdir(exist_ok=True, parents=True)
-    target = str(folder)
-    return dict(
-        os.environ,
-        APPDATA=target,
-        LOCALAPPDATA=target,
-        XDG_DATA_HOME=target,
-        XDG_CACHE_HOME=target,
-        XDG_CONFIG_HOME=target,
-        DOTNET_CLI_HOME=target,
-    )
+from rack import environment, GAME, ROOT, FLAGS, add_args, host, read_log, sandbox, write
+from release import PROGRAM, RUNTIME, WIN, stage
 
 
 def run(args, env, expected="", timeout=900, cwd=ROOT):
@@ -104,11 +91,43 @@ def inventory():
     print("PASS inventory", len(set(names)), "images", len(table("mix")["clips"]), "audio clips")
 
 
+def build(opts, folder, env):
+    # Resolve the editor's SDK even on a machine that has never restored a Godot project.
+    engine = Path(shutil.which(opts.engine) or opts.engine).resolve()
+    packages = engine.parent / "GodotSharp/Tools/nupkgs"
+    if packages.is_dir():
+        home = folder / "profile"
+        config = home / ("NuGet" if os.name == "nt" else ".nuget/NuGet")
+        config.mkdir(exist_ok=True, parents=True)
+        (config / "NuGet.Config").write_text(
+            "<configuration><packageSources><clear/>"
+            f'<add key="godot" value={quoteattr(str(packages))}/>'
+            "</packageSources></configuration>\n",
+            encoding="utf8",
+        )
+    projects = ["Game/Encore.csproj"]
+    if not opts.build_only:
+        projects.insert(0, "Tests/Encore.Tests.csproj")
+    for project in projects:
+        run(["dotnet", "build", project, "--disable-build-servers", "-m:1", "-v", "minimal"], env)
+    if opts.build_only:
+        return
+    run(["dotnet", ROOT / "Tests/bin/Debug/net10.0/Encore.Tests.dll"], env, "PASS server")
+    if not opts.server and not opts.remote:
+        opts.server = ROOT / "Server/bin/Debug/net10.0/EncoreServer.dll"
+
+
 def project(opts):
-    inventory()
+    if not opts.build_only:
+        inventory()
     cmd = [opts.engine, "--headless", "--path", GAME]
     with sandbox() as folder:
         env = environment(folder / "profile")
+        build(opts, folder, env)
+        if opts.build_only:
+            run(cmd + ["--import"], env)
+            print("PASS Godot .NET build and import")
+            return
         run([sys.executable, ROOT / "Tools/test_dedicated.py"], env, "OK")
         print("PASS dedicated server packaging")
         run(cmd + ["--import"], env)
@@ -123,6 +142,7 @@ def project(opts):
             ("roundtrip", "PASS input", []),
             ("roundtrip", "PASS input", ["en"]),
             ("offline", "PASS offline", []),
+            ("reload", "PASS release", []),
             ("stills", "PASS placements", []),
         ):
             print("Running", name, *extra, flush=True)
@@ -138,7 +158,8 @@ def project(opts):
                 n = max(1, (opts.games + 3) // 4)
                 output = folder / f"{mode}.jsonl"
                 run(
-                    cmd + ["--script", "res://test/arena.gd", "--", n, 14976, "groove", "groove", mode, output],
+                    cmd
+                    + ["--script", "res://test/arena.gd", "--", n, 14976, "groove", "groove", mode, output],
                     env,
                     f"ARENA {2*n} games",
                 )
@@ -152,15 +173,22 @@ def project(opts):
             network += ["--remote", opts.remote]
         elif opts.tls:
             network += ["--tls", opts.tls]
+        if opts.server:
+            network += ["--server", opts.server]
         run(network, env, "PASS network")
     if opts.export:
         WIN.mkdir(exist_ok=True)
         target = WIN / PROGRAM
-        log = run(cmd + ["--export-release", "Windows Desktop", target], os.environ.copy())
+        export_env = os.environ.copy()
+        if opts.export_runtime:
+            export_env["RuntimeFrameworkVersion"] = opts.export_runtime
+        log = run(cmd + ["--export-release", "Windows Desktop", target], export_env)
         if any(p in log for p in ("res://test/", "res://server/")):
             raise ValueError("Test or server code was exported")
         if not target.exists() or target.stat().st_size < 1_000_000:
             raise RuntimeError("Missing Windows executable")
+        if not (WIN / RUNTIME / "Encore.Rules.dll").is_file():
+            raise RuntimeError("Missing shared rules in export")
         print("PASS export", target, target.stat().st_size)
 
 
@@ -213,8 +241,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     add_args(parser)
     parser.add_argument("--games", type=int, default=0, help="Opt in to AI match simulations")
-    parser.add_argument("--export", action="store_true")
-    parser.add_argument("--package-only", action="store_true")
+    task = parser.add_mutually_exclusive_group()
+    task.add_argument("--export", action="store_true")
+    task.add_argument("--build-only", action="store_true", help="Compile and import only the Godot client")
+    parser.add_argument("--export-runtime", help="Optional runtime pack version for the Windows export only")
+    task.add_argument("--package-only", action="store_true")
     args = parser.parse_args()
     if not args.package_only:
         project(args)

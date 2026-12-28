@@ -6,7 +6,7 @@ import re
 import subprocess
 import time
 
-from rack import add_args, GAME, host, read_log, ROOT, sandbox, FLAGS
+from rack import add_args, environment, GAME, host, read_log, ROOT, sandbox, FLAGS
 
 
 def play(cli, folder):
@@ -56,6 +56,7 @@ def play(cli, folder):
                     peers.append(
                         subprocess.Popen(
                             args,
+                            env=environment(folder / f"user{side}"),
                             stdout=stream,
                             stderr=subprocess.STDOUT,
                             creationflags=FLAGS,

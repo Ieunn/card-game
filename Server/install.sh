@@ -3,23 +3,27 @@ set -eu
 cd "$(dirname "$0")"
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || fail 'Run with sudo.'
-[ "$(uname -m)" = x86_64 ] || fail 'This server requires x86_64.'
 command -v systemd-run >/dev/null && command -v openssl >/dev/null || fail 'Install systemd and openssl.'
 exec 8>/run/encore-deploy.lock
 flock -n 8 || fail "Another install is in progress."
 sha256sum --check --strict --quiet SHA256SUMS
-if [ -d GodotSharp ]; then
-    command -v dotnet >/dev/null && dotnet --list-runtimes |
-        awk '$1 == "Microsoft.NETCore.App" && int($2) >= 10 { ok=1 } END { exit !ok }' ||
-        fail 'Godot .NET requires a system-wide .NET 10 runtime. On Ubuntu: sudo apt install dotnet-runtime-10.0'
-fi
+command -v dotnet >/dev/null && dotnet --list-runtimes |
+    awk '$1 == "Microsoft.NETCore.App" && $2 ~ /^10\./ {core=1}
+         $1 == "Microsoft.AspNetCore.App" && $2 ~ /^10\./ {web=1}
+         END {exit !(web && core)}' ||
+    fail 'Install the system runtime first: sudo apt install aspnetcore-runtime-10.0'
 
 config=/etc/encore
 dest=/opt/encore
 unit=/etc/systemd/system/encore.service
 install -d -m 0755 "$config" /opt
 work=$(mktemp -d /opt/encore-install.XXXXXXXX)
+draining=
 cleanup() {
+    if [ -n "$draining" ]; then
+        rmdir /run/encore/drain 2>/dev/null || true
+        rm -f /run/encore/drained
+    fi
     if [ -d "$work/old" ]; then
         echo "An unfinished update kept your previous installation at $work/old" >&2
         return
@@ -30,8 +34,8 @@ trap cleanup EXIT
 trap 'exit 1' INT TERM
 key=private.key
 source=bundle
-if [ "${1:-}" = --git ]; then
-    shift
+if [ "${1:-}" = --git ]; then shift; fi
+if [ "$#" -gt 0 ] || [ ! -f private.key ]; then
     source=checkout
     key=
     case "${1:-}" in
@@ -76,13 +80,9 @@ rm -f "$work/cert.pub" "$work/key.pub"
 # Preflight in a transient unprivileged service without binding the live port.
 stage=$work/next
 install -d -m 0755 "$stage"
-install -m 0755 godot start.sh "$stage/"
-cp -R game Legal "$stage/"
-chmod -R a+rX "$stage/game" "$stage/Legal"
-if [ -d GodotSharp ]; then
-    cp -R GodotSharp "$stage/"
-    chmod -R a+rX "$stage/GodotSharp"
-fi
+install -m 0755 start.sh "$stage/"
+cp -R app "$stage/"
+chmod -R a+rX "$stage/app"
 chmod 0711 "$work"
 if ! systemd-run --quiet --pipe --wait --collect --property=DynamicUser=yes \
     --property="LoadCredential=private.key:$config/private.key" \
@@ -93,9 +93,8 @@ if ! systemd-run --quiet --pipe --wait --collect --property=DynamicUser=yes \
 fi
 cat "$work/check.log"
 grep -q '^CHECK port=' "$work/check.log" || fail 'Server preflight did not finish.'
-if grep -Eq '^(SCRIPT )?ERROR:' "$work/check.log"; then fail 'Server preflight reported an error.'; fi
 if [ -d "$dest" ]; then
-    [ -f "$dest/start.sh" ] && [ -d "$dest/game" ] || fail "$dest is not an Encore installation."
+    [ -f "$dest/start.sh" ] && { [ -d "$dest/game" ] || [ -f "$dest/app/EncoreServer.dll" ]; } || fail "$dest is not an Encore installation."
 fi
 if [ -e "$unit" ]; then cp -p "$unit" "$work/old.service"; fi
 
@@ -116,6 +115,21 @@ ready() {
     return 1
 }
 
+# A live .NET host keeps serving old seats (including reconnects) while it drains.
+if [ -f "$dest/app/EncoreServer.dll" ] && systemctl is-active --quiet encore.service &&
+    grep -qx 'RuntimeDirectory=encore' "$unit"; then
+    echo "Waiting for matches to finish. Cancel this install to resume matchmaking."
+    rm -f /run/encore/drained
+    mkdir -p /run/encore/drain
+    draining=yes
+    for seconds in $(seq 1 "${ENCORE_DRAIN_SECONDS:-2100}"); do
+        [ ! -f /run/encore/drained ] || break
+        systemctl is-active --quiet encore.service || fail "Server stopped during upgrade."
+        sleep 1
+    done
+    [ -f /run/encore/drained ] || fail "Matches still active or server did not acknowledge. Previous version kept."
+fi
+
 # Save the previous installation until systemd confirms the new instance.
 if [ -d "$dest" ]; then mv -T "$dest" "$work/old"; fi
 if mv -T "$stage" "$dest" &&
@@ -124,7 +138,7 @@ if mv -T "$stage" "$dest" &&
     systemctl enable encore.service &&
     systemctl restart encore.service && ready; then
     if [ -d "$work/old" ]; then
-        for file in godot GodotSharp start.sh game Legal; do rm -rf -- "$work/old/$file"; done
+        for file in app godot GodotSharp start.sh game Legal; do rm -rf -- "$work/old/$file"; done
         if ! rmdir "$work/old"; then
             echo "Kept additional files in $work/old." >&2
             trap - EXIT

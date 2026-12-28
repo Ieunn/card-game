@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Optimize Condition="'$(Configuration)' == 'ExportRelease'">true</Optimize>
+    <Deterministic>true</Deterministic>
+    <!-- The SDK's GitHub Source Link provider rejects 64-digit Git object IDs. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <NuGetAuditMode>direct</NuGetAuditMode>
+  </PropertyGroup>
+</Project>
