@@ -4,14 +4,13 @@ namespace Encore.Rules;
 
 public static class Deal
 {
-    public static Table New(RuleBook book, int seed, Band[] bands, int first)
+    public static Table New(RuleBook book, int seed, Deck[] bands, int first)
     {
         var t = new Table
         {
             Side = first,
             Skills = [bands[0].Lead, bands[1].Lead],
             Leads = [bands[0].Lead, bands[1].Lead],
-            Looks = [bands[0].Style ?? [], bands[1].Style ?? []],
             Lists = [bands[0].Cards, bands[1].Cards]
         };
         var dice = new Random(seed);

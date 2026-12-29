@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UseAppHost>false</UseAppHost>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Encore.Tests" />
+    <ProjectReference Include="../Matches/Encore.Matches.csproj" />
+    <Content Include="../server.json" Link="server.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Content/shared/*.json" Link="data/shared/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

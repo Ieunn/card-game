@@ -1,6 +1,6 @@
 namespace Encore.Rules;
 
-internal sealed class Performance(Resolution r)
+public sealed class Performance(Resolution r)
 {
     Table T => r.T;
     readonly HashSet<int> _singing = [];
@@ -13,8 +13,8 @@ internal sealed class Performance(Resolution r)
         while (T.Stage.Count >= r.Book.Rules.StageSize) Leave(Stage.Oldest(T.Stage)!);
         Stage.Place(T, c, slot);
         r.Emit("enter", c);
-        r.Notify("arrival", c);
-        if (T.Stage.Contains(c)) r.Fire(c, "debut");
+        r.Notify(Trigger.Arrival, c);
+        if (T.Stage.Contains(c)) r.Fire(c, Trigger.Debut);
         Sing(c);
     }
 
@@ -22,19 +22,19 @@ internal sealed class Performance(Resolution r)
     {
         if (!T.Stage.Remove(c)) return;
         T.Past.Add(c.Id);
-        foreach (var item in T.Hands[T.Side].ToArray()) r.Fire(item, "wait_exit");
+        r.Notify(Trigger.WaitExit);
         r.Emit("exit", c);
-        r.Fire(c, "exit");
-        r.Notify("farewell", c);
+        r.Fire(c, Trigger.Exit);
+        r.Notify(Trigger.Farewell, c);
     }
 
     public void Sing(Piece c, bool again = false)
     {
         if (r.Exhausted || !T.Stage.Contains(c) || !_singing.Add(c.Uid)) return;
         if (again) r.Emit("encore", c);
-        r.Score(r.Actions.Value(c), c, baseScore: true);
-        r.Fire(c, "sing");
-        if (again) r.Fire(c, "encore");
+        r.Score(r.Actions.Value(c), c);
+        r.Fire(c, Trigger.Sing);
+        if (again) r.Fire(c, Trigger.Encore);
         _singing.Remove(c.Uid);
     }
 
@@ -46,14 +46,14 @@ internal sealed class Performance(Resolution r)
         _reviving = false;
     }
 
-    public void Summon(Effect fx)
+    public void Summon(Effect fx, int count)
     {
-        var pool = r.Book.Candidates(T.Leads[T.Side], fx.Pool ?? "singer", fx.Price ?? -1);
+        var pool = r.Book.Candidates(T.Leads[T.Side], Pool.Singer, fx.Price);
         if (pool.Count == 0) return;
-        for (int i = 0; i < fx.N; i++)
+        for (int i = 0; i < count; i++)
         {
             string id;
-            if (fx.From == "deck")
+            if (fx.From == Origin.Deck)
             {
                 var deck = T.Decks[T.Side];
                 int at = deck.FindLastIndex(pool.Contains);

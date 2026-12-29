@@ -1,6 +1,6 @@
 namespace Encore.Rules;
 
-internal sealed class Hands(Resolution r)
+public sealed class Hands(Resolution r)
 {
     Table T => r.T;
     int Side => T.Side;
@@ -43,20 +43,18 @@ internal sealed class Hands(Resolution r)
                 if (!refill) return;
                 Deck.AddRange(T.Lists[Side]);
                 r.Dice.Shuffle(Deck);
-                T.Reshuffles[Side]++;
             }
             Give(Deal.Draw(Deck));
         }
     }
 
-    public void Choose(Piece c, Effect fx, int n)
+    public void Choose(Effect fx, int n)
     {
-        if (Full) return;
-        var items = r.Book.Candidates(T.Leads[Side], fx.Pool!, fx.Price ?? -1).ToList();
+        if (Full || n <= 0) return;
+        var items = r.Book.Candidates(T.Leads[Side], fx.Pool, fx.Price).ToList();
         r.Dice.Shuffle(items);
         if (items.Count == 0) return;
-        T.Offers.Add(new(c.Id, items.Take(n).ToArray(), fx.Less ?? 0));
-        T.OfferLess = T.Offers[0].Less;
+        T.Offers.Add(new(items.Take(n).ToArray(), fx.Less));
     }
 
     public void Scout(Effect fx, int n)
@@ -67,28 +65,28 @@ internal sealed class Hands(Resolution r)
             if (!d.Musician || d.Cost < fx.MinCost || (fx.Price.HasValue && d.Cost != fx.Price)) continue;
             string id = Deck[i];
             Deck.RemoveAt(i);
-            Give(id, fx.Less ?? 0);
+            Give(id, fx.Less);
             n--;
         }
     }
 
     public void Gift(Effect fx, int n)
     {
-        var pool = r.Book.Candidates(T.Leads[Side], fx.Pool!);
+        var pool = r.Book.Candidates(T.Leads[Side], fx.Pool);
         if (pool.Count > 0)
             for (int i = 0; i < n; i++) Give(pool[r.Dice.Next(pool.Count)]);
     }
 
     public void Boost(Piece source, int n, int minimum)
     {
-        List<int> ids = [];
+        List<int>? ids = r.Observed ? [] : null;
         foreach (var c in Hand)
         {
             var def = r.Book[c.Id];
             if (!def.Musician || def.Cost < minimum) continue;
             c.Bonus += n;
-            ids.Add(c.Uid);
+            ids?.Add(c.Uid);
         }
-        if (ids.Count > 0) r.Emit("boost", source, n, targets: [.. ids]);
+        if (ids is { Count: > 0 }) r.Emit("boost", source, n, targets: [.. ids]);
     }
 }

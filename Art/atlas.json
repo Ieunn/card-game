@@ -1,162 +1,127 @@
 {
-  "bandA": [
-    "star",
-    "shark",
-    "mix",
-    "cherry"
-  ],
-  "bandB": [
-    "howl",
-    "peach",
-    "frog",
-    "bird"
-  ],
-  "bandC": [
-    "mochi",
-    "jazz",
-    "bandit",
-    "bubble"
-  ],
-  "bandD": [
-    "dots",
-    "punk",
-    "eight",
-    "duck"
-  ],
-  "gold": [
-    "queen",
-    "rex",
-    "puff",
-    "fuzz"
-  ],
-  "faces": [
-    "player",
-    "flame",
-    "tofu",
-    "nova"
-  ],
-  "facesCheer": [
-    "player_cheer",
-    "flame_cheer",
-    "tofu_cheer",
-    "nova_cheer"
-  ],
-  "facesWhoa": [
-    "player_whoa",
-    "flame_whoa",
-    "tofu_whoa",
-    "nova_whoa"
-  ],
-  "bandE": [
-    "koi",
-    "twin",
-    "host",
-    "lion"
-  ],
-  "bandF": [
-    "nap",
-    "bat",
-    "otter",
-    "fox"
-  ],
-  "goldB": [
-    "prism",
-    "raven",
-    "ham",
-    "seal"
-  ],
-  "singleA": [
-    "riff",
-    "loop",
-    "duo",
-    "blast"
-  ],
-  "singleB": [
-    "ticket",
-    "coin",
-    "vinyl",
-    "disco"
-  ],
-  "singleC": [
-    "soda",
-    "curtain",
-    "break",
-    "keys"
-  ],
-  "singleD": [
-    "drum",
-    "headset",
-    "photo",
-    "call"
-  ],
-  "openingAct": [
-    "mole",
-    "panda",
-    "gecko",
-    "wool"
-  ],
-  "bigBand": [
-    "walrus",
-    "ram",
-    "ray",
-    "owl"
-  ],
-  "popBand": [
-    "flamingo",
-    "kit",
-    "fawn",
-    "corgi"
-  ],
-  "jazzBand": [
-    "koala",
-    "giraffe",
-    "hippo",
-    "chameleon"
-  ],
-  "waveBand": [
-    "jelly",
-    "squid",
-    "shrimp",
-    "whale"
-  ],
-  "rockBand": [
-    "boar",
-    "badger",
-    "bison",
-    "dragon"
-  ],
-  "luckySleeves": [
-    "taxi",
-    "dice",
-    "fever",
-    "switcheroo"
-  ],
-  "nightSleeves": [
-    "flash",
-    "bag",
-    "tonic",
-    "fireworks"
-  ],
-  "liveSleeves": [
-    "present",
-    "starfall",
-    "tambourine",
-    "curtaincall"
-  ],
-  "loudSleeves": [
-    "crate",
-    "stereo",
-    "amp",
-    "dive"
-  ],
-  "festivalLooks": ["player_sun","flame_sun","tofu_sun","nova_sun"],
-  "nightLooks": [
-    "player_night",
-    "flame_night",
-    "tofu_night",
-    "nova_night"
-  ],
-  "ovation": ["player_live", "flame_live", "tofu_live", "nova_live"],
-  "sunSolo": ["player_sun_live", "flame_sun_live", "tofu_sun_live", "nova_sun_live"],
-  "nightSolo": ["player_night_live", "flame_night_live", "tofu_night_live", "nova_night_live"]
+  "export": {
+    "size": 576,
+    "padding": 4,
+    "tile_quality": 96,
+    "image_quality": 95,
+    "ink_threshold": 36,
+    "ink_gain": 1.1,
+    "ink_bias": -12
+  },
+  "sheets": {
+    "bandA": {
+      "tiles": ["star", "shark", "mix", "cherry"]
+    },
+    "bandB": {
+      "tiles": ["howl", "peach", "frog", "bird"]
+    },
+    "bandC": {
+      "tiles": ["mochi", "jazz", "bandit", "bubble"]
+    },
+    "bandD": {
+      "tiles": ["dots", "punk", "eight", "duck"]
+    },
+    "gold": {
+      "tiles": ["queen", "rex", "puff", "fuzz"]
+    },
+    "faces": {
+      "tiles": ["player", "flame", "tofu", "nova"]
+    },
+    "facesCheer": {
+      "tiles": ["player_cheer", "flame_cheer", "tofu_cheer", "nova_cheer"]
+    },
+    "facesWhoa": {
+      "tiles": ["player_whoa", "flame_whoa", "tofu_whoa", "nova_whoa"]
+    },
+    "bandE": {
+      "tiles": ["koi", "twin", "host", "lion"]
+    },
+    "bandF": {
+      "tiles": ["nap", "bat", "otter", "fox"]
+    },
+    "goldB": {
+      "tiles": ["prism", "raven", "ham", "seal"]
+    },
+    "singleA": {
+      "tiles": ["riff", "loop", "duo", "blast"]
+    },
+    "singleB": {
+      "tiles": ["ticket", "coin", "vinyl", "disco"]
+    },
+    "singleC": {
+      "tiles": ["soda", "curtain", "break", "keys"]
+    },
+    "singleD": {
+      "tiles": ["drum", "headset", "photo", "call"]
+    },
+    "openingAct": {
+      "tiles": ["mole", "panda", "gecko", "wool"]
+    },
+    "bigBand": {
+      "tiles": ["walrus", "ram", "ray", "owl"]
+    },
+    "popBand": {
+      "tiles": ["flamingo", "kit", "fawn", "corgi"]
+    },
+    "jazzBand": {
+      "tiles": ["koala", "giraffe", "hippo", "chameleon"]
+    },
+    "waveBand": {
+      "tiles": ["jelly", "squid", "shrimp", "whale"]
+    },
+    "rockBand": {
+      "tiles": ["boar", "badger", "bison", "dragon"]
+    },
+    "luckySleeves": {
+      "tiles": ["taxi", "dice", "fever", "switcheroo"]
+    },
+    "nightSleeves": {
+      "tiles": ["flash", "bag", "tonic", "fireworks"]
+    },
+    "liveSleeves": {
+      "tiles": ["present", "starfall", "tambourine", "curtaincall"]
+    },
+    "loudSleeves": {
+      "tiles": ["crate", "stereo", "amp", "dive"]
+    },
+    "festivalLooks": {
+      "tiles": ["player_sun", "flame_sun", "tofu_sun", "nova_sun"]
+    },
+    "nightLooks": {
+      "tiles": ["player_night", "flame_night", "tofu_night", "nova_night"]
+    },
+    "ovation": {
+      "tiles": ["player_live", "flame_live", "tofu_live", "nova_live"],
+      "padding": 0
+    },
+    "sunSolo": {
+      "tiles": ["player_sun_live", "flame_sun_live", "tofu_sun_live", "nova_sun_live"],
+      "padding": 0
+    },
+    "nightSolo": {
+      "tiles": ["player_night_live", "flame_night_live", "tofu_night_live", "nova_night_live"],
+      "padding": 0
+    }
+  },
+  "images": ["rooftops", "headliner", "airwave", "recordshop", "crash", "backstage", "stage", "cover"],
+  "masks": {
+    "menuInk": {
+      "type_online": [0, 0, 1254, 354],
+      "type_training": [0, 354, 1254, 327],
+      "type_collection": [0, 681, 1254, 305],
+      "type_store": [0, 986, 1254, 268]
+    },
+    "encoreInk": {
+      "type_win": [0, 0, 627, 627],
+      "type_loss": [627, 0, 627, 627],
+      "type_final": [0, 627, 627, 627],
+      "type_loud": [627, 627, 627, 627]
+    },
+    "strokes": {
+      "paint": [0, 50, 1254, 291],
+      "swipe": [0, 350, 1254, 310],
+      "tear": [0, 670, 1254, 270],
+      "streak": [0, 950, 1254, 304]
+    }
+  }
 }

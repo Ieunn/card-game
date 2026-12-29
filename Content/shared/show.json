@@ -1,0 +1,191 @@
+{
+  "deck_size": 18,
+  "copies": 2,
+  "stage_size": 4,
+  "start_stage": 2,
+  "opening": 4,
+  "hand_limit": 8,
+  "draw": 2,
+  "goal": 80,
+  "maximum": 5,
+  "leads": {
+    "summer": {
+      "needs_space": true,
+      "cost": 1,
+      "effects": [
+        {
+          "op": "choose",
+          "pool": "singer",
+          "n": 2,
+          "less": 1
+        }
+      ],
+      "genre": "pop",
+      "talents": [
+        "audition",
+        "cheer"
+      ]
+    },
+    "sun": {
+      "cost": 2,
+      "effects": [
+        {
+          "op": "gain",
+          "n": 4
+        },
+        {
+          "op": "draw",
+          "n": 1
+        }
+      ],
+      "genre": "jazz",
+      "talents": [
+        "swing",
+        "improv"
+      ]
+    },
+    "dj": {
+      "needs_space": true,
+      "cost": 1,
+      "target": "stage",
+      "effects": [
+        {
+          "op": "bounce",
+          "to": "pick",
+          "n": 1
+        }
+      ],
+      "genre": "electro",
+      "talents": [
+        "sample",
+        "remix"
+      ]
+    },
+    "snow": {
+      "cost": 2,
+      "target": "opposing",
+      "effects": [
+        {
+          "op": "steal",
+          "n": 2
+        }
+      ],
+      "genre": "rock",
+      "talents": [
+        "roar",
+        "smash"
+      ]
+    }
+  },
+  "effects_limit": 64,
+  "start_beats": [
+    2,
+    3
+  ],
+  "gifts": [
+    [],
+    []
+  ],
+  "bonus_draw": [
+    0,
+    0
+  ],
+  "solo_round": 4,
+  "talents": {
+    "audition": {
+      "needs_space": true,
+      "cost": 1,
+      "effects": [
+        {
+          "op": "choose",
+          "n": 3,
+          "pool": "singer",
+          "less": 3
+        }
+      ]
+    },
+    "cheer": {
+      "cost": 1,
+      "effects": [
+        {
+          "op": "boost",
+          "n": 3
+        }
+      ]
+    },
+    "swing": {
+      "cost": 2,
+      "effects": [
+        {
+          "op": "gain",
+          "n": 8
+        },
+        {
+          "op": "draw",
+          "n": 1
+        }
+      ]
+    },
+    "improv": {
+      "cost": 2,
+      "effects": [
+        {
+          "op": "spin",
+          "n": 2
+        }
+      ]
+    },
+    "sample": {
+      "needs_space": true,
+      "cost": 1,
+      "effects": [
+        {
+          "op": "bounce",
+          "n": 2,
+          "to": "pick"
+        }
+      ],
+      "target": "stage"
+    },
+    "remix": {
+      "cost": 2,
+      "effects": [
+        {
+          "op": "echo",
+          "to": "pick"
+        }
+      ],
+      "target": "stage"
+    },
+    "roar": {
+      "cost": 2,
+      "effects": [
+        {
+          "op": "steal",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "n": 2
+        }
+      ],
+      "target": "opposing"
+    },
+    "smash": {
+      "cost": 2,
+      "effects": [
+        {
+          "op": "cash",
+          "to": "pick"
+        },
+        {
+          "op": "draw",
+          "n": 1
+        }
+      ],
+      "target": "stage"
+    }
+  },
+  "reopen_size": 2,
+  "spin_depth": 5
+}

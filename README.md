@@ -2,27 +2,13 @@
 
 两位主唱共用一座四人舞台。请乐手登台，挑一个能接上下一句的位置。你留下的搭档，对方也能点来唱。先收满 80 颗心的一方赢。
 
-[工程结构](Server/技术选型.md) · [服务器部署](Server/部署.md) · [改牌和换素材](改牌.md) · [界面约定](Art/界面约定.md) · [舞台美术](Art/舞台美术.md)
+[架构与扩展](Docs/架构.md) · [回归与性能](Docs/回归.md) · [服务器部署](Server/部署.md) · [改牌和换素材](改牌.md) · [界面约定](Art/界面约定.md) · [舞台美术](Art/舞台美术.md)
 
 ![海边主舞台](Art/preview/home.webp)
 
-## 在 Ubuntu 上更新
-
-对战服是独立的 ASP.NET Core 10 进程。已有 `encore.service` 的机器，在仓库根目录执行以下命令。首次从 Godot 服务迁移，请在没有对局时操作。以后的程序升级会先暂停匹配，等旧对局结束。
-
-```sh
-sudo apt update
-sudo apt install -y dotnet-sdk-10.0
-git pull --ff-only origin main
-if [ "$(git config --bool core.sparseCheckout)" = true ]; then git sparse-checkout add Rules; fi
-python3 Tools/dedicated.py --install
-```
-
-SDK 和稀疏目录只需准备一次。升级保留 `/etc/encore` 下的配置和证书。新服务器先看[首次安装](Server/部署.md#首次安装)。仓库和默认服务器包都不含私钥。
-
 ## 试玩
 
-完整解压 `再来一首-Windows.zip`，保留程序旁边的两个数据目录，打开 `再来一首！.exe`。客户端启动后会自动连线。测试服由主办者独立部署，暂时连不上也能在本机玩。
+完整解压 `dist/再来一首-Windows.zip`，或直接进入 `dist/Windows`，保留程序旁边的两个数据目录，打开 `再来一首！.exe`。客户端启动后会自动连线。测试服由主办者独立部署，暂时连不上也能在本机玩。
 
 - **联机对战** 选自己的乐队，寻找另一位在线玩家。洗牌、换牌、出牌、随机效果、计时和胜负都由独立服务器处理。短时断线会自动回到原来的座位。
 - **排练室** 你和陪练可以各用一副自己收藏的牌。换难度、练对局，或接着上回没打完的那局继续。第一次进排练室或联机对战会有一段可跳过的彩排。
@@ -54,58 +40,52 @@ SDK 和稀疏目录只需准备一次。升级保留 `/etc/encore` 下的配置�
 
 开局先后手分别有两拍和三拍，之后各自每轮多一拍，最多五拍。双方都可以换掉不想要的起手牌。每人从第二回合开始抽两张。主唱每回合可以用一次技能。
 
-## 工程
+## 开发与运行
 
-客户端使用 [Godot 4.8 .NET](https://godotengine.org/download/archive/4.8-stable/)。界面、输入、声音和演出保留 GDScript，训练和联机引用同一个 [Encore.Rules](Rules/Encore.Rules.csproj)。Windows 发行包自带运行时。服务器运行时不需要 Godot。
-
-| 位置 | 负责 |
-| --- | --- |
-| [Rules](Rules) | 读表、校验、发牌、合法动作、结算、按座位生成可见信息 |
-| [Server](Server) | WSS 接入、身份校验、匹配、房间、时钟、重连和版本切换 |
-| [Game/Bridge](Game/Bridge) 和 [Game/Practice](Game/Practice) | Godot 类型转换、批量预览和陪练决策 |
-| [Game/core](Game/core) 与 [Game/app](Game/app) | 对局编排、训练续局、组牌草稿、档案、教程和声音 |
-| [Game/net](Game/net) 与 [Game/content](Game/content) | 自动连接、平台适配、客户端数据和资源切换 |
-| [Game/ui](Game/ui) | 组牌、舞台、手势、动效、结算和唱片行 |
-| [Tests](Tests)、[Game/test](Game/test) 和 [Tools](Tools) | 牌效、房间协议、操作检查、内容发布和打包 |
-
-[工程结构](Server/技术选型.md)说明了客户端与服务端的边界。Steam、云游戏身份和真实付款尚未接入。在线房间仅保存在进程内。异常退出或直接重启服务会丢失未完成的在线对局。
-
-### 在本机编译
-
-安装 .NET 10 SDK、Python 3.11 或更新版本和 Godot 4.8 .NET。以下 PowerShell 命令在仓库根目录执行，按本机路径设置 `$godot`。首次构建会优先使用编辑器目录随附的 NuGet 包。
+在仓库根目录工作。Godot 4.8 .NET、.NET 10 SDK 和 Python 3.12+ 即可构建源码。编辑器使用 [Game/project.godot](Game/project.godot)，纯 C# 项目在 [Tour.slnx](Tour.slnx)。首次构建会使用编辑器目录下的 Godot NuGet 包。现成的游戏资源已在工程中，只有重新切图才需要 Node.js。
 
 ```powershell
 $godot = 'C:\Godot\Godot_v4.8-stable_mono_win64_console.exe'
-python Tools/check.py "$godot"
-& $godot --path Game
+python Tools/check.py $godot
+& $godot --path Game -- --demo
 ```
 
-也可以打开 [Game/project.godot](Game/project.godot) 进入编辑器。直接运行游戏时会使用 [online.json](Game/data/online.json) 中配置的服务器。
+`--demo` 在本机自动打一场，结束即退出。去掉 `-- --demo` 可进入主界面，客户端会连接 [Content/online.json](Content/online.json) 配置的服务。加 `-- --profile 2` 使用单独的玩家档案。测试脚本使用临时档案和回环服务器。
 
-开发时按改动范围验证。改牌效就看相关局面，调整联机时再检查匹配和结算。`Tools/check.py` 只编译两端并导入客户端资源。
+| 入口 | 主要职责 |
+| --- | --- |
+| [Rules](Rules) | 纯 C# 对局、合法行动、发牌、效果和计分 |
+| [Shared](Shared) | 内容目录、按座位投影和线上协议 |
+| [Client](Client) | 训练、陪练、教程、匹配会话、组牌、档案和穿戴 |
+| [Server/Matches](Server/Matches) | 匹配、权威房间、时限、重连与结算 |
+| [Server/Host](Server/Host) | Kestrel、WebSocket、运行配置、时钟、内容切换和指标 |
+| [Game/Adapters](Game/Adapters) | Godot C# 入口、输入转换、可见数据和传输 |
+| [Game/shell](Game/shell)、[presentation](Game/presentation)、[ui](Game/ui) | GDScript 导航、排版、音频、动画、控件和手势 |
+| [Content/shared](Content/shared)、[Content/client](Content/client) | 两端共用的数据与仅客户端使用的数据 |
+| [Tests](Tests)、[Game/test](Game/test)、[Tools](Tools) | 规则和协议、实际游戏界面回归、构建、内容发布与交付 |
 
-### 发行和联机调试
-
-在 Godot 模板管理器中安装匹配版本的 **.NET 导出模板**。在 Windows 上执行以下命令。
+## 测试与打包
 
 ```powershell
-python Tools/check.py "$godot" --export
-python Tools/release.py all
+dotnet run --project Tests -c Release
+python Tools/check.py $godot --verify
+python Tools/check.py $godot --release
 ```
 
-`Tools/release.py` 生成玩家 ZIP 和源码 ZIP。程序旁的 `data_Encore_windows_x86_64` 包含 .NET 运行时和游戏程序集，必须一起分发。玩家 ZIP 使用工程原始数据，保留本地 `Win/data` 的改动。要覆盖本地基础表可执行 `python Tools/release.py stage --refresh-data`。使用了[内容热更新](改牌.md#如何更新)时，先切回 `base` 才会读取基础表。
+第一条只跑 C#。`--verify` 还会导入资源，执行双语输入、画面、音频、存档、热更新、部署和本机 WSS 检查。`--desktop` 使用真实显卡并补跑两套双客户端流程。Windows 上安装匹配的 Godot .NET 导出模板后，`--release` 会完成桌面验证、正式导出和成品演示，再生成三个包。`dist/Windows` 每次导出都整目录重新生成。需要持久保留的热更新测试请用单独解压的副本。详见[回归与性能](Docs/回归.md)。
 
-需要检查房间逻辑时可单独运行 `dotnet run --project Tests/Encore.Tests.csproj`。以下命令可在本机开启两个游戏窗口，分别测试正常结算和认输。没有测试证书时省略 `--tls Private/identity`。
+| 生成文件 | 用途 |
+| --- | --- |
+| `dist/再来一首-Windows.zip` | 玩家端，含 .NET 运行时、基础内容与许可 |
+| `dist/再来一首-Ubuntu.tar.gz` | 独立对战服，只需 ASP.NET Core 10 运行时和 systemd，私钥另行准备 |
+| `dist/再来一首-Godot源码.zip` | 完整可编辑源码、原画、配置、测试和文档 |
 
-```powershell
-python Tools/pair.py "$godot" --tls Private/identity --out lab/pair
-python Tools/pair.py "$godot" --tls Private/identity --resign --out lab/resign
-```
+只构建服务包时运行 `python Tools/dedicated.py`。服务器独立运行，见[部署说明](Server/部署.md)。联机房间保存在单进程内，异常退出会中断未完成的对局。当前是访客对战，票根与穿戴记录保存在本机。
 
-### 存档
+## 玩家数据
 
-Windows 的 `%APPDATA%\OneMoreSongMixtape\tour.json` 保存设置、收藏、最近六场战绩和一局未完成的排练。排练直接从牌桌继续。撤回只在本次进入对局后可用。`session.json` 保存联机重连凭证，请勿随日志或工程分发。
+Windows 使用 `%APPDATA%\OneMoreSongMixtape`。`player.json` 保存偏好、乐队、造型、票根、最近战绩和未完成的排练。`seat.json` 只保存短时联机重连凭证，不随玩家记录或工程分发。编号档使用 `player-2.json`、`seat-2.json` 等文件。仅使用当前格式，不转换早期存档。
 
-当前只读取现行格式。玩法数据变化后重新开始排练和战绩记录。自组乐队和外观沿用当前卡池中仍然可用的内容。
+继续排练会还原牌桌，撤回只覆盖本次进入后产生的操作。切换到不同的结算规则后，本机排练和战绩从新规则开始，仍然合法的自组乐队可以继续使用。改颜色、陪练权重、文案或速度不会清空战绩。
 
-[许可证](Legal)涵盖引擎、.NET 运行时、第三方库和字体。
+[许可证](Legal)涵盖引擎、运行时、第三方库和字体。

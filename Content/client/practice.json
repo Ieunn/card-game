@@ -1,0 +1,94 @@
+{
+  "starting_player": 0,
+  "default_rival": "groove",
+  "autoplay": "groove",
+  "rivals": {
+    "chill": {
+      "trials": 1,
+      "depth": 1,
+      "noise": 1.7,
+      "blend": 0
+    },
+    "groove": {
+      "trials": 2,
+      "depth": 2,
+      "noise": 0.42,
+      "blend": 0.69
+    },
+    "ace": {
+      "trials": 3,
+      "depth": 3,
+      "noise": 0.08,
+      "blend": 0.86
+    }
+  },
+  "width": 2,
+  "continuation": 0.8,
+  "mulligan": {
+    "extra_cost": 1,
+    "duplicate_cost": 1
+  },
+  "position": {
+    "win": 105,
+    "opponent": 0.85,
+    "threat": 0.23,
+    "margin": 13,
+    "beat": 1.73,
+    "cost": 1.62,
+    "exit": 2.2,
+    "trigger": 1.2,
+    "echo": 3,
+    "stage": 0.16,
+    "strongest": 0.28,
+    "active": 0.38,
+    "last_beat": 0.78,
+    "blocked": 6,
+    "card": 0.34,
+    "hand_cap": 5,
+    "less": 0.7,
+    "bonus": 0.44,
+    "free_beats": 1.48,
+    "growth": 0.55,
+    "rebate": 1.09
+  },
+  "pick": {
+    "cost": 1.32,
+    "affordable": 1.02,
+    "echo": 2,
+    "beats": 1.5,
+    "score": 1.35,
+    "growth": 2,
+    "cash": 2.4
+  },
+  "talent": {
+    "noise": 1.65,
+    "cheap": 2,
+    "light": 0.95,
+    "heavy": 0.36,
+    "cap": 3,
+    "boost": 2.4,
+    "full": 0.7,
+    "choose_below": 4,
+    "choose": 1,
+    "gain_below": 3,
+    "gain": 1.5,
+    "spin": 0.8,
+    "bonus": 0.4,
+    "cash": 0.6,
+    "cash_threshold": 6,
+    "echo": 0.3,
+    "echo_threshold": 4,
+    "bounce": 4,
+    "base": 2
+  },
+  "sets": [
+    "rush",
+    "radio",
+    "curtain",
+    "late",
+    "coinclub",
+    "session",
+    "stars",
+    "guitar"
+  ]
+}

@@ -1,17 +1,21 @@
+using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
-using System.Text.Json;
+using Encore.Shared;
 using Encore.Rules;
 
-namespace Encore.Server;
+namespace Encore.Matches;
 
 // Only the two socket readers and the clock can advance a room. No network I/O runs under this lock.
 internal sealed class Room
 {
     readonly Lock _turn = new();
-    readonly ServerSettings _settings;
+    readonly MatchSettings _settings;
+    readonly Counter<long> _results;
     readonly MatchEngine _engine;
     readonly Band[] _bands;
     readonly Table _table;
+    readonly Audience[] _views;
+    readonly Observe _observe;
     readonly Peer?[] _peers = new Peer?[2];
     readonly string[] _owners;
     readonly long[] _away = new long[2];
@@ -27,17 +31,23 @@ internal sealed class Room
 
     public string Id { get; } = RandomNumberGenerator.GetHexString(20, true);
     public string[] Tokens { get; } = [RandomNumberGenerator.GetHexString(48, true), RandomNumberGenerator.GetHexString(48, true)];
-    public string Build => _engine.Book.Signature;
+    public string Build { get; }
 
-    public Room(RuleBook book, ServerSettings settings, Peer left, Peer right, Band[] bands, long now)
+    public Room(Catalog catalog, MatchSettings settings, Peer left, Peer right, Band[] bands, long now,
+        Counter<long> results)
     {
         _settings = settings;
+        _results = results;
         _started = now;
         _deadline = now + 1000L * settings.OpeningSeconds;
-        _engine = new(book);
+        Build = catalog.Signature;
+        _engine = new(catalog.Book);
+        _views = [new(_engine, bands, 0), new(_engine, bands, 1)];
+        _observe = _views[0].Capture;
+        _observe += _views[1].Capture;
         _owners = [left.Owner!, right.Owner!];
         _bands = bands;
-        _table = Deal.New(book, Random.Shared.Next(), bands, Random.Shared.Next(2));
+        _table = Deal.New(catalog.Book, Random.Shared.Next(), bands, Random.Shared.Next(2));
         lock (_turn)
         {
             Bind(0, left);
@@ -53,12 +63,11 @@ internal sealed class Room
         peer.Room = this;
     }
 
-    public bool Resume(Peer peer, string token, long now)
+    public bool Resume(Peer peer, int seat, long now)
     {
         lock (_turn)
         {
-            int seat = Array.IndexOf(Tokens, token);
-            if (_retired || seat < 0 || _owners[seat] != peer.Owner || peer.Build != Build) return false;
+            if (_owners[seat] != peer.Owner) return false;
             TickCore(now);
             if (_retired) return false;
             if (_peers[seat] is { } previous)
@@ -100,80 +109,76 @@ internal sealed class Room
     }
 
     void Presence(int seat, long now) =>
-        _peers[seat]?.Send(new { kind = "presence", room = Id, away_ms = Math.Max(0, _away[1 - seat] - now) });
+        _peers[seat]?.Send(new Presence(Id, Math.Max(0, _away[1 - seat] - now)));
 
-    void Sync(int seat, long now, string move = "", IReadOnlyList<Frame>? events = null)
+    void Sync(int seat, long now, string move = "")
     {
+        var events = _views[seat].TakeFrames();
         if (_peers[seat] is not { } peer) return;
         Band[]? result = _reason == "score" ? [_bands[seat], _bands[1 - seat]] : null;
-        peer.Send(new StageMessage(Id, _revision, Audience.ForSeat(_table, seat), Math.Max(0, _deadline - now),
+        peer.Send(new StageMessage(Id, _revision, _views[seat].View(_table), Math.Max(0, _deadline - now),
             _chosen[seat] != null, _reason, Math.Max(0, _away[1 - seat] - now), move,
-            events == null ? [] : Audience.Frames(events, seat), Tokens[seat], result));
+            move == "" ? [] : events, Tokens[seat], result));
     }
 
-    void Publish(long now, string move = "", IReadOnlyList<Frame>? events = null)
+    void Publish(long now, string move = "")
     {
-        Sync(0, now, move, events);
-        Sync(1, now, move, events);
+        if (_finished != null) _results.Add(1, new KeyValuePair<string, object?>("cause", _reason));
+        Sync(0, now, move);
+        Sync(1, now, move);
     }
 
-    public void Request(Peer peer, Request packet, long now)
+    public void Request(Peer peer, AtTable request, long now)
     {
         lock (_turn)
         {
             int seat = Array.IndexOf(_peers, peer);
-            if (seat < 0 || packet.Room != Id) return;
+            if (seat < 0 || request.Room != Id) return;
             TickCore(now);
             if (_retired) return;
             if (_finished != null) { Sync(seat, now); return; }
-            if (packet.Kind == "resign") { End(1 - seat, "resign", now); return; }
-            if (packet.Kind != "act" || packet.Rev != _revision)
+            if (request is Resign) { End(1 - seat, "resign", now); return; }
+            if (request is not ActionRequest action || action.Rev != _revision)
             {
                 Sync(seat, now);
                 return;
             }
             if (_table.Opening)
             {
-                Redraw(seat, packet.Move, now);
+                if (action is Redraw redraw && _chosen[seat] == null && Actions.ValidRedraw(_table, seat, redraw.Indices))
+                    _chosen[seat] = redraw.Indices;
+                if (_chosen[0] is { } left && _chosen[1] is { } right) Apply(new Move.Open(left, right), now);
+                else Sync(seat, now);
                 return;
             }
-            if (seat != _table.Side || MoveCodec.Parse(packet.Move) is not { } move || !Apply(move, now))
-                Sync(seat, now);
+            Move? move = action switch
+            {
+                Play play => new Move.Play(play.Uid, play.Target, play.Slot),
+                Pick pick => new Move.Pick(pick.Id),
+                Pass => Move.EndTurn,
+                _ => null
+            };
+            if (seat != _table.Side || move == null || !Apply(move, now)) Sync(seat, now);
             else _strikes[seat] = 0;
         }
     }
 
-    void Redraw(int seat, JsonElement move, long now)
-    {
-        if (_chosen[seat] != null || move.ValueKind != JsonValueKind.Array || move.GetArrayLength() != 2
-            || move[0].ValueKind != JsonValueKind.String || move[0].GetString() != "open"
-            || MoveCodec.Redraw(move[1]) is not { } indexes || !Actions.ValidRedraw(_table, seat, indexes))
-        {
-            Sync(seat, now);
-            return;
-        }
-        _chosen[seat] = indexes;
-        if (_chosen[1 - seat] == null) Sync(seat, now);
-        else Apply(new Move.Open(_chosen[0]!, _chosen[1]!), now);
-    }
-
     bool Apply(Move move, long now)
     {
-        var result = _engine.Submit(_table, move, animate: true);
-        if (result == null) return false;
-        _revision++;
+        if (!_engine.Submit(_table, move, _observe)) return false;
         if (_table.Winner >= 0)
         {
             _reason = "score";
             _finished = now;
         }
-        else if (_revision >= _settings.MoveLimit)
+        else if (_revision + 1 >= _settings.MoveLimit)
         {
             End(-1, "expired", now);
             return true;
         }
         else if (move is Move.Pass or Move.Open) _deadline = now + _settings.TurnSeconds * 1000L;
-        Publish(now, move.Kind, result.Frames);
+        _revision++;
+        Publish(now, move.Kind);
         return true;
     }
 

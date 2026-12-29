@@ -1,0 +1,980 @@
+{
+  "star": {
+    "cost": 1,
+    "value": 2,
+    "effects": [
+      {
+        "on": "arrival",
+        "op": "gain",
+        "n": 2
+      }
+    ]
+  },
+  "shark": {
+    "cost": 2,
+    "value": 4,
+    "effects": [
+      {
+        "op": "exit",
+        "to": "oldest"
+      }
+    ]
+  },
+  "mix": {
+    "cost": 2,
+    "value": 2,
+    "effects": [
+      {
+        "op": "choose",
+        "pool": "record",
+        "n": 3
+      }
+    ]
+  },
+  "cherry": {
+    "cost": 1,
+    "value": 2,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 4,
+        "when": "third"
+      }
+    ]
+  },
+  "howl": {
+    "cost": 3,
+    "value": 3,
+    "effects": [
+      {
+        "op": "summon",
+        "pool": "singer",
+        "price": 1,
+        "n": 2,
+        "from": "deck"
+      }
+    ]
+  },
+  "peach": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "on": "exit",
+        "op": "gain",
+        "n": 3
+      }
+    ]
+  },
+  "frog": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "on": "exit",
+        "op": "return"
+      }
+    ]
+  },
+  "bird": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "op": "draw",
+        "n": 1
+      }
+    ]
+  },
+  "mochi": {
+    "cost": 2,
+    "value": 3,
+    "effects": [
+      {
+        "on": "farewell",
+        "op": "gain",
+        "n": 2
+      }
+    ]
+  },
+  "jazz": {
+    "cost": 3,
+    "value": 5,
+    "effects": [
+      {
+        "op": "discount",
+        "pool": "singer",
+        "n": 2
+      }
+    ]
+  },
+  "bandit": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 2,
+        "on": "record"
+      }
+    ]
+  },
+  "bubble": {
+    "cost": 2,
+    "value": 3,
+    "effects": [
+      {
+        "op": "gain",
+        "when": "behind",
+        "n": 2
+      }
+    ]
+  },
+  "dots": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "op": "gain",
+        "flip": 1,
+        "n": 4
+      }
+    ]
+  },
+  "punk": {
+    "cost": 5,
+    "value": 8,
+    "effects": [
+      {
+        "on": "wait_exit",
+        "op": "cut",
+        "n": 1
+      }
+    ]
+  },
+  "eight": {
+    "cost": 3,
+    "value": 3,
+    "effects": [
+      {
+        "op": "beats",
+        "flip": 1,
+        "n": 3
+      }
+    ]
+  },
+  "duck": {
+    "cost": 4,
+    "value": 2,
+    "effects": [
+      {
+        "op": "echo",
+        "to": "neighbors"
+      }
+    ]
+  },
+  "queen": {
+    "cost": 5,
+    "value": 10,
+    "effects": [
+      {
+        "op": "gain",
+        "when": "solo",
+        "n": 9
+      },
+      {
+        "op": "gain",
+        "on": "debut",
+        "n": 3
+      }
+    ]
+  },
+  "rex": {
+    "cost": 4,
+    "value": 8,
+    "effects": [
+      {
+        "op": "exit",
+        "to": "others"
+      },
+      {
+        "op": "gain",
+        "n": 3,
+        "on": "debut"
+      }
+    ]
+  },
+  "puff": {
+    "cost": 2,
+    "value": 1,
+    "effects": [
+      {
+        "op": "summon",
+        "pool": "singer",
+        "price": 1,
+        "n": 1
+      }
+    ]
+  },
+  "fuzz": {
+    "cost": 3,
+    "value": 5,
+    "effects": [
+      {
+        "op": "finals",
+        "to": "all"
+      }
+    ]
+  },
+  "koi": {
+    "cost": 1,
+    "value": 1,
+    "lucky": 1
+  },
+  "twin": {
+    "cost": 2,
+    "value": 2,
+    "effects": [
+      {
+        "op": "gain",
+        "when": "pair",
+        "n": 4
+      }
+    ]
+  },
+  "host": {
+    "cost": 2,
+    "value": 3,
+    "effects": [
+      {
+        "op": "boost",
+        "n": 1
+      }
+    ]
+  },
+  "lion": {
+    "cost": 5,
+    "value": 6,
+    "effects": [
+      {
+        "op": "spin",
+        "n": 3
+      }
+    ]
+  },
+  "nap": {
+    "cost": 3,
+    "value": 4,
+    "effects": [
+      {
+        "on": "held",
+        "op": "grow",
+        "n": 2
+      }
+    ]
+  },
+  "bat": {
+    "cost": 2,
+    "value": 3,
+    "effects": [
+      {
+        "on": "exit",
+        "op": "steal",
+        "n": 2
+      }
+    ]
+  },
+  "otter": {
+    "cost": 2,
+    "value": 2,
+    "effects": [
+      {
+        "op": "spin",
+        "flip": 1,
+        "n": 1
+      }
+    ]
+  },
+  "fox": {
+    "cost": 1,
+    "value": 2,
+    "effects": [
+      {
+        "op": "gain",
+        "when": "first",
+        "n": 1
+      }
+    ]
+  },
+  "prism": {
+    "cost": 5,
+    "value": 5,
+    "effects": [
+      {
+        "op": "chorus",
+        "when": "full",
+        "to": "all"
+      }
+    ]
+  },
+  "raven": {
+    "cost": 4,
+    "value": 4,
+    "effects": [
+      {
+        "op": "echo",
+        "to": "left"
+      }
+    ]
+  },
+  "ham": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "on": "coin",
+        "op": "gain",
+        "n": 2
+      }
+    ]
+  },
+  "seal": {
+    "cost": 2,
+    "value": 3,
+    "effects": [
+      {
+        "op": "discount",
+        "pool": "record",
+        "n": 1
+      }
+    ]
+  },
+  "riff": {
+    "cost": 2,
+    "target": "stage",
+    "effects": [
+      {
+        "op": "echo",
+        "to": "pick"
+      }
+    ]
+  },
+  "loop": {
+    "cost": 2,
+    "target": "history",
+    "effects": [
+      {
+        "op": "repeat"
+      }
+    ]
+  },
+  "duo": {
+    "cost": 3,
+    "target": "pair",
+    "effects": [
+      {
+        "op": "echo",
+        "to": "duo"
+      }
+    ]
+  },
+  "blast": {
+    "cost": 3,
+    "target": "stage_any",
+    "effects": [
+      {
+        "op": "gain",
+        "per": "stage",
+        "n": 2
+      }
+    ]
+  },
+  "ticket": {
+    "cost": 1,
+    "effects": [
+      {
+        "op": "choose",
+        "pool": "singer",
+        "n": 3,
+        "less": 1
+      }
+    ]
+  },
+  "coin": {
+    "cost": 1,
+    "effects": [
+      {
+        "op": "gain",
+        "flip": 3,
+        "n": 2
+      }
+    ]
+  },
+  "vinyl": {
+    "cost": 1,
+    "effects": [
+      {
+        "op": "draw",
+        "n": 2
+      }
+    ]
+  },
+  "disco": {
+    "cost": 5,
+    "target": "stage_any",
+    "effects": [
+      {
+        "op": "echo",
+        "to": "all"
+      }
+    ]
+  },
+  "soda": {
+    "cost": 0,
+    "effects": [
+      {
+        "op": "beats",
+        "n": 1
+      }
+    ]
+  },
+  "curtain": {
+    "cost": 1,
+    "target": "stage",
+    "effects": [
+      {
+        "op": "cash",
+        "to": "pick"
+      }
+    ]
+  },
+  "break": {
+    "cost": 2,
+    "target": "stage_any",
+    "effects": [
+      {
+        "op": "gain",
+        "per": "stage",
+        "n": 2
+      },
+      {
+        "op": "exit",
+        "to": "all"
+      }
+    ]
+  },
+  "keys": {
+    "cost": 3,
+    "effects": [
+      {
+        "op": "spin",
+        "n": 2
+      }
+    ]
+  },
+  "drum": {
+    "cost": 1,
+    "effects": [
+      {
+        "op": "steal",
+        "n": 2
+      }
+    ]
+  },
+  "headset": {
+    "cost": 1,
+    "target": "stage",
+    "effects": [
+      {
+        "op": "bounce",
+        "to": "pick",
+        "n": 2
+      }
+    ]
+  },
+  "photo": {
+    "cost": 1,
+    "target": "stage",
+    "effects": [
+      {
+        "op": "copy",
+        "to": "pick"
+      }
+    ]
+  },
+  "call": {
+    "cost": 2,
+    "target": "played",
+    "effects": [
+      {
+        "op": "gain",
+        "per": "played",
+        "n": 2
+      }
+    ]
+  },
+  "mole": {
+    "cost": 1,
+    "value": 1,
+    "effects": [
+      {
+        "op": "draw",
+        "n": 1,
+        "on": "exit"
+      }
+    ]
+  },
+  "panda": {
+    "cost": 2,
+    "value": 2,
+    "effects": [
+      {
+        "op": "echo",
+        "to": "random_other"
+      }
+    ]
+  },
+  "gecko": {
+    "cost": 2,
+    "value": 3,
+    "effects": [
+      {
+        "op": "tune",
+        "n": 1,
+        "to": "right"
+      }
+    ]
+  },
+  "wool": {
+    "cost": 3,
+    "value": 4,
+    "effects": [
+      {
+        "op": "raise",
+        "n": 3,
+        "to": "neighbors"
+      }
+    ]
+  },
+  "walrus": {
+    "cost": 4,
+    "value": 6,
+    "effects": [
+      {
+        "op": "revive",
+        "on": "debut"
+      }
+    ]
+  },
+  "ram": {
+    "cost": 5,
+    "value": 7,
+    "effects": [
+      {
+        "op": "chorus",
+        "to": "neighbors",
+        "on": "debut"
+      }
+    ]
+  },
+  "ray": {
+    "cost": 4,
+    "value": 5,
+    "effects": [
+      {
+        "op": "spin",
+        "n": 2,
+        "on": "exit"
+      }
+    ]
+  },
+  "owl": {
+    "cost": 5,
+    "value": 7,
+    "effects": [
+      {
+        "op": "echo",
+        "n": 2,
+        "to": "right"
+      }
+    ]
+  },
+  "taxi": {
+    "cost": 2,
+    "target": "past",
+    "effects": [
+      {
+        "op": "revive"
+      }
+    ]
+  },
+  "dice": {
+    "cost": 2,
+    "effects": [
+      {
+        "op": "summon",
+        "n": 1,
+        "pool": "singer",
+        "price": 3
+      }
+    ]
+  },
+  "fever": {
+    "cost": 2,
+    "effects": [
+      {
+        "op": "boost",
+        "n": 5,
+        "min_cost": 4
+      }
+    ]
+  },
+  "switcheroo": {
+    "cost": 1,
+    "target": "ends",
+    "effects": [
+      {
+        "op": "swap"
+      },
+      {
+        "op": "draw",
+        "n": 1
+      }
+    ]
+  },
+  "flash": {
+    "cost": 1,
+    "target": "stage",
+    "effects": [
+      {
+        "op": "raise",
+        "n": 5,
+        "to": "pick"
+      }
+    ]
+  },
+  "bag": {
+    "cost": 1,
+    "effects": [
+      {
+        "op": "gift",
+        "n": 2,
+        "pool": "record"
+      }
+    ]
+  },
+  "tonic": {
+    "cost": 2,
+    "effects": [
+      {
+        "op": "discount",
+        "n": 3,
+        "pool": "singer"
+      },
+      {
+        "op": "draw",
+        "n": 1
+      }
+    ]
+  },
+  "fireworks": {
+    "cost": 4,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 5,
+        "flip": 5
+      }
+    ]
+  },
+  "flamingo": {
+    "cost": 2,
+    "genre": "pop",
+    "value": 4,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 1,
+        "per": "musicians"
+      }
+    ]
+  },
+  "kit": {
+    "cost": 3,
+    "genre": "pop",
+    "value": 3,
+    "effects": [
+      {
+        "op": "summon",
+        "n": 2,
+        "pool": "singer",
+        "price": 1
+      }
+    ]
+  },
+  "fawn": {
+    "cost": 1,
+    "genre": "pop",
+    "value": 1,
+    "effects": [
+      {
+        "op": "draw",
+        "n": 1,
+        "on": "arrival"
+      }
+    ]
+  },
+  "corgi": {
+    "cost": 4,
+    "genre": "pop",
+    "value": 6,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 3,
+        "per": "others"
+      }
+    ]
+  },
+  "present": {
+    "cost": 1,
+    "genre": "pop",
+    "effects": [
+      {
+        "op": "scout",
+        "n": 2,
+        "price": 1
+      }
+    ]
+  },
+  "starfall": {
+    "cost": 3,
+    "genre": "pop",
+    "effects": [
+      {
+        "op": "gain",
+        "n": 2,
+        "per": "hand"
+      }
+    ]
+  },
+  "koala": {
+    "cost": 1,
+    "genre": "jazz",
+    "value": 2,
+    "effects": [
+      {
+        "op": "discount",
+        "n": 2,
+        "pool": "record",
+        "on": "exit"
+      }
+    ]
+  },
+  "giraffe": {
+    "cost": 3,
+    "genre": "jazz",
+    "value": 3,
+    "effects": [
+      {
+        "op": "exit",
+        "to": "left"
+      },
+      {
+        "op": "echo",
+        "to": "right"
+      }
+    ]
+  },
+  "hippo": {
+    "cost": 5,
+    "genre": "jazz",
+    "value": 8,
+    "effects": [
+      {
+        "op": "spin",
+        "n": 1,
+        "flip": 3
+      }
+    ]
+  },
+  "chameleon": {
+    "cost": 2,
+    "genre": "jazz",
+    "value": 2,
+    "effects": [
+      {
+        "op": "draw",
+        "n": 1,
+        "flip": 2
+      }
+    ]
+  },
+  "tambourine": {
+    "cost": 1,
+    "genre": "jazz",
+    "effects": [
+      {
+        "op": "beats",
+        "n": 1,
+        "flip": 2
+      }
+    ]
+  },
+  "curtaincall": {
+    "cost": 2,
+    "genre": "jazz",
+    "target": "stage",
+    "effects": [
+      {
+        "op": "finals",
+        "n": 2,
+        "to": "pick"
+      }
+    ]
+  },
+  "jelly": {
+    "cost": 2,
+    "genre": "electro",
+    "value": 2,
+    "effects": [
+      {
+        "op": "draw",
+        "n": 1,
+        "on": "record"
+      }
+    ]
+  },
+  "squid": {
+    "cost": 2,
+    "genre": "electro",
+    "value": 2,
+    "effects": [
+      {
+        "op": "copy",
+        "to": "right"
+      }
+    ]
+  },
+  "shrimp": {
+    "cost": 3,
+    "genre": "electro",
+    "value": 4,
+    "effects": [
+      {
+        "op": "spin",
+        "n": 1,
+        "on": "debut"
+      }
+    ]
+  },
+  "whale": {
+    "cost": 5,
+    "genre": "electro",
+    "value": 7,
+    "effects": [
+      {
+        "op": "remaster",
+        "n": 2
+      }
+    ]
+  },
+  "crate": {
+    "cost": 1,
+    "genre": "electro",
+    "effects": [
+      {
+        "op": "choose",
+        "n": 3,
+        "pool": "record",
+        "less": 1
+      }
+    ]
+  },
+  "stereo": {
+    "cost": 4,
+    "genre": "electro",
+    "target": "ends",
+    "effects": [
+      {
+        "op": "echo",
+        "to": "ends"
+      }
+    ]
+  },
+  "boar": {
+    "cost": 2,
+    "genre": "rock",
+    "value": 3,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 2,
+        "per": "big",
+        "min_cost": 4
+      }
+    ]
+  },
+  "badger": {
+    "cost": 3,
+    "genre": "rock",
+    "value": 2,
+    "effects": [
+      {
+        "op": "cash",
+        "to": "right"
+      }
+    ]
+  },
+  "bison": {
+    "cost": 4,
+    "genre": "rock",
+    "value": 6,
+    "effects": [
+      {
+        "op": "gain",
+        "n": 7,
+        "when": "empty"
+      }
+    ]
+  },
+  "dragon": {
+    "cost": 5,
+    "genre": "rock",
+    "value": 7,
+    "effects": [
+      {
+        "op": "steal",
+        "n": 4,
+        "on": "debut"
+      }
+    ]
+  },
+  "amp": {
+    "cost": 1,
+    "genre": "rock",
+    "effects": [
+      {
+        "op": "scout",
+        "n": 1,
+        "min_cost": 4,
+        "less": 1
+      }
+    ]
+  },
+  "dive": {
+    "cost": 3,
+    "genre": "rock",
+    "target": "stage_any",
+    "effects": [
+      {
+        "op": "exit",
+        "to": "all"
+      },
+      {
+        "op": "gain",
+        "n": 8
+      }
+    ]
+  }
+}

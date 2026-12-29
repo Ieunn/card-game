@@ -4,13 +4,13 @@ extends "res://test/input.gd"
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "en" in args:
-		app.db.locale = "en"
-		app.profile.language = "en"
+		app._setting("lang")
 		out = out.path_join("en")
 		DirAccess.make_dir_recursive_absolute(out)
-	app.profile.soundcheck = true
-	app.profile.selected = 5
-	app.profile.reduced = "still" in args
+	app.ui.player.Graduate()
+	app.ui.player.Use(5)
+	if "still" in args:
+		app._setting("motion")
 	app.home()
 	await frames(29)
 	await snap("bill")
@@ -46,7 +46,7 @@ func run() -> void:
 	await frames(13)
 	await snap("sleeve")
 	app.home()
-	app.enter("play")
+	app.action("play")
 	await frames(21)
 	await snap("deal")
 	app.gig.keep([])
@@ -56,14 +56,14 @@ func run() -> void:
 	await frames(8)
 	await snap("pile")
 	app.dismiss()
-	var t: Dictionary = app.gig.show.table
+	var t: Dictionary = app.gig.table
 	t.opening = false
 	t.base = [61, 71]
 	for id in ["won", "lost", "loud", "final"]:
 		t.winner = 1 if id == "lost" else 0
 		t.base[1] = 72 if id == "final" else 52
 		t.hearts = [99, 61] if id == "loud" else [75, 81] if id == "lost" else [80, t.base[1]]
-		app.profile.record(app.gig.show, id == "final")
+		app.ui.player = Fixtures.WithResult(app.ui.player, app.gig.session, id == "final")
 		app.modal("result")
 		await frames(28)
 		var expected: String = {"won": "victory", "lost": "loss", "loud": "win.loud", "final": "win.final"}[id]

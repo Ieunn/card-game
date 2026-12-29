@@ -9,22 +9,33 @@ import shutil
 import subprocess
 import tempfile
 
-from dedicated import TABLES, GAME, FLAGS
+from dedicated import CONTENT, TABLES, FLAGS
 
-CLIENT = (*TABLES, "zh_CN", "en", "tempo", "mix", "soundcheck")
+GAME = CONTENT.parent / "Game"
+
+CLIENT = ("display", "tempo", "mix", "soundcheck", "practice", "collection")
 ASSETS = {"art": {".png", ".webp"}, "sound": {".ogg"}}
 
 
-def stage(source, target, client):
-    for stem in CLIENT if client else TABLES:
-        name = stem + ".json"
-        shutil.copyfile(source / name, target / name)
+def files(source, client):
+    for name in TABLES:
+        yield Path("shared", name + ".json")
     if client:
+        display = json.loads((source / "client/display.json").read_text(encoding="utf8"))
+        for name in (*CLIENT, *display["languages"]):
+            if not name.isidentifier():
+                raise ValueError("Invalid client table name")
+            yield Path("client", name + ".json")
         for group, extensions in ASSETS.items():
-            for item in (source / group).glob("*"):
+            for item in sorted((source / group).glob("*")):
                 if item.is_file() and item.suffix in extensions and not item.name.startswith("."):
-                    (target / group).mkdir(exist_ok=True)
-                    shutil.copyfile(item, target / group / item.name)
+                    yield item.relative_to(source)
+
+
+def stage(source, target, client):
+    for item in files(source, client):
+        (target / item.parent).mkdir(exist_ok=True)
+        shutil.copyfile(source / item, target / item)
     for path in (target, *target.rglob("*")):
         path.chmod(0o755 if path.is_dir() else 0o644)
 
@@ -95,7 +106,7 @@ if __name__ == "__main__":
     )
     mode.add_argument("--engine", type=Path, help="Validate with the client project's Godot .NET editor")
     source = parser.add_mutually_exclusive_group()
-    source.add_argument("--source", default=GAME / "data", type=Path, help="Directory of new content tables")
+    source.add_argument("--source", default=CONTENT, type=Path, help="Directory of new content tables")
     source.add_argument("--activate", action="store_true", help="Switch to a previously published revision")
     args = parser.parse_args()
     try:

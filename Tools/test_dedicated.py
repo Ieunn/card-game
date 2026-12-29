@@ -82,7 +82,7 @@ class ServerDeploy(unittest.TestCase):
     def test_standalone_package(self):
         expected = {"SHA256SUMS", "install.sh", "start.sh", "server.crt", "server.json", "encore.service"}
         expected.update("app/" + key for key in host.FILES)
-        expected.update("app/data/" + key + ".json" for key in host.TABLES)
+        expected.update("app/data/shared/" + key + ".json" for key in host.TABLES)
         with tarfile.open(self.bundle) as archive:
             self.assertEqual({n.removeprefix("encore/") for n in archive.getnames()}, expected)
             self.assertEqual(archive.getmember("encore/start.sh").mode, 0o755)
@@ -91,24 +91,7 @@ class ServerDeploy(unittest.TestCase):
             self.assertEqual(digest, host.digest(self.staged / name))
         self.assertNotIn(b"\r", (self.staged / "install.sh").read_bytes())
         self.assertNotIn("Godot", (self.staged / "app/EncoreServer.deps.json").read_text())
-        self.assertEqual((self.staged / "server.crt").read_bytes(), host.certificate())
-
-    def test_only_explicit_private_package_includes_key(self):
-        identity = self.folder / "test"
-        identity.mkdir()
-        (identity / "private.key").write_bytes(b"fixture")
-        dest = self.folder / "private.tar.gz"
-        with patch.object(host, "publish", lambda out: shutil.copytree(self.staged / "app", out)):
-            (identity / "server.crt").write_bytes(b"other")
-            with self.assertRaises(ValueError):
-                host.package(dest, identity)
-            self.assertFalse(dest.exists())
-            (identity / "server.crt").write_bytes(host.certificate())
-            host.package(dest, identity)
-        with tarfile.open(dest) as archive:
-            keys = [n for n in archive.getmembers() if n.name.endswith(".key")]
-            self.assertEqual(len(keys), 1)
-            self.assertEqual(keys[0].mode, 0o600)
+        self.assertEqual((self.staged / "server.crt").read_bytes(), host.trust_path().read_bytes())
 
     def check_config(self, path):
         return subprocess.run(
@@ -119,24 +102,33 @@ class ServerDeploy(unittest.TestCase):
             creationflags=host.FLAGS,
         )
 
-    def test_preflight_with_existing_server_settings(self):
+    def test_fresh_identity_and_pair_check(self):
         path = config(self.folder)
-        old = json.loads(path.read_text())
-        for key in ("path", "tick_ms", "send_queue", "packet_burst", "packets_per_second", "hello_seconds"):
-            old.pop(key)
-        write(path, old)
+        settings = json.loads(path.read_text())
+        write(path, settings | {"tls": True})
+        public = self.staged / "server.crt"
+        subprocess.run(
+            ["dotnet", self.assembly, "--config", path, "--new-identity", public, self.folder],
+            check=True, timeout=30, creationflags=host.FLAGS,
+        )
         probe = self.check_config(path)
         self.assertEqual(probe.returncode, 0, probe.stderr)
-        self.assertIn(f"CHECK port={old['port']}", probe.stdout)
-        for change in (
-            dict(port=0),
-            dict(bind="0.0.0.0"),
-            dict(data="missing"),
-            dict(tls=True),
-            dict(max_rooms=-1),
-        ):
-            write(path, old | change)
+        self.assertIn("tls=true", probe.stdout)
+        shutil.copyfile(public, self.folder / settings["certificate"])
+        self.assertNotEqual(self.check_config(path).returncode, 0)
+
+    def test_preflight_uses_current_schema(self):
+        path = config(self.folder)
+        settings = json.loads(path.read_text())
+        probe = self.check_config(path)
+        self.assertEqual(probe.returncode, 0, probe.stderr)
+        self.assertIn(f"CHECK port={settings['port']}", probe.stdout)
+        for change in (dict(bind="0.0.0.0"), dict(data="missing"), dict(tls=True)):
+            write(path, settings | change)
             self.assertNotEqual(self.check_config(path).returncode, 0, change)
+        settings.pop("matches")
+        write(path, settings)
+        self.assertNotEqual(self.check_config(path).returncode, 0)
 
     def test_untrusted_update_is_not_activated(self):
         root = self.folder / "content"
@@ -144,10 +136,10 @@ class ServerDeploy(unittest.TestCase):
         shutil.copytree(self.staged / "app/data", source)
         (source / "private.key").write_bytes(b"test")
         content.publish(root, "v1", source, server=self.assembly)
-        self.assertEqual({p.stem for p in (root / "releases/v1").iterdir()}, set(host.TABLES))
+        self.assertEqual({p.stem for p in (root / "releases/v1/shared").iterdir()}, set(host.TABLES))
         marker = root / "active.json"
         first = marker.read_bytes()
-        write(source / "show.json", {})
+        write(source / "shared/show.json", {})
         for key in ("v1", "bad", "../escape", "base"):
             with self.assertRaises(ValueError):
                 content.publish(root, key, source, server=self.assembly)
@@ -158,9 +150,9 @@ class ServerDeploy(unittest.TestCase):
         root = self.folder / "content"
         source = self.folder / "source"
         shutil.copytree(self.staged / "app/data", source)
-        rules = json.loads((source / "show.json").read_text())
+        rules = json.loads((source / "shared/show.json").read_text())
         rules["goal"] += 1
-        write(source / "show.json", rules)
+        write(source / "shared/show.json", rules)
         with running(self.assembly, self.folder) as wait:
             content.publish(root, "next", source, server=self.assembly)
             output = wait("RELOADED release=next")
@@ -169,13 +161,13 @@ class ServerDeploy(unittest.TestCase):
             self.assertNotEqual(before, after)
             bad = root / "releases/bad"
             shutil.copytree(source, bad)
-            write(bad / "cards.json", {"card": None})
+            write(bad / "shared/cards.json", {"card": None})
             content.activate(root, "bad")
             wait("REJECTED content")
             content.publish(root, "base", server=self.assembly)
             wait("RELOADED release=base rules=" + before)
 
-    def test_git_install_reuses_identity_without_retaining_user_key(self):
+    def test_install_passes_key_path_or_generates_identity(self):
         seen = []
         key = self.folder / "custom.key"
         key.write_bytes(b"fixture")
@@ -193,8 +185,8 @@ class ServerDeploy(unittest.TestCase):
             host.deploy(key, False)
             host.deploy(None, True)
         self.assertEqual(seen[0][:2], ["sudo", "sh"])
-        self.assertEqual(seen[0][-3:], ["--git", "--key", str(key.resolve())])
-        self.assertEqual(seen[1][-2:], ["--git", "--new-identity"])
+        self.assertEqual(seen[0][-2:], ["--key", str(key.resolve())])
+        self.assertEqual(seen[1][-1:], ["--new-identity"])
 
 
 if __name__ == "__main__":

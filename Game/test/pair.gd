@@ -1,10 +1,7 @@
 extends "res://test/input.gd"
 
-const Store = preload("res://content/json_store.gd")
-const Bot = preload("res://test/observer.gd")
 
 var who := 0
-var folder := ""
 var limit := 0
 var recording := false
 var disconnect_once := false
@@ -15,11 +12,10 @@ var forfeit := false
 func configure() -> void:
 	var args := OS.get_cmdline_user_args()
 	who = int(args[1])
-	app.link_settings = Store.read(args[0])
-	folder = args[0].get_base_dir()
-	app.ready.connect(func(): app.link.folder = folder, CONNECT_ONE_SHOT)
+	app.link_path = args[0]
 	recording = "film" in args
 	app.local_cache = args[2]
+	app.save_path = "user://pair.json"
 	out = args[3]
 	forfeit = "resign" in args
 	limit = Time.get_ticks_msec() + 160000
@@ -43,33 +39,27 @@ func shot(key: String) -> void:
 
 
 func reconnect() -> void:
-	var t: Dictionary = app.gig.show.table
-	var room: String = app.link.room
-	var key: String = app.link._token
-	app.link.shutdown()
-	await frames(35)
-	app.link = Boot.Gateway.new(app.db, app.link_settings, app.local_cache)
-	app.link.folder = folder
-	app.gig.link = app.link
-	app.link.stage.connect(app._network_stage)
-	app.link.problem.connect(app._network_error)
-	while app.link.state != "playing" and Time.get_ticks_msec() < limit:
+	var t: Dictionary = app.gig.table
+	var seat: String = JSON.parse_string(FileAccess.get_file_as_string(app.local_cache)).key
+	await restart()
+	while not app.gig and Time.get_ticks_msec() < limit:
 		await process_frame
-	if app.link.room != room or app.link._token != key or app.gig.show.table != t:
+	if not app.gig or app.gig.table != t or JSON.parse_string(FileAccess.get_file_as_string(app.local_cache)).key != seat:
 		printerr("Resume mismatch")
 		quit(1)
 		return
-	print("RETURNED ", app.gig.revision)
+	print("RETURNED ", Fixtures.Revision(app.link))
 	disconnect_once = true
 
 
 func run() -> void:
-	app.profile.soundcheck = true
-	app.profile.speed = 2
-	app.profile.wardrobe.select("night" if who == 0 else "festival")
+	app.ui.player.Graduate()
+	app._setting("pace")
+	app._setting("pace")
+	app.ui.player.Equip("night" if who == 0 else "festival")
 	if who == 0:
-		app.profile.wardrobe.select("mint")
-	while app.link.state != "ready" and Time.get_ticks_msec() < limit:
+		app.ui.player.Equip("mint")
+	while app.link.State != "ready" and Time.get_ticks_msec() < limit:
 		await process_frame
 	await frames(22)
 	await tap("online")
@@ -87,23 +77,23 @@ func run() -> void:
 			return
 	elif not recording:
 		await tap("start")
-		while app.link.state != "waiting" and Time.get_ticks_msec() < limit:
+		while app.link.State != "waiting" and Time.get_ticks_msec() < limit:
 			await process_frame
 		await frames(28)
 		await shot("waiting")
-		if app.link.state != "waiting":
+		if app.link.State != "waiting":
 			printerr("Could not join queue")
 			quit(1)
 			return
 		await tap("cancel")
 		await frames(10)
-		if app.screen.queued or not app.link.wanted.is_empty():
+		if app.screen.queued or app.link.State != "ready":
 			printerr("Cancel stuck")
 			quit(1)
 			return
 	await tap("start")
 	if who == 0:
-		while app.link.state != "waiting" and Time.get_ticks_msec() < limit:
+		while app.link.State != "waiting" and Time.get_ticks_msec() < limit:
 			await process_frame
 		await frames(89 if recording else 22)
 		await shot("waiting")
@@ -129,17 +119,17 @@ func run() -> void:
 		await frames(12)
 		if not app.screen.playable():
 			continue
-		var t: Dictionary = app.gig.show.table
-		if not t.hands[1].all(func(c): return c == null) or app.gig.can_undo() or t.decks[1] != []:
+		var t: Dictionary = app.gig.table
+		if t.has("hands") or app.gig.can_undo() or t.has("decks") or t.deck.size() != t.remaining[0]:
 			printerr("Invalid public view")
 			quit(1)
 			return
 		if t.opening:
 			await shot("keep")
-			await click(app.screen.hand[0].center())
+			await click(app.screen.cards.hand[0].center())
 			await tap("keep")
 			continue
-		if app.gig.revision == prev:
+		if Fixtures.Revision(app.link) == prev:
 			printerr("No response after ", prev)
 			quit(1)
 			return
@@ -151,33 +141,33 @@ func run() -> void:
 		if t.turn >= 2 and who == 0 and not disconnect_once:
 			await reconnect()
 			await frames(8)
-		prev = app.gig.revision
+		prev = Fixtures.Revision(app.link)
 		if t.stage.size() >= 3 and t.offers.is_empty():
 			await shot("stage")
-		var move: Array = Bot.choose(app.db, t, "groove")
+		var move: Array = Observer.choose(t)
 		print("REV ", prev, " S ", t.hearts, " ", move)
 		match move[0]:
 			"pass":
 				await tap("pass")
 			"pick":
-				if t.offers[0].get("kind") == "talent":
+				if t.offers[0].talent:
 					await shot("talent")
 				var index: int = t.offers.front().ids.find(move[1])
-				await click(app.screen.offers[index].center())
+				await click(app.screen.cards.offers[index].center())
 			"play":
 				await perform_play(move, "p" + str(who) + "_position")
 	if not app.overlay or app.overlay.kind != "live_end":
-		printerr("Live result missing at ", app.link.state)
+		printerr("Live result missing at ", app.link.State)
 		quit(1)
 		return
 	await frames(32)
 	await shot("result")
-	var end: Dictionary = app.gig.show.table
+	var end: Dictionary = app.gig.table
 	if not forfeit and app.gig.cause != "score" or forfeit and app.gig.cause != "resign":
 		printerr("Incorrect termination: ", app.gig.cause)
 		quit(1)
 		return
-	if app.profile.shows.size() != 1 or not app.profile.ongoing.is_empty():
+	if app.ui.player.History().size() != 1 or app.ui.player.Ongoing:
 		printerr("Missing result")
 		quit(1)
 		return
@@ -190,7 +180,7 @@ func run() -> void:
 	await frames(24)
 	await tap("profile")
 	await shot("history")
-	if app.profile.shows[0].hearts != end.hearts or not app.profile.shows[0].online:
+	if app.ui.player.History()[0].hearts != end.hearts or not app.ui.player.History()[0].online:
 		printerr("Wrong history perspective")
 		quit(1)
 		return

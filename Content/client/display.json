@@ -1,0 +1,414 @@
+{
+  "languages": [
+    "zh_CN",
+    "en"
+  ],
+  "speeds": [
+    1,
+    1.6,
+    2.5
+  ],
+  "volume_steps": 10,
+  "music": 0.69,
+  "effects": 0.78,
+  "genres": {
+    "pop": "#FF78AD",
+    "jazz": "#FFCA51",
+    "electro": "#69E6FC",
+    "rock": "#FF8054"
+  },
+  "lettering": {
+    "联机对战": "type_online",
+    "排练室": "type_training",
+    "我的乐队": "type_collection",
+    "唱片行": "type_store",
+    "赢了！": "type_win",
+    "输了": "type_loss",
+    "爆场！": "type_loud",
+    "绝杀！": "type_final"
+  },
+  "accents": {
+    "pop": "#FF91AD",
+    "jazz": "#FFD765",
+    "electro": "#77F1E4",
+    "rock": "#FF9462"
+  },
+  "art": {
+    "star": {
+      "accent": "ffe82b",
+      "sound": "guitar"
+    },
+    "shark": {
+      "accent": "ff7741",
+      "sound": "drum"
+    },
+    "mix": {
+      "accent": "b39aff",
+      "sound": "vinyl"
+    },
+    "cherry": {
+      "accent": "ff72ad",
+      "sound": "harmonic"
+    },
+    "howl": {
+      "accent": "62edc6",
+      "sound": "drum"
+    },
+    "peach": {
+      "accent": "ff906a",
+      "sound": "bass"
+    },
+    "frog": {
+      "accent": "87edb6",
+      "sound": "harmonic"
+    },
+    "bird": {
+      "accent": "ffe946",
+      "sound": "keys"
+    },
+    "mochi": {
+      "accent": "ff8dbc",
+      "sound": "guitar"
+    },
+    "jazz": {
+      "accent": "ffe944",
+      "sound": "brass"
+    },
+    "bandit": {
+      "accent": "ff874b",
+      "sound": "vinyl"
+    },
+    "bubble": {
+      "accent": "ff9bc0",
+      "sound": "keys"
+    },
+    "dots": {
+      "accent": "819dff",
+      "sound": "drum"
+    },
+    "punk": {
+      "accent": "ffea38",
+      "sound": "guitar"
+    },
+    "eight": {
+      "accent": "ff9251",
+      "sound": "drum"
+    },
+    "duck": {
+      "accent": "b3f64e",
+      "sound": "brass"
+    },
+    "queen": {
+      "accent": "ffd454",
+      "sound": "harmonic"
+    },
+    "rex": {
+      "accent": "ffd454",
+      "sound": "guitar"
+    },
+    "puff": {
+      "accent": "ffd454",
+      "sound": "brass"
+    },
+    "fuzz": {
+      "accent": "ffd454",
+      "sound": "vinyl"
+    },
+    "koi": {
+      "accent": "63eece",
+      "sound": "bass"
+    },
+    "twin": {
+      "accent": "ff8ec6",
+      "sound": "keys"
+    },
+    "host": {
+      "accent": "ffd46f",
+      "sound": "brass"
+    },
+    "lion": {
+      "accent": "ff8c52",
+      "sound": "drum"
+    },
+    "nap": {
+      "accent": "84fdd0",
+      "sound": "guitar"
+    },
+    "bat": {
+      "accent": "c299ff",
+      "sound": "harmonic"
+    },
+    "otter": {
+      "accent": "80d8ff",
+      "sound": "vinyl"
+    },
+    "fox": {
+      "accent": "ff9a4a",
+      "sound": "guitar"
+    },
+    "prism": {
+      "accent": "ffd454",
+      "sound": "brass"
+    },
+    "raven": {
+      "accent": "ffd454",
+      "sound": "bass"
+    },
+    "ham": {
+      "accent": "ffd454",
+      "sound": "drum"
+    },
+    "seal": {
+      "accent": "ffd454",
+      "sound": "keys"
+    },
+    "riff": {
+      "accent": "ffe523",
+      "sound": "guitar"
+    },
+    "loop": {
+      "accent": "52efcf",
+      "sound": "vinyl"
+    },
+    "duo": {
+      "accent": "ff9847",
+      "sound": "harmonic"
+    },
+    "blast": {
+      "accent": "9a97ff",
+      "sound": "bass"
+    },
+    "ticket": {
+      "accent": "ff6199",
+      "sound": "reveal"
+    },
+    "coin": {
+      "accent": "58eece",
+      "sound": "token"
+    },
+    "vinyl": {
+      "accent": "82cbff",
+      "sound": "vinyl"
+    },
+    "disco": {
+      "accent": "d496ff",
+      "sound": "brass"
+    },
+    "soda": {
+      "accent": "5efbd7",
+      "sound": "reveal"
+    },
+    "curtain": {
+      "accent": "ff5f75",
+      "sound": "claps"
+    },
+    "break": {
+      "accent": "ff8e83",
+      "sound": "bass"
+    },
+    "keys": {
+      "accent": "ffa6d3",
+      "sound": "keys"
+    },
+    "drum": {
+      "accent": "ffe621",
+      "sound": "drum"
+    },
+    "headset": {
+      "accent": "ff9032",
+      "sound": "vinyl"
+    },
+    "photo": {
+      "accent": "78d1ff",
+      "sound": "flip"
+    },
+    "call": {
+      "accent": "5fefda",
+      "sound": "brass"
+    },
+    "mole": {
+      "accent": "#FFA96C",
+      "sound": "bass"
+    },
+    "panda": {
+      "accent": "#C7A2FF",
+      "sound": "keys"
+    },
+    "gecko": {
+      "accent": "#FFDC64",
+      "sound": "harmonic"
+    },
+    "wool": {
+      "accent": "#FF92BB",
+      "sound": "keys"
+    },
+    "walrus": {
+      "accent": "#76EFD1",
+      "sound": "brass"
+    },
+    "ram": {
+      "accent": "#FFA96C",
+      "sound": "bass"
+    },
+    "ray": {
+      "accent": "#C7A2FF",
+      "sound": "vinyl"
+    },
+    "owl": {
+      "accent": "#FFDC64",
+      "sound": "keys"
+    },
+    "taxi": {
+      "accent": "#FF92BB",
+      "sound": "vinyl"
+    },
+    "dice": {
+      "accent": "#76EFD1",
+      "sound": "vinyl"
+    },
+    "fever": {
+      "accent": "#FFA96C",
+      "sound": "vinyl"
+    },
+    "switcheroo": {
+      "accent": "#C7A2FF",
+      "sound": "vinyl"
+    },
+    "flash": {
+      "accent": "#FFDC64",
+      "sound": "vinyl"
+    },
+    "bag": {
+      "accent": "#FF92BB",
+      "sound": "vinyl"
+    },
+    "tonic": {
+      "accent": "#76EFD1",
+      "sound": "vinyl"
+    },
+    "fireworks": {
+      "accent": "#FFA96C",
+      "sound": "vinyl"
+    },
+    "flamingo": {
+      "sound": "keys"
+    },
+    "kit": {
+      "sound": "brass"
+    },
+    "fawn": {
+      "sound": "harmonic"
+    },
+    "corgi": {
+      "sound": "guitar"
+    },
+    "present": {
+      "sound": "vinyl"
+    },
+    "starfall": {
+      "sound": "vinyl"
+    },
+    "koala": {
+      "sound": "brass"
+    },
+    "giraffe": {
+      "sound": "brass"
+    },
+    "hippo": {
+      "sound": "bass"
+    },
+    "chameleon": {
+      "sound": "keys"
+    },
+    "tambourine": {
+      "sound": "vinyl"
+    },
+    "curtaincall": {
+      "sound": "vinyl"
+    },
+    "jelly": {
+      "sound": "vinyl"
+    },
+    "squid": {
+      "sound": "harmonic"
+    },
+    "shrimp": {
+      "sound": "vinyl"
+    },
+    "whale": {
+      "sound": "bass"
+    },
+    "crate": {
+      "sound": "vinyl"
+    },
+    "stereo": {
+      "sound": "vinyl"
+    },
+    "boar": {
+      "sound": "bass"
+    },
+    "badger": {
+      "sound": "guitar"
+    },
+    "bison": {
+      "sound": "guitar"
+    },
+    "dragon": {
+      "sound": "guitar"
+    },
+    "amp": {
+      "sound": "vinyl"
+    },
+    "dive": {
+      "sound": "vinyl"
+    },
+    "summer": {
+      "portrait": "player",
+      "sound": "keys"
+    },
+    "sun": {
+      "portrait": "flame",
+      "sound": "guitar"
+    },
+    "dj": {
+      "portrait": "tofu",
+      "sound": "vinyl"
+    },
+    "snow": {
+      "portrait": "nova",
+      "sound": "brass"
+    },
+    "audition": {
+      "art": "ticket",
+      "sound": "keys"
+    },
+    "cheer": {
+      "art": "starfall",
+      "sound": "keys"
+    },
+    "swing": {
+      "art": "fireworks",
+      "sound": "guitar"
+    },
+    "improv": {
+      "art": "keys",
+      "sound": "guitar"
+    },
+    "sample": {
+      "art": "headset",
+      "sound": "vinyl"
+    },
+    "remix": {
+      "art": "riff",
+      "sound": "vinyl"
+    },
+    "roar": {
+      "art": "drum",
+      "sound": "brass"
+    },
+    "smash": {
+      "art": "curtain",
+      "sound": "brass"
+    }
+  }
+}

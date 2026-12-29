@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Rules/Encore.Rules.csproj" />
+  </ItemGroup>
+</Project>

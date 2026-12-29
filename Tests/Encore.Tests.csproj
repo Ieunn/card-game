@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Rules/Encore.Rules.csproj" />
-    <ProjectReference Include="../Server/EncoreServer.csproj" />
+    <ProjectReference Include="../Client/Encore.Client.csproj" />
+    <ProjectReference Include="../Server/Host/EncoreServer.csproj" />
+    <Content Include="../Content/client/*.json" Link="data/client/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Content/online.json" Link="data/online.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -2,8 +2,13 @@ namespace Encore.Rules;
 
 public static class Stage
 {
-    public static Piece? Oldest(IEnumerable<Piece> stage, int except = -1) =>
-        stage.Where(c => c.Uid != except).MinBy(c => c.Entered ?? c.Uid);
+    public static Piece? Oldest(List<Piece> stage, int except = -1)
+    {
+        Piece? oldest = null;
+        foreach (var c in stage)
+            if (c.Uid != except && (oldest == null || c.Entered < oldest.Entered)) oldest = c;
+        return oldest;
+    }
 
     public static void Place(Table t, Piece piece, int? slot = null)
     {
@@ -12,33 +17,36 @@ public static class Stage
         t.Stage.Insert(Math.Min(slot ?? t.Stage.Count, t.Stage.Count), piece);
     }
 
-    internal static Piece[] Targets(List<Piece> row, Piece singer, string selector, int target, Random dice)
+    internal static Piece[] Targets(Resolution resolution, Piece singer, Selector selector, int target)
     {
+        var row = resolution.T.Stage;
         switch (selector)
         {
-            case "pick":
-            case "duo":
-                int j = row.FindIndex(c => c.Uid == target);
-                if (j < 0) return [];
-                return selector == "duo" && j < row.Count - 1 ? [row[j], row[j + 1]] : [row[j]];
-            case "oldest":
+            case Selector.Pick:
+            case Selector.Duo:
+                int j = 0;
+                while (j < row.Count && row[j].Uid != target) j++;
+                if (j == row.Count) return [];
+                return selector == Selector.Duo && j < row.Count - 1 ? [row[j], row[j + 1]] : [row[j]];
+            case Selector.Oldest:
                 return Oldest(row, singer.Uid) is { } first ? [first] : [];
-            case "all":
+            case Selector.All:
                 return [.. row];
-            case "others":
-            case "random_other":
+            case Selector.Others:
+            case Selector.RandomOther:
                 var rest = row.Where(c => c.Uid != singer.Uid).ToArray();
-                return selector == "others" || rest.Length == 0 ? rest : [rest[dice.Next(rest.Length)]];
-            case "neighbors":
-            case "left":
-            case "right":
+                return selector == Selector.Others || rest.Length == 0 ? rest : [rest[resolution.Dice.Next(rest.Length)]];
+            case Selector.Neighbors:
+            case Selector.Left:
+            case Selector.Right:
                 int i = row.IndexOf(singer);
                 if (i < 0) return [];
-                List<Piece> neighbors = [];
-                if (i > 0 && selector != "right") neighbors.Add(row[i - 1]);
-                if (i + 1 < row.Count && selector != "left") neighbors.Add(row[i + 1]);
-                return [.. neighbors];
-            case "ends" when row.Count >= 2:
+                bool left = i > 0 && selector != Selector.Right;
+                bool right = i + 1 < row.Count && selector != Selector.Left;
+                if (left && right) return [row[i - 1], row[i + 1]];
+                if (left) return [row[i - 1]];
+                return right ? [row[i + 1]] : [];
+            case Selector.Ends when row.Count >= 2:
                 return [row[0], row[^1]];
             default:
                 return [];

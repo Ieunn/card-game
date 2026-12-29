@@ -1,0 +1,6 @@
+{
+  "default_set": "rush",
+  "set_limit": 24,
+  "name_limit": 20,
+  "history_limit": 6
+}

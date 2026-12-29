@@ -93,7 +93,7 @@ def play(cli, folder):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     add_args(cli)
-    cli.add_argument("--out", type=Path, default=ROOT / "lab/match")
+    cli.add_argument("--out", type=Path, default=ROOT / ".runs/match")
     cli.add_argument("--resign", action="store_true")
     cli.add_argument("--film", action="store_true", help="Record player 1 to match.avi")
     with sandbox() as tmp:

@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Optimize Condition="'$(Configuration)' == 'ExportRelease'">true</Optimize>
-    <Deterministic>true</Deterministic>
+    <DebugType Condition="'$(Configuration)' == 'ExportRelease'">none</DebugType>
     <!-- The SDK's GitHub Source Link provider rejects 64-digit Git object IDs. -->
     <EnableSourceLink>false</EnableSourceLink>
     <NuGetAuditMode>direct</NuGetAuditMode>

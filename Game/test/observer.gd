@@ -1,14 +1,14 @@
 extends RefCounted
 
-
-static func choose(db, state: Dictionary, level: String) -> Array:
-	var t: Dictionary = state.duplicate(true)
-	t.lists = [[], []]
-	t.lucky = []
-	t.peak = [0, 0]
-	t.reshuffles = [0, 0]
-	t.arrivals = 1000
-	t.serial = 10000
+# Test driver only. Use the same public hints that the player sees.
+static func choose(t: Dictionary) -> Array:
 	if not t.offers.is_empty():
-		t.offer_less = t.offers.front().less
-	return db.engine.Plan(t, level)
+		return ["pick", t.offers[0].ids[0]]
+	for card in t.hand + t.stage:
+		var targets: Array = t.hints[card.uid].targets
+		if not targets.is_empty():
+			return ["play", card.uid, targets[0]]
+	var skill: Array = t.hints[0].targets
+	if not skill.is_empty():
+		return ["play", 0, skill[0]]
+	return ["pass"]

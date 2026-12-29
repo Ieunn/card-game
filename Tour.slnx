@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Rules/Encore.Rules.csproj" />
+  <Project Path="Shared/Encore.Shared.csproj" />
+  <Project Path="Client/Encore.Client.csproj" />
+  <Project Path="Server/Matches/Encore.Matches.csproj" />
+  <Project Path="Server/Host/EncoreServer.csproj" />
+  <Project Path="Tests/Encore.Tests.csproj" />
+</Solution>

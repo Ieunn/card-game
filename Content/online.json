@@ -1,0 +1,21 @@
+{
+  "provider": "guest",
+  "endpoint": "wss://118.89.134.118:18443/concert",
+  "trust": "tour.crt",
+  "server_name": "tour.test",
+  "timeout_seconds": 8,
+  "retry_seconds": [
+    1,
+    2,
+    4,
+    7,
+    12,
+    20
+  ],
+  "pulse_seconds": 6,
+  "max_packets_per_poll": 12,
+  "session_seconds": 3600,
+  "search_seconds": 16,
+  "inbound_bytes": 1572864,
+  "queued_packets": 40
+}

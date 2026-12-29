@@ -67,9 +67,9 @@ def write(file, value):
 
 
 def build_server():
-    project = ROOT / "Server/EncoreServer.csproj"
+    project = ROOT / "Server/Host/EncoreServer.csproj"
     subprocess.run(
-        ["dotnet", "build", project, "--disable-build-servers", "-v", "quiet"],
+        ["dotnet", "build", project, "--disable-build-servers", "-m:1", "-v", "quiet"],
         check=True,
         creationflags=FLAGS,
     )
@@ -111,9 +111,9 @@ def host(cli, folder):
     if cli.tls:
         for filename in [cfg["key"], cfg["certificate"]]:
             shutil.copy(cli.tls / filename, folder / filename)
-    peer = json.loads(read_log(GAME / "data/online.json"))
+    peer = json.loads(read_log(ROOT / "Content/online.json"))
     peer.update(
-        endpoint=("wss" if cli.tls else "ws") + f"://127.0.0.1:{port}" + cfg.get("path", "/concert"),
+        endpoint=("wss" if cli.tls else "ws") + f"://127.0.0.1:{port}" + cfg["path"],
         retry_seconds=[1, 2],
     )
     if cli.tls:

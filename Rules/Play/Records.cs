@@ -1,6 +1,6 @@
 namespace Encore.Rules;
 
-internal sealed class Records(Resolution r)
+public sealed class Records(Resolution r)
 {
     readonly HashSet<string> _playing = [];
     Table T => r.T;
@@ -9,19 +9,24 @@ internal sealed class Records(Resolution r)
     {
         if (r.Exhausted) return;
         if (!r.Book[c.Id].Does("repeat")) T.Last = c.Id;
-        r.Notify("record", c);
-        r.Fire(c, "sing", target);
+        r.Notify(Trigger.Record, c);
+        r.Fire(c, Trigger.Sing, target);
+    }
+
+    public void SpinMany(int count, string id = "")
+    {
+        for (int i = 0; i < count; i++) Spin(id);
     }
 
     public void Spin(string id = "", int chosen = 0)
     {
-        if (_playing.Count > 4 || r.Exhausted) return;
+        if (_playing.Count >= r.Book.Rules.SpinDepth || r.Exhausted) return;
         if (id != "")
         {
             TryTrack(id, chosen);
             return;
         }
-        var tracks = r.Book.Candidates(T.Leads[T.Side], "spins").ToList();
+        var tracks = r.Book.Candidates(T.Leads[T.Side], Pool.Spins).ToList();
         r.Dice.Shuffle(tracks);
         foreach (var track in tracks)
             if (TryTrack(track, chosen)) return;

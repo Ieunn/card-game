@@ -1,6 +1,8 @@
 extends SceneTree
 
-const Boot = preload("res://app/boot.gd")
+const Boot = preload("res://shell/boot.gd")
+const Fixtures = preload("res://test/Fixtures.cs")
+const Observer = preload("res://test/observer.gd")
 var app
 var out := ""
 var cursor := Vector2.ZERO
@@ -14,7 +16,9 @@ func _init() -> void:
 
 
 func _launch() -> void:
-	out = ProjectSettings.globalize_path("res://../lab/shots").simplify_path()
+	out = OS.get_environment("ENCORE_SHOTS")
+	if out.is_empty():
+		out = ProjectSettings.globalize_path("res://../.runs/shots").simplify_path()
 	if root.size.x != 1600 and DisplayServer.get_name() != "headless":
 		out = out.path_join(str(root.size.x))
 	DirAccess.make_dir_recursive_absolute(out)
@@ -26,6 +30,37 @@ func _launch() -> void:
 	app.debug_seed = match_code
 	await frames(8)
 	await run()
+
+
+func restart() -> void:
+	var previous = app
+	root.remove_child(previous)
+	app = Boot.new()
+	app.testing = true
+	app.link_path = previous.link_path
+	app.local_cache = previous.local_cache
+	app.save_path = previous.save_path
+	app.data_root = previous.data_root
+	previous.free()
+	app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(app)
+	app.debug_seed = match_code
+	await frames(8)
+
+
+func button(panel, key: String):
+	if panel.actions.has(key):
+		return panel.actions[key]
+	if panel is Boot.Library:
+		if panel.sheet.actions.has(key):
+			return panel.sheet.actions[key]
+		if panel.grid:
+			return panel.grid.actions.get(key)
+	return null
+
+
+func selected() -> Dictionary:
+	return app.ui.player.Bands[app.ui.player.Selected]
 
 
 func configure() -> void:
@@ -66,13 +101,14 @@ func move_to(pos: Vector2, steps := 6) -> void:
 
 
 func press(value: bool, button := MOUSE_BUTTON_LEFT) -> void:
-	down = value
+	if button == MOUSE_BUTTON_LEFT:
+		down = value
 	var e := InputEventMouseButton.new()
 	e.position = cursor
 	e.global_position = cursor
 	e.pressed = value
 	e.button_index = button
-	e.button_mask = MOUSE_BUTTON_MASK_LEFT if value else 0
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 	root.push_input(e, true)
 
 

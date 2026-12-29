@@ -9,7 +9,7 @@ public sealed class Actions(RuleBook book)
     {
         var d = book[c.Id];
         var discount = owner < 0 || owner == t.Side ? t.Rebate : t.Reserved;
-        return Math.Max(0, d.Cost - c.Less - discount.For(d.Musician));
+        return d.Price(c.Less + discount.For(d.Musician));
     }
 
     public int Value(Piece c) => (book[c.Id].Value ?? 0) + c.Bonus;
@@ -17,37 +17,52 @@ public sealed class Actions(RuleBook book)
     public int Allowance(Table t, int side) => Math.Min(book.Rules.Maximum,
         book.Rules.StartBeats[t.Turn % 2] + Math.Max(0, t.Rounds[side] - 1));
 
-    public string Need(Table t, int uid)
+    public Target Need(Table t, int uid)
     {
         if (uid == 0)
         {
             var skill = book[t.Skills[t.Side]];
-            if (t.Hands[t.Side].Count >= book.Rules.HandLimit && (skill.Does("bounce") || skill.Does("choose")))
-                return "fullhand";
+            if (skill.NeedsSpace && t.Hands[t.Side].Count >= book.Rules.HandLimit)
+                return Target.Fullhand;
             return skill.Target;
         }
-        if (t.Find(uid) is not { } piece) return "invalid";
+        return t.Find(uid) is { } piece ? Need(t, piece) : Target.Invalid;
+    }
+
+    Target Need(Table t, Piece piece)
+    {
         var d = book[piece.Id];
         return d.Does("repeat") && t.Last != "" ? book[t.Last].Target : d.Target;
     }
 
-    public static int[] Options(Table t, string key) => key switch
+    static int[] StageIds(List<Piece> row, int count)
     {
-        "stage" => t.Stage.Select(c => c.Uid).ToArray(),
-        "pair" => t.Stage.SkipLast(1).Select(c => c.Uid).ToArray(),
-        "stage_any" when t.Stage.Count > 0 => [0],
-        "opposing" when t.Hearts[1 - t.Side] > 0 => [0],
-        "played" when t.Played > 0 => [0],
-        "past" when t.Past.Count > 0 => [0],
-        "ends" when t.Stage.Count > 1 => [0],
-        "history" when t.Last.Length > 0 => [0],
-        "" => [0],
+        var ids = new int[count];
+        for (int i = 0; i < count; i++) ids[i] = row[i].Uid;
+        return ids;
+    }
+
+    public static ReadOnlySpan<int> Options(Table t, Target key) => key switch
+    {
+        Target.Stage => StageIds(t.Stage, t.Stage.Count),
+        Target.Pair when t.Stage.Count > 1 => StageIds(t.Stage, t.Stage.Count - 1),
+        Target.StageAny when t.Stage.Count > 0 => [0],
+        Target.Opposing when t.Hearts[1 - t.Side] > 0 => [0],
+        Target.Played when t.Played > 0 => [0],
+        Target.Past when t.Past.Count > 0 => [0],
+        Target.Ends when t.Stage.Count > 1 => [0],
+        Target.History when t.Last.Length > 0 => [0],
+        Target.None => [0],
         _ => []
     };
 
-    public static bool ValidRedraw(Table t, int seat, int[] choices) =>
-        choices.Length <= t.Hands[seat].Count && choices.All(i => (uint)i < (uint)t.Hands[seat].Count)
-        && choices.Distinct().Count() == choices.Length;
+    public static bool ValidRedraw(Table t, int seat, ReadOnlySpan<int> choices)
+    {
+        int count = t.Hands[seat].Count;
+        for (int i = 0; i < choices.Length; i++)
+            if ((uint)choices[i] >= (uint)count || choices[..i].Contains(choices[i])) return false;
+        return true;
+    }
 
     public bool Legal(Table t, Move? move)
     {
@@ -70,28 +85,35 @@ public sealed class Actions(RuleBook book)
     }
 
     // The bot can collapse interchangeable copies. A player may still select either physical card.
-    public List<Move> Choices(Table t)
+    public List<Move> Choices(Table t, List<Move>? buffer = null)
     {
-        List<Move> moves = [];
+        var moves = buffer ?? [];
+        moves.Clear();
         if (t.Winner >= 0 || t.Opening) return moves;
-        if (t.Offers.Count > 0) return t.Offers[0].Ids.Select(id => (Move)new Move.Pick(id)).ToList();
-        var seen = new HashSet<(string, int, int)>();
-        bool alignment = t.Stage.Any(c => book[c.Id].Positional);
-        foreach (var c in t.Hands[t.Side])
+        if (t.Offers.Count > 0)
         {
-            if (Cost(t, c) > t.Beats || !seen.Add((c.Id, c.Bonus, c.Less))) continue;
+            foreach (var id in t.Offers[0].Ids) moves.Add(new Move.Pick(id));
+            return moves;
+        }
+        bool alignment = false;
+        foreach (var c in t.Stage) alignment |= book[c.Id].Positional;
+        var hand = t.Hands[t.Side];
+        for (int i = 0; i < hand.Count; i++)
+        {
+            var c = hand[i];
+            if (Cost(t, c) > t.Beats || Duplicate(hand, i)) continue;
             var d = book[c.Id];
-            Add(c.Uid, d.Musician && (alignment || d.Positional));
+            Add(c.Uid, Need(t, c), d.Musician && (alignment || d.Positional));
         }
         foreach (var c in t.Stage)
-            if (Cost(t, c) <= t.Beats) Add(c.Uid, false);
-        if (!t.Used && book[t.Skills[t.Side]].Cost <= t.Beats) Add(0, false);
+            if (Cost(t, c) <= t.Beats) Add(c.Uid, Need(t, c), false);
+        if (!t.Used && book[t.Skills[t.Side]].Cost <= t.Beats) Add(0, Need(t, 0), false);
         moves.Add(Move.EndTurn);
         return moves;
 
-        void Add(int uid, bool slots)
+        void Add(int uid, Target need, bool slots)
         {
-            foreach (var target in Options(t, Need(t, uid)))
+            foreach (var target in Options(t, need))
             {
                 moves.Add(new Move.Play(uid, target));
                 if (slots)
@@ -99,5 +121,13 @@ public sealed class Actions(RuleBook book)
                         moves.Add(new Move.Play(uid, target, i));
             }
         }
+    }
+
+    static bool Duplicate(List<Piece> hand, int index)
+    {
+        var c = hand[index];
+        for (int i = 0; i < index; i++)
+            if (hand[i].Id == c.Id && hand[i].Bonus == c.Bonus && hand[i].Less == c.Less) return true;
+        return false;
     }
 }

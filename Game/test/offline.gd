@@ -1,21 +1,23 @@
 extends "res://test/roundtrip.gd"
 
-const Store = preload("res://content/json_store.gd")
-
-
 func configure() -> void:
 	no_snapshots = true
-	app.link_settings = Store.read("res://data/online.json")
-	app.link_settings.endpoint = "wss://127.0.0.1:1/concert"
-	app.link_settings.trust = "no-such-test-certificate.crt"
+	var prefix := "user://offline_%s" % Time.get_ticks_usec()
+	app.save_path = prefix + ".json"
+	app.link_path = prefix + "_link.json"
+	var source: String = Boot.Concert.ContentPath().path_join("online.json")
+	var json := FileAccess.get_file_as_string(source)
+	var settings: Dictionary = JSON.parse_string(json)
+	json = json.replace(settings.endpoint, "wss://127.0.0.1:1/concert")
+	json = json.replace(settings.trust, "no-such-test-certificate.crt")
+	var output := FileAccess.open(app.link_path, FileAccess.WRITE)
+	output.store_string(json)
+	output.close()
 
 
 func run() -> void:
-	var path := "user://offline_%s.json" % Time.get_ticks_usec()
-	app.profile = Boot.Profile.new(app.db, true, path)
-	app.home()
-	await frames(8)
-	check(app.link.state == "config", "reject missing server certificate")
+	await frames(32)
+	check(app.link.State == "config", "reject missing certificate")
 	await tap("online")
 	if not check(app.gig.mode == "lesson", "first match opens rehearsal"):
 		return
@@ -25,32 +27,36 @@ func run() -> void:
 		"skip to disconnected lobby"
 	)
 	await tap("back")
-	app.profile = Boot.Profile.new(app.db, true, path)
-	check(app.profile.soundcheck, "rehearsal flag preserved on disk")
-	app.home()
-	await frames(1)
+	await restart()
+	await frames(32)
+	check(app.ui.player.Graduated, "rehearsal flag preserved on disk")
 	await tap("training")
 	if not check(app.screen is Boot.Lineup and not app.screen.online, "skip saved after restart"):
 		return
 	await tap("start")
 	await ready_to_act()
-	if not check(app.gig.mode == "play" and app.gig.show.table.opening, "offline deal"):
+	if not check(app.gig.mode == "play" and app.gig.table.opening, "offline deal"):
 		return
 	await tap("keep")
 	await ready_to_act()
-	var next = Boot.Profile.new(app.db, true, path)
-	check(next.soundcheck and not next.ongoing.is_empty(), "ongoing practice saved")
-	var hand: Array = app.gig.show.table.hands[0]
-	app.profile = next
-	app.enter("play", next.ongoing)
+	var hand: Array = app.gig.table.hand
+	await restart()
+	await frames(32)
+	check(app.ui.player.Graduated and app.ui.player.Ongoing, "ongoing practice saved")
+	await tap("training")
+	await tap("resume")
 	await ready_to_act()
-	check(app.gig.show.table.hands[0] == hand, "resume from the saved table")
-	var show = app.gig.show
-	check(show.act(["pass"]) and app.gig.can_undo(), "practice undo")
+	check(app.gig.table.hand == hand, "resume from the saved table")
+	app.gig.pass_turn()
+	check(app.gig.can_undo(), "practice undo")
 	app.gig.undo()
-	check(show.table.hands[0] == hand and show.table.side == 0, "resume and undo")
-	app.profile.live = false
-	DirAccess.remove_absolute(path)
+	check(app.gig.table.hand == hand and app.gig.table.side == 0, "resume and undo")
+	var save_path: String = app.save_path
+	var link_path: String = app.link_path
+	root.remove_child(app)
+	app.free()
+	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(link_path)
 	if not failed:
 		print("PASS offline ", checks, " checks")
-	app.request_exit(1 if failed else 0)
+	quit(1 if failed else 0)
