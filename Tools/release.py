@@ -16,7 +16,7 @@ RUNTIME = "data_Encore_windows_x86_64"
 
 # Source packs also work in a clean extraction, without a Git index.
 SOURCE = (
-    ".gitattributes", ".gitignore", "Directory.Build.props", "Tour.slnx", "README.md", "改牌.md",
+    ".gitattributes", ".gitignore", "Directory.Build.props", "Tour.slnx", "AGENTS.md", "README.md", "改牌.md",
     "Docs/*.md", "Art/*.json", "Art/*.md", "Art/*.png", "Art/preview/*.webp",
     "Tools/*.py", "Tools/*.cjs", "Tools/package*.json",
     "Server/*.md", "Server/*.service", "Server/*.sh", "Server/server.json",
