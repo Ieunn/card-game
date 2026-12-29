@@ -60,13 +60,13 @@ SDK 和稀疏目录只需准备一次。升级保留 `/etc/encore` 下的配置�
 
 | 位置 | 负责 |
 | --- | --- |
-| [Rules](Rules) | 读表、校验、发牌、合法动作、结算、重演、按座位生成可见信息 |
+| [Rules](Rules) | 读表、校验、发牌、合法动作、结算、按座位生成可见信息 |
 | [Server](Server) | WSS 接入、身份校验、匹配、房间、时钟、重连和版本切换 |
 | [Game/Bridge](Game/Bridge) 和 [Game/Practice](Game/Practice) | Godot 类型转换、批量预览和陪练决策 |
-| [Game/core](Game/core) 与 [Game/app](Game/app) | 对局编排、训练历史、组牌草稿、档案、教程和声音 |
+| [Game/core](Game/core) 与 [Game/app](Game/app) | 对局编排、训练续局、组牌草稿、档案、教程和声音 |
 | [Game/net](Game/net) 与 [Game/content](Game/content) | 自动连接、平台适配、客户端数据和资源切换 |
 | [Game/ui](Game/ui) | 组牌、舞台、手势、动效、结算和唱片行 |
-| [Tests](Tests)、[Game/test](Game/test) 和 [Tools](Tools) | 规则对照、房间协议、操作检查、内容发布和打包 |
+| [Tests](Tests)、[Game/test](Game/test) 和 [Tools](Tools) | 牌效、房间协议、操作检查、内容发布和打包 |
 
 [工程结构](Server/技术选型.md)说明了客户端与服务端的边界。Steam、云游戏身份和真实付款尚未接入。在线房间仅保存在进程内。异常退出或直接重启服务会丢失未完成的在线对局。
 
@@ -76,13 +76,15 @@ SDK 和稀疏目录只需准备一次。升级保留 `/etc/encore` 下的配置�
 
 ```powershell
 $godot = 'C:\Godot\Godot_v4.8-stable_mono_win64_console.exe'
-python Tools/check.py "$godot" --build-only
+python Tools/check.py "$godot"
 & $godot --path Game
 ```
 
-也可以打开 [Game/project.godot](Game/project.godot) 进入编辑器。直接运行游戏时会使用 [online.json](Game/data/online.json) 中配置的服务器。只验证规则和服务端时可以独立运行 `dotnet run --project Tests/Encore.Tests.csproj`。
+也可以打开 [Game/project.godot](Game/project.godot) 进入编辑器。直接运行游戏时会使用 [online.json](Game/data/online.json) 中配置的服务器。
 
-### 检查与发行
+开发时按改动范围验证。改牌效就看相关局面，调整联机时再检查匹配和结算。`Tools/check.py` 只编译两端并导入客户端资源。
+
+### 发行和联机调试
 
 在 Godot 模板管理器中安装匹配版本的 **.NET 导出模板**。在 Windows 上执行以下命令。
 
@@ -91,11 +93,9 @@ python Tools/check.py "$godot" --export
 python Tools/release.py all
 ```
 
-检查会在本机启动临时服务和两个客户端。加上 `--tls Private/identity` 可以使用测试证书。导出后会启动成品，验证自动连接、独立存档和完整演出。默认不跑胜率模拟。已有[实验记录](Report/实验.md)和[落位示例](试玩复盘.html)可供参考。
-
 `Tools/release.py` 生成玩家 ZIP 和源码 ZIP。程序旁的 `data_Encore_windows_x86_64` 包含 .NET 运行时和游戏程序集，必须一起分发。玩家 ZIP 使用工程原始数据，保留本地 `Win/data` 的改动。要覆盖本地基础表可执行 `python Tools/release.py stage --refresh-data`。使用了[内容热更新](改牌.md#如何更新)时，先切回 `base` 才会读取基础表。
 
-要通过两个图形窗口测试匹配、断线重入和认输，执行以下命令。仅测试本机普通连接时，可以省略证书参数。
+需要检查房间逻辑时可单独运行 `dotnet run --project Tests/Encore.Tests.csproj`。以下命令可在本机开启两个游戏窗口，分别测试正常结算和认输。没有测试证书时省略 `--tls Private/identity`。
 
 ```powershell
 python Tools/pair.py "$godot" --tls Private/identity --out lab/pair
@@ -104,8 +104,8 @@ python Tools/pair.py "$godot" --tls Private/identity --resign --out lab/resign
 
 ### 存档
 
-Windows 数据目录为 `%APPDATA%\OneMoreSongMixtape`。首启会尝试从 `tonight.json` 导入旧乐队和偏好，原文件保留。`tour.json` 保留一份 `.bak` 备份，排练进度和最近六次战绩按规则指纹保存。旧对局会转为战绩摘要，旁观局不计入。
+Windows 的 `%APPDATA%\OneMoreSongMixtape\tour.json` 保存设置、收藏、最近六场战绩和一局未完成的排练。排练直接从牌桌继续。撤回只在本次进入对局后可用。`session.json` 保存联机重连凭证，请勿随日志或工程分发。
 
-热更后暂时无法使用的自组乐队和已兑换外观会保存在档案里。切回兼容的版本后会重新显示。`session.json` 只用于恢复在线座位，请勿随日志或工程分发。
+当前只读取现行格式。玩法数据变化后重新开始排练和战绩记录。自组乐队和外观沿用当前卡池中仍然可用的内容。
 
 [许可证](Legal)涵盖引擎、.NET 运行时、第三方库和字体。

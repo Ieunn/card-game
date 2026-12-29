@@ -21,14 +21,6 @@ func _ready() -> void:
 	if demo:
 		await get_tree().create_timer(1.5).timeout
 		if not exiting and not gig and not overlay:
-			var reels := Store.read("res://data/feature.json")
-			for id in reels:
-				var sample = reels[id]
-				if Show.valid_header(db, sample):
-					var preview := Show.new(db, sample, false)
-					if preview.restore(sample) and preview.table.winner >= 0:
-						enter("demo", sample)
-						return
 			enter("demo")
 
 

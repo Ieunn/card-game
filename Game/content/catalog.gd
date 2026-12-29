@@ -20,7 +20,6 @@ var signature := ""
 var pools := {}
 var engine = Rules.new()
 var skills := {}
-var opening_singers := []
 var selection_cache := {}
 
 
@@ -90,15 +89,12 @@ func _read(dir: String) -> void:
 	if not issues.is_empty():
 		return
 	pools = {"all": [], "singer": [], "record": []}
-	opening_singers.clear()
 	selection_cache.clear()
 	for id in cards:
 		var item: Dictionary = cards[id]
 		pools.all.append(id)
 		if item.has("value"):
 			pools.singer.append(id)
-			if not item.has("genre"):
-				opening_singers.append(id)
 		else:
 			pools.record.append(id)
 	signature = engine.Signature()

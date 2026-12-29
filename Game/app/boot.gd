@@ -2,7 +2,6 @@ extends Control
 
 const Releases = preload("res://content/releases.gd")
 const Show = preload("res://core/show.gd")
-const Store = preload("res://content/json_store.gd")
 const Profile = preload("res://app/profile.gd")
 const Sound = preload("res://app/sound.gd")
 const Home = preload("res://ui/home.gd")
@@ -150,7 +149,7 @@ func home() -> void:
 		replace(Home.new(screen == null))
 
 
-func enter(how: String, ticket: Dictionary = {}, restore := false, keep_other := false) -> void:
+func enter(how: String, ticket: Dictionary = {}, keep_other := false) -> void:
 	if ticket.is_empty():
 		var code := debug_seed if debug_seed >= 0 else randi_range(1, 9900000)
 		var rival = profile.rivals().get(profile.opponent)
@@ -167,7 +166,7 @@ func enter(how: String, ticket: Dictionary = {}, restore := false, keep_other :=
 		)
 		if how == "play" and not keep_other:
 			profile.next_first = 1 - profile.next_first
-	gig = Conductor.new(self, how, ticket, restore, not keep_other)
+	gig = Conductor.new(self, how, ticket, not keep_other)
 	replace(Desk.new())
 	gig.bind(screen)
 
@@ -320,16 +319,11 @@ func action(key: String) -> void:
 		"play", "new":
 			enter("play")
 		"resume":
-			enter("play", profile.ongoing, true)
+			enter("play", profile.ongoing)
 		"again":
 			enter("play")
 		"repeat":
-			enter(
-				"play",
-				gig.show.header,
-				false,
-				not gig.autosave or (gig.spectating() and not profile.ongoing.is_empty())
-			)
+			enter("play", gig.show.header, not gig.autosave or (gig.spectating() and not profile.ongoing.is_empty()))
 		"menu":
 			home()
 		"pause_menu":
@@ -349,7 +343,7 @@ func action(key: String) -> void:
 			var band: Dictionary = gig.show.header.bands[int(val)].duplicate(true)
 			_leave_match()
 			replace(Library.new())
-			screen.from_recording(band)
+			screen.from_match(band)
 		"collection":
 			gig = null
 			replace(Library.new())

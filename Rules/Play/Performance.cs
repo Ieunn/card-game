@@ -48,7 +48,6 @@ internal sealed class Performance(Resolution r)
 
     public void Summon(Effect fx)
     {
-        r.Random = true;
         var pool = r.Book.Candidates(T.Leads[T.Side], fx.Pool ?? "singer", fx.Price ?? -1);
         if (pool.Count == 0) return;
         for (int i = 0; i < fx.N; i++)
@@ -62,7 +61,7 @@ internal sealed class Performance(Resolution r)
                 id = deck[at];
                 deck.RemoveAt(at);
             }
-            else id = pool[r.Dice.Index(pool.Count)];
+            else id = pool[r.Dice.Next(pool.Count)];
             Join(T.Make(id));
         }
     }

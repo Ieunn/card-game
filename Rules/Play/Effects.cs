@@ -56,8 +56,7 @@ internal sealed class Effects(Resolution r)
             case "revive": r.Band.Revive(); break;
             case "lucky": break; // Consumed by the coin flip.
             default:
-                if (f.To == "random_other") r.Random = true;
-                foreach (var member in Stage.Targets(T.Stage, c, f.To, target, ref r.Dice))
+                foreach (var member in Stage.Targets(T.Stage, c, f.To, target, r.Dice))
                     if (T.Stage.Contains(member)) OnMember(c, member, f.Op, n);
                 break;
         }

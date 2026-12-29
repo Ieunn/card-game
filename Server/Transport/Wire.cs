@@ -5,7 +5,7 @@ namespace Encore.Server;
 
 internal static class Wire
 {
-    public const int Protocol = 1;
+    public const int Protocol = 2;
     public const int InputLimit = 4096;
     public const int OutputLimit = 768 * 1024;
     public static byte[] Encode<T>(T message) => JsonSerializer.SerializeToUtf8Bytes(message, Data.Json);
@@ -33,7 +33,7 @@ internal sealed record Request
 }
 
 internal sealed record StageMessage(string Room, int Rev, Snapshot State, long Clock, bool Held, string Cause,
-    long AwayMs, string Move, Frame[] Frames, string Key, Recording? Replay, int? Seat)
+    long AwayMs, string Move, Frame[] Frames, string Key, Band[]? Bands)
 {
     public string Kind => "stage";
 }

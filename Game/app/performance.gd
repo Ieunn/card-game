@@ -12,24 +12,19 @@ var finished := false
 var speed := 0
 var state := ""
 var waiting := 0.0
-var film := []
 var frames := []
 var archived := false
 
 
-func _init(root, how: String, ticket: Dictionary, resume: bool, can_store: bool) -> void:
+func _init(root, how: String, ticket: Dictionary, can_store: bool) -> void:
 	app = root
 	db = root.db
 	if not ticket.is_empty():
 		show = Show.new(db, ticket)
 	mode = how
-	autosave = can_store
 	personal = mode == "play"
+	autosave = personal and can_store
 	speed = app.profile.speed
-	if mode == "demo" and ticket.has("moves"):
-		film = ticket.moves.duplicate(true)
-	if resume:
-		show.restore(ticket)
 
 
 func spectating() -> bool:
@@ -45,7 +40,7 @@ func get_speed() -> float:
 
 
 func keep(mulligan: Array) -> void:
-	play(["open", mulligan, show.bots[1].mulligan(show.table, 1)])
+	play(["open", mulligan, db.engine.Mulligan(show.table, 1)])
 
 
 func _snapshot() -> Dictionary:
@@ -71,13 +66,13 @@ func _ready_action(initial := false) -> void:
 	state = "idle" if human() else "think"
 	if not human():
 		waiting = db.tempo.think + db.tempo.start * int(initial)
-	if not spectating() and autosave:
+	if initial and autosave:
 		_save()
 	view.ready_action()
 
 
 func _save() -> void:
-	app.profile.ongoing = show.ticket() if show.table.winner < 0 else {}
+	app.profile.ongoing = show.snapshot()
 	app.profile.save()
 
 
@@ -94,7 +89,7 @@ func _perform(m: Array) -> bool:
 	state = "animate"
 	waiting = 0.0
 	view.begin_move(m)
-	if not spectating() and autosave:
+	if autosave:
 		if show.table.winner >= 0:
 			_archive()
 		else:
@@ -120,10 +115,7 @@ func tick(dt: float) -> void:
 		return
 	match state:
 		"think":
-			var n: int = show.moves.size()
-			var m: Array = film[n] if n < film.size() else _plan()
-			if not _perform(m):
-				push_error("Invalid demo move " + str(n))
+			_perform(_plan())
 		"animate":
 			_advance()
 		"end":
@@ -143,16 +135,15 @@ func _archive() -> void:
 
 
 func can_undo() -> bool:
-	return mode in ["play", "lesson"] and not finished and show.table.winner < 0 and show.last_play() >= 1
+	return mode in ["play", "lesson"] and not finished and show.table.winner < 0 and not show.history.is_empty()
 
 
 func undo() -> void:
 	if not can_undo():
 		return
-	var at: int = show.last_play()
-	if show.moves[at][0] == "pass" and at > 1 and show.history[at - 1].side == 0:
-		at -= 1
-	show.rewind(at)
+	show.undo()
+	if autosave:
+		_save()
 	frames = []
 	view.reset(_snapshot())
 	_ready_action()

@@ -12,7 +12,7 @@ public static class Stage
         t.Stage.Insert(Math.Min(slot ?? t.Stage.Count, t.Stage.Count), piece);
     }
 
-    internal static Piece[] Targets(List<Piece> row, Piece singer, string selector, int target, ref RandomStream dice)
+    internal static Piece[] Targets(List<Piece> row, Piece singer, string selector, int target, Random dice)
     {
         switch (selector)
         {
@@ -28,7 +28,7 @@ public static class Stage
             case "others":
             case "random_other":
                 var rest = row.Where(c => c.Uid != singer.Uid).ToArray();
-                return selector == "others" || rest.Length == 0 ? rest : [rest[dice.Index(rest.Length)]];
+                return selector == "others" || rest.Length == 0 ? rest : [rest[dice.Next(rest.Length)]];
             case "neighbors":
             case "left":
             case "right":

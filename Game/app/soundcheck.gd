@@ -9,7 +9,7 @@ func _init(root, score: Dictionary) -> void:
 	var h := Show.pairing(
 		root.db, score.seed, root.db.dress(base, root.profile.wardrobe.clothing()), "chill", score.rival, 0
 	)
-	super(root, "lesson", h, false, false)
+	super(root, "lesson", h, false)
 	personal = true
 	var t: Dictionary = show.table
 	t.opening = false

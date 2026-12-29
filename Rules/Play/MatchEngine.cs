@@ -1,6 +1,6 @@
 namespace Encore.Rules;
 
-public sealed record Outcome(IReadOnlyList<Frame> Frames, int Steps, bool Random);
+public sealed record Outcome(IReadOnlyList<Frame> Frames, int Steps);
 
 public sealed class MatchEngine(RuleBook book)
 {
@@ -23,8 +23,8 @@ public sealed class MatchEngine(RuleBook book)
             t.Winner = t.Side;
             t.Offers.Clear();
         }
-        t.Rng = r.Dice.State;
-        return new(r.Frames, r.Steps, r.Random);
+        t.Rng = r.Dice.Next();
+        return new(r.Frames, r.Steps);
     }
 
     void StartTurn(Resolution r)
@@ -52,7 +52,7 @@ public sealed class MatchEngine(RuleBook book)
         }
         if (Actions.Locked(t))
         {
-            Deal.FillStage(Book, t, ref r.Dice, 2);
+            Deal.FillStage(Book, t, r.Dice, 2);
             r.Emit("reopen");
         }
     }

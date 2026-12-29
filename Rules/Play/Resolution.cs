@@ -10,9 +10,8 @@ internal sealed class Resolution
     public Performance Band { get; }
     public Records Records { get; }
     public List<Frame> Frames { get; } = [];
-    public RandomStream Dice;
+    public Random Dice { get; }
     public int Steps { get; private set; }
-    public bool Random { get; set; }
     public bool Exhausted => Steps >= Book.Rules.EffectsLimit;
 
     readonly bool _behind;
@@ -24,7 +23,7 @@ internal sealed class Resolution
         T = t;
         Book = engine.Book;
         Actions = engine.Actions;
-        Dice.State = t.Rng;
+        Dice = new Random(t.Rng);
         _animate = animate;
         _behind = t.Hearts[t.Side] < t.Hearts[1 - t.Side];
         _effects = new(this);
@@ -106,8 +105,7 @@ internal sealed class Resolution
 
     bool Flip(Piece card)
     {
-        Random = true;
-        bool heads = (Dice.Next() & 1) != 0;
+        bool heads = Dice.Next(2) == 1;
         Piece? saved = null;
         if (!heads)
         {

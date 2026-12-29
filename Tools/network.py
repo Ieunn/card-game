@@ -1,4 +1,4 @@
-"""Check handshake, queue, hidden information, move validation, resumption and replay."""
+"""Check handshake, queue, hidden information, move validation, resumption and results."""
 
 import argparse
 import subprocess

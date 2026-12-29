@@ -29,35 +29,8 @@ public partial class RuleBridge : RefCounted
 
     public bool ValidBand(Map band) => Values.TryRead<Band>(band) is { } b && Book.ValidBand(b);
 
-    public bool ValidEffect(Variant definition) =>
-        Values.TryRead<Effect>(definition) is { } effect && RuleValidation.ValidEffect(effect);
-
-    public bool ValidRecording(Map ticket) => Values.TryRead<Recording>(ticket)?.Acceptable(Book) == true;
-
-    public Map LocalRecording(Map ticket, int seat) =>
-        seat is 0 or 1 && Values.TryRead<Recording>(ticket) is { } r && r.Acceptable(Book)
-            ? Values.Export(r.ForSeat(seat)).AsGodotDictionary() : new();
-
-    public Map Restore(Map ticket, int limit, bool tracking)
-    {
-        List<Table>? history = tracking ? [] : null;
-        if (Values.TryRead<Recording>(ticket)?.Restore(_engine, limit, history) is not { } table) return new();
-        return new() { ["table"] = Values.Export(table), ["history"] = Values.Export(history ?? []) };
-    }
-
-    public GArray VerifyResult(Map ticket, int seat, GArray hearts, int winner)
-    {
-        if (seat is not (0 or 1) || Values.TryRead<Recording>(ticket) is not { } r || !r.Acceptable(Book))
-            return new();
-        var local = r.ForSeat(seat);
-        var verified = local.Restore(_engine);
-        return verified != null && verified.Winner == winner && verified.Winner >= 0
-            && verified.Hearts.SequenceEqual(Values.Read<int[]>(hearts))
-            ? Values.Export(local.Bands).AsGodotArray() : new();
-    }
-
-    public Map DealCards(Map header) =>
-        Values.Export(Values.Read<Recording>(header).Begin(Book)).AsGodotDictionary();
+    public Map DealCards(int seed, GArray bands, int first) =>
+        Values.Export(Deal.New(Book, seed, Values.Read<Band[]>(bands), first)).AsGodotDictionary();
 
     public Map View(Map table) =>
         Values.Export(Snapshot.Capture(Values.Read<Table>(table))).AsGodotDictionary();
@@ -71,8 +44,7 @@ public partial class RuleBridge : RefCounted
         {
             ["table"] = Values.Export(t),
             ["frames"] = Values.Export(outcome.Frames),
-            ["steps"] = outcome.Steps,
-            ["random"] = outcome.Random
+            ["steps"] = outcome.Steps
         };
     }
 
@@ -130,11 +102,9 @@ public partial class RuleBridge : RefCounted
     public GArray Mulligan(Map table, int side) =>
         Values.Export(new Coach(_engine).Mulligan(Values.Read<Table>(table), side)).AsGodotArray();
 
-    public Map Plan(Map table, string level, long seed, Map variations, string mode)
+    public GArray Plan(Map table, string level)
     {
-        var coach = new Coach(_engine);
-        var t = Values.Read<Table>(table);
-        var move = coach.Choose(t, level, seed, variations, mode);
-        return new() { ["move"] = Values.Export<Move?>(move), ["calls"] = coach.Calls };
+        var move = new Coach(_engine).Choose(Values.Read<Table>(table), level);
+        return move == null ? new() : Values.Export(move).AsGodotArray();
     }
 }

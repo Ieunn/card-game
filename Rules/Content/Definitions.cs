@@ -50,7 +50,6 @@ public sealed record Rival(int Trials, int Depth, double Noise, string[] Sets);
 
 public sealed record Settings
 {
-    public required int Schema { get; init; }
     public required int DeckSize { get; init; }
     public required int Copies { get; init; }
     public required int StageSize { get; init; }

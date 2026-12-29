@@ -1,6 +1,6 @@
 namespace Encore.Rules;
 
-public sealed record Piece(string Id, [property: System.Text.Json.Serialization.JsonPropertyOrder(-1)] int Uid)
+public sealed record Piece(string Id, int Uid)
 {
     public int Bonus { get; set; }
     public int Less { get; set; }
@@ -26,7 +26,6 @@ public sealed class Table
 {
     public int Serial { get; set; }
     public int Arrivals { get; set; }
-    public int DealFirst { get; set; }
     public string[] Skills { get; set; } = [];
     public List<Piece> Stage { get; set; } = [];
     public List<Piece>[] Hands { get; set; } = [[], []];
@@ -50,7 +49,7 @@ public sealed class Table
     public List<string> Past { get; set; } = [];
     public string Last { get; set; } = "";
     public List<int> Lucky { get; set; } = [];
-    public long Rng { get; set; }
+    public int Rng { get; set; }
     public int[] Base { get; set; } = [0, 0];
     public int[] Peak { get; set; } = [0, 0];
     public int Previous { get; set; }

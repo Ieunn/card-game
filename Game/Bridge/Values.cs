@@ -6,7 +6,6 @@ using Map = Godot.Collections.Dictionary;
 
 namespace Encore.Client;
 
-// Keep integers (including the 64-bit PRNG state) intact at the Variant boundary.
 internal static class Values
 {
     public static string Text(Variant value) => Godot.Json.Stringify(value, "", false);

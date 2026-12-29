@@ -21,7 +21,6 @@ internal sealed class Records(Resolution r)
             TryTrack(id, chosen);
             return;
         }
-        r.Random = true;
         var tracks = r.Book.Candidates(T.Leads[T.Side], "spins").ToList();
         r.Dice.Shuffle(tracks);
         foreach (var track in tracks)
@@ -33,7 +32,7 @@ internal sealed class Records(Resolution r)
         if (_playing.Contains(id) || r.Book[id].Does("repeat")) return false;
         var options = Actions.Options(T, r.Book[id].Target);
         if (options.Length == 0) return false;
-        int uid = options.Contains(chosen) ? chosen : options[r.Dice.Index(options.Length)];
+        int uid = options.Contains(chosen) ? chosen : options[r.Dice.Next(options.Length)];
         var c = T.Make(id);
         r.Emit("spin", c, target: uid);
         _playing.Add(id);

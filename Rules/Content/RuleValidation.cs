@@ -1,6 +1,6 @@
 namespace Encore.Rules;
 
-public static class RuleValidation
+internal static class RuleValidation
 {
     static bool Identifier(string s) => s.Length > 0 && !char.IsDigit(s[0])
         && s.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
@@ -10,7 +10,7 @@ public static class RuleValidation
         if (!valid) throw new InvalidDataException($"Invalid rules at {path}");
     }
 
-    public static bool ValidEffect(Effect f)
+    static bool ValidEffect(Effect f)
     {
         if (f.On is not ("sing" or "arrival" or "exit" or "farewell" or "record" or "coin" or
             "tails" or "encore" or "held" or "wait_exit" or "debut")) return false;
@@ -43,7 +43,7 @@ public static class RuleValidation
     internal static void Check(RuleBook book)
     {
         var s = book.Rules;
-        Require(s.Schema is >= 0 and <= 200 && s.StageSize is >= 3 and <= 5 && s.StartStage >= 0
+        Require(s.StageSize is >= 3 and <= 5 && s.StartStage >= 0
             && s.StartStage <= s.StageSize && s.Opening is >= 3 and <= 5 && s.DeckSize >= 2 * s.Opening
             && s.DeckSize <= 20 && s.HandLimit >= s.Opening && s.HandLimit <= 9 && s.Copies is > 0 and <= 200
             && s.Maximum is > 0 and <= 8 && s.Draw is > 0 and <= 200 && s.Goal is > 0 and <= 200

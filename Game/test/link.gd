@@ -3,12 +3,9 @@ extends SceneTree
 const Store = preload("res://content/json_store.gd")
 const Catalog = preload("res://content/catalog.gd")
 const Gateway = preload("res://net/gateway.gd")
-
-const Show = preload("res://core/show.gd")
-const Dealer = Show.Dealer
+const Observer = preload("res://test/observer.gd")
 
 var db
-var bots := []
 var clients := []
 var snapshots := [{}, {}]
 var settings := {}
@@ -41,7 +38,6 @@ func _init() -> void:
 	db.folder = args[0].get_base_dir()
 	check(not settings.is_empty(), "client config")
 	deadline = Time.get_ticks_msec() + 90000
-	bots = [Show.Strategy.new(db, "chill"), Show.Strategy.new(db, "chill")]
 	for i in 2:
 		clients.append(new_link(i))
 	var old := Gateway.new(db, settings, "")
@@ -87,7 +83,7 @@ func update(p: Dictionary, i: int) -> void:
 		if f.kind == "boost" and f.side == 1:
 			check(f.targets == [], "boost")
 	if p.cause == "":
-		check(not p.has("replay") and not p.has("bands"), "private deck list")
+		check(not p.has("bands"), "private deck list")
 	if p.rev == highest and sent_invalid and not challenged and not p.state.opening and p.state.side == 0:
 		challenged = true
 	if key != "" and i == 0:
@@ -171,32 +167,9 @@ func _process(_dt: float) -> bool:
 	if x.cause != "":
 		check(x.cause == "score" and y.cause == "score", "score")
 		check(x.state.winner == 1 - y.state.winner, "winner")
-		check(x.replay == y.replay and Show.valid_header(db, x.replay), "final ticket")
-		var g = Show.new(db, x.replay)
-		check(g.restore(x.replay) and g.table.winner == (x.seat ^ x.state.winner), "deterministic replay")
-		check(
-			g.table.hearts[x.seat] == x.state.hearts[0] and g.table.hearts[y.seat] == y.state.hearts[0], "score replay"
-		)
-		for packet in [x, y]:
-			var local: Dictionary = db.engine.LocalRecording(packet.replay, packet.seat)
-			var review := Show.new(db, local)
-			check(
-				(
-					review.restore(local)
-					and review.table.hearts == packet.state.hearts
-					and review.table.winner == packet.state.winner
-				),
-				"local replay"
-			)
-			check(
-				(
-					review.table.stage == packet.state.stage
-					and review.table.hands[0] == packet.state.hands[0]
-					and review.table.skills == packet.state.skills
-				),
-				"same concert on replay"
-			)
-		check(came_back and challenged and held_check and highest > 10, "played through")
+		check(x.bands == [y.bands[1], y.bands[0]], "result deck order")
+		check(x.bands[0].preset == "session" and y.bands[0].preset == "late", "own deck first")
+		check(came_back and challenged and held_check, "played through")
 		print("FINAL ", x.state.hearts)
 		both_done = true
 		a.leave()
@@ -223,7 +196,7 @@ func _process(_dt: float) -> bool:
 		return false
 	if not challenged:
 		return false
-	var move: Array = preload("res://test/observer.gd").choose(bots[side], turn.state)
+	var move: Array = Observer.choose(db, turn.state, "chill")
 	check(clients[side].act(move, turn.rev), "act")
 	check(not clients[side].act(move, turn.rev), "single request")
 	return false

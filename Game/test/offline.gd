@@ -40,9 +40,17 @@ func run() -> void:
 	await ready_to_act()
 	var next = Boot.Profile.new(app.db, true, path)
 	check(next.soundcheck and not next.ongoing.is_empty(), "ongoing practice saved")
+	var hand: Array = app.gig.show.table.hands[0]
+	app.profile = next
+	app.enter("play", next.ongoing)
+	await ready_to_act()
+	check(app.gig.show.table.hands[0] == hand, "resume from the saved table")
+	var show = app.gig.show
+	check(show.act(["pass"]) and app.gig.can_undo(), "practice undo")
+	app.gig.undo()
+	check(show.table.hands[0] == hand and show.table.side == 0, "resume and undo")
 	app.profile.live = false
 	DirAccess.remove_absolute(path)
-	DirAccess.remove_absolute(path + ".bak")
 	if not failed:
 		print("PASS offline ", checks, " checks")
 	app.request_exit(1 if failed else 0)

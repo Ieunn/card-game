@@ -165,7 +165,7 @@ internal sealed class Protocol(ServerSettings settings, Content content)
         var a = clients[0] = await Join(old.Token);
         Assert(a.Last.GetProperty("held").GetBoolean() && JsonElement.DeepEquals(a.State.GetProperty("hands")[0], hand),
             "restore redraw");
-        Assert(!a.Last.TryGetProperty("replay", out _) && !a.State.TryGetProperty("lists", out _), "hidden recording");
+        Assert(!a.Last.TryGetProperty("bands", out _) && !a.State.TryGetProperty("lists", out _), "hidden deck lists");
         Assert(b.Last.GetProperty("away_ms").GetInt64() == 0, "back");
         await Act(b, ["open", Array.Empty<int>()]);
         var turn = clients.Single(c => c.Active);
@@ -183,7 +183,7 @@ internal sealed class Protocol(ServerSettings settings, Content content)
         await Send(turn, new { kind = "resign", room = turn.Room });
         Assert(turn.Cause == "resign" && turn.Revision == 2 && turn.State.GetProperty("winner").GetInt32() == 1
             && other.State.GetProperty("winner").GetInt32() == 0, "resignation");
-        Assert(!turn.Stage.TryGetProperty("replay", out _), "no reveal on concession");
+        Assert(!turn.Stage.TryGetProperty("bands", out _), "no reveal on concession");
         await Send(turn, new { kind = "leave" });
         Assert(turn.Kind == "ready" && (await Join(turn.Token)).Kind == "ready", "retire token");
         Advance(settings.ResultSeconds);

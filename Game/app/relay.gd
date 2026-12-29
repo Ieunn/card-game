@@ -8,7 +8,7 @@ var cause := ""
 
 
 func _init(root, packet: Dictionary) -> void:
-	super(root, "online", {}, false, false)
+	super(root, "online", {}, false)
 	link = root.link
 	personal = true
 	show = {"table": packet.state, "header": {}}
@@ -20,10 +20,8 @@ func _commit(packet: Dictionary) -> void:
 	held = packet.held
 	revision = packet.rev
 	cause = packet.cause
-	if packet.has("replay"):
-		var bands: Array = db.engine.VerifyResult(packet.replay, packet.seat, show.table.hearts, show.table.winner)
-		if bands.size() == 2:
-			show.header = {"bands": bands}
+	if packet.has("bands"):
+		show.header.bands = packet.bands
 	if cause != "" and show.table.winner >= 0 and not archived:
 		archived = true
 		app.profile.record(show, true)

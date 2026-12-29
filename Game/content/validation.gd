@@ -1,7 +1,5 @@
 extends RefCounted
 
-const Rules = preload("res://Bridge/RuleBridge.cs")
-
 
 static func num(d: Dictionary, key: String, lo: int, hi: int) -> bool:
 	return d.get(key) is int and d[key] >= lo and d[key] <= hi
@@ -38,10 +36,6 @@ static func lesson(db, data: Dictionary) -> bool:
 		if not typeof(delay) in [TYPE_INT, TYPE_FLOAT] or delay < 0 or delay > 10:
 			return false
 	return true
-
-
-static func effect(f: Variant) -> bool:
-	return Rules.new().ValidEffect(f)
 
 
 static func check(db) -> Array:
@@ -113,31 +107,7 @@ static func check(db) -> Array:
 			return ["mix." + key]
 		if not typeof(mixer.clips[key]) in [TYPE_FLOAT, TYPE_INT]:
 			return ["mix." + key]
-	for k in [
-		"start",
-		"deal",
-		"enter",
-		"play",
-		"present",
-		"encore",
-		"exit",
-		"score",
-		"spin",
-		"skill",
-		"swap",
-		"heads",
-		"choice",
-		"think",
-		"change",
-		"finale",
-		"beat",
-		"climax",
-		"big_finish",
-		"clutch_margin",
-		"tune_brake",
-		"tune_hold",
-		"peek"
-	]:
+	for k in db.tempo:
 		if typeof(db.tempo.get(k)) not in [TYPE_FLOAT, TYPE_INT] or db.tempo[k] <= 0:
 			issues.append("tempo." + k)
 	for key in db.cards.keys() + db.skills.keys():

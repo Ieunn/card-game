@@ -10,7 +10,7 @@ internal sealed class Room
     readonly Lock _turn = new();
     readonly ServerSettings _settings;
     readonly MatchEngine _engine;
-    readonly Recording _recording;
+    readonly Band[] _bands;
     readonly Table _table;
     readonly Peer?[] _peers = new Peer?[2];
     readonly string[] _owners;
@@ -27,7 +27,7 @@ internal sealed class Room
 
     public string Id { get; } = RandomNumberGenerator.GetHexString(20, true);
     public string[] Tokens { get; } = [RandomNumberGenerator.GetHexString(48, true), RandomNumberGenerator.GetHexString(48, true)];
-    public string Build => _recording.Signature;
+    public string Build => _engine.Book.Signature;
 
     public Room(RuleBook book, ServerSettings settings, Peer left, Peer right, Band[] bands, long now)
     {
@@ -36,9 +36,8 @@ internal sealed class Room
         _deadline = now + 1000L * settings.OpeningSeconds;
         _engine = new(book);
         _owners = [left.Owner!, right.Owner!];
-        long seed = BitConverter.ToInt64(RandomNumberGenerator.GetBytes(8)) & 0x000fffffffffffff;
-        _recording = new(book.Signature, seed, RandomNumberGenerator.GetInt32(2), bands, book.Rules.DefaultRival);
-        _table = _recording.Begin(book);
+        _bands = bands;
+        _table = Deal.New(book, Random.Shared.Next(), bands, Random.Shared.Next(2));
         lock (_turn)
         {
             Bind(0, left);
@@ -106,11 +105,10 @@ internal sealed class Room
     void Sync(int seat, long now, string move = "", IReadOnlyList<Frame>? events = null)
     {
         if (_peers[seat] is not { } peer) return;
-        bool reveal = _reason == "score";
+        Band[]? result = _reason == "score" ? [_bands[seat], _bands[1 - seat]] : null;
         peer.Send(new StageMessage(Id, _revision, Audience.ForSeat(_table, seat), Math.Max(0, _deadline - now),
             _chosen[seat] != null, _reason, Math.Max(0, _away[1 - seat] - now), move,
-            events == null ? [] : Audience.Frames(events, seat), Tokens[seat],
-            reveal ? _recording : null, reveal ? seat : null));
+            events == null ? [] : Audience.Frames(events, seat), Tokens[seat], result));
     }
 
     void Publish(long now, string move = "", IReadOnlyList<Frame>? events = null)
@@ -163,7 +161,6 @@ internal sealed class Room
     {
         var result = _engine.Submit(_table, move, animate: true);
         if (result == null) return false;
-        _recording.Moves.Add(move);
         _revision++;
         if (_table.Winner >= 0)
         {

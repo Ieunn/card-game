@@ -4,5 +4,3 @@
 *.ttf binary
 *.ogg binary
 /试玩复盘.html binary linguist-generated=true
-/Report/evidence.json linguist-generated=true
-/Report/turn.json linguist-generated=true

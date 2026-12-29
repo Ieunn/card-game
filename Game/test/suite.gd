@@ -1,23 +1,18 @@
 extends SceneTree
 
-const Store = preload("res://content/json_store.gd")
-
 const Catalog = preload("res://content/catalog.gd")
-const Profile = preload("res://app/profile.gd")
 const Show = preload("res://core/show.gd")
 const Dealer = Show.Dealer
-const Resolve = Show.Resolve
 const Validation = Catalog.Validation
 var db
 var tests := 0
 var faults := []
 var cards_seen := {}
-var engine
+var outcome: Dictionary
 
 
 func _init() -> void:
 	db = Catalog.new()
-	engine = Resolve.new(db)
 	catalogue()
 	localization()
 	openings()
@@ -30,12 +25,6 @@ func _init() -> void:
 	chance()
 	singers()
 	all_actions()
-	replay()
-	computer()
-	storage()
-	var args := OS.get_cmdline_user_args()
-	if "release" in args:
-		featured()
 	if faults.is_empty():
 		print("PASS rules / ", tests, " checks / ", cards_seen.size(), " distinct cards / ", db.signature)
 		quit(0)
@@ -74,11 +63,13 @@ func fresh(stage := [], hand := [], lead := "summer", seed_value := 125) -> Dict
 
 
 func go(t: Dictionary, m: Array, why: String) -> bool:
-	var ok := Dealer.legal(db, t, m)
-	expect(ok, why + " " + str(m))
-	if ok:
-		engine.apply(t, m, true)
-	return ok
+	outcome = db.engine.Submit(t, m, true)
+	expect(not outcome.is_empty(), why + " " + str(m))
+	if outcome.is_empty():
+		return false
+	t.clear()
+	t.merge(outcome.table)
+	return true
 
 
 func play(t: Dictionary, src: int, where: int = -1) -> void:
@@ -92,7 +83,7 @@ func ids(pool: Array) -> Array:
 
 
 func events(kind: String) -> Array:
-	return engine.timeline.filter(func(e): return e.kind == kind)
+	return outcome.frames.filter(func(e): return e.kind == kind)
 
 
 func catalogue() -> void:
@@ -118,12 +109,7 @@ func catalogue() -> void:
 	db.cards.star.art = "../no"
 	expect(not Validation.check(db).is_empty(), "image key")
 	db.cards.star.art = image
-	expect(not Validation.effect({"op": "oops"}), "unknown op")
-	expect(not Validation.effect({"op": "choose", "n": 18, "pool": "singer"}), "large offer")
-	expect(not Validation.effect({"op": "draw", "n": -1}), "negative draw")
-	expect(not Validation.effect({"op": "gain", "on": "direct", "n": 1}), "unknown trigger")
 	expect(Validation.check(db).is_empty(), "restore data")
-	expect(Store.normalize(JSON.parse_string(JSON.stringify(header()))) == header(), "portable header")
 
 
 func localization() -> void:
@@ -162,6 +148,8 @@ func openings() -> void:
 		var g := Show.new(db, header(813, i))
 		var t := g.table
 		expect(t.side == i and t.stage.size() == db.rules.start_stage, "first player")
+		for card in t.stage:
+			expect(not db.cards[card.id].has("genre"), "neutral openers")
 		expect(t.hands[0].size() == db.rules.opening and t.hands[1].size() == db.rules.opening, "opening size")
 		for m in [
 			["play", 0, 0],
@@ -177,6 +165,7 @@ func openings() -> void:
 		var card: Dictionary = t.hands[0][1]
 		var top: String = t.decks[0].back()
 		expect(g.act(["open", [1], []]), "exchange")
+		t = g.table
 		expect(t.hands[0][1].id == top and t.hands[0][1].uid != card.uid, "draw first, return later")
 		var pool: Array = ids(t.hands[0]) + t.decks[0]
 		for id in t.lists[0]:
@@ -193,8 +182,9 @@ func openings() -> void:
 			if not t.offers.is_empty():
 				expect(t.rounds[a] == db.rules.solo_round and g.act(["pick", t.offers[0].ids[0]]), "talent decision")
 			if j > 8:
-				t.hands[a].clear()
-			expect(g.act(["pass"]) and t.side == 1 - a, "handoff")
+				g.table.hands[a].clear()
+			expect(g.act(["pass"]) and g.table.side == 1 - a, "handoff")
+			t = g.table
 	var stuck := fresh()
 	for a in 2:
 		for id in ["curtain", "disco", "photo", "duo", "break", "riff", "blast", "headset"]:
@@ -341,8 +331,6 @@ func talents() -> void:
 		for pool in ["all", "singer", "record", "spins"]:
 			for id in db.candidates(lead, pool):
 				expect(db.allowed(id, lead), "candidate " + id)
-		for id in db.opening_singers:
-			expect(not db.cards[id].has("genre"), "neutral openers")
 
 
 func instruments() -> void:
@@ -355,7 +343,7 @@ func instruments() -> void:
 	expect(t.hands[0].size() == 2 and t.hearts[0] == 4 and t.stage.size() == 3, "a neighbor can sing twice")
 	t = fresh(["duck", "duck", "raven", "duck"], ["disco"])
 	play(t, 0)
-	expect(engine.steps < db.rules.effects_limit and t.hearts[0] > 8, "echoes stop at active ancestor")
+	expect(outcome.steps < db.rules.effects_limit and t.hearts[0] > 8, "echoes stop at active ancestor")
 	t = fresh(["peach", "peach", "peach"], ["prism"])
 	play(t, 0)
 	expect(t.hearts[0] == 13, "count own printed hearts on a full stage")
@@ -457,7 +445,6 @@ func chance() -> void:
 	var turned := 0
 	for n in 48:
 		var t := fresh(["koi", "ham"], ["coin"], "sun", 1133 + n)
-		var twin := t.duplicate(true)
 		play(t, 0)
 		var coins := events("coin")
 		var count := 0
@@ -473,13 +460,11 @@ func chance() -> void:
 		turned += saved
 		expect(saved <= 1 and saved + 3 == coins.size(), "one conversion, not a fourth flip")
 		expect(t.hearts[0] == 6 + 2 * count, "coin triggers counted once")
-		engine.apply(twin, ["play", twin.hands[0][0].uid, 0])
-		expect(twin == t, "animation does not consume dice")
 	expect(hits > 0 and misses > 0 and turned > 0, "varied flips")
 	for n in 24:
 		var t := fresh(["bandit", "otter"], ["lion"], "snow", 271 + n)
 		play(t, 0)
-		expect(events("spin").size() >= 3 and engine.steps < db.rules.effects_limit, "random record chain")
+		expect(events("spin").size() >= 3 and outcome.steps < db.rules.effects_limit, "random record chain")
 
 
 func singers() -> void:
@@ -515,13 +500,10 @@ func all_actions() -> void:
 		t.hearts[1] = 2
 		var m := ["play", t.hands[0][0].uid, db.engine.Targets(t, db.engine.Need(t, t.hands[0][0].uid))[0]]
 		expect(m in Dealer.choices(db, t), "reachable " + id)
-		var mirror := t.duplicate(true)
 		go(t, m, id)
-		expect(not engine.timeline.is_empty() and engine.steps < db.rules.effects_limit, "timeline " + id)
-		var first_view: Dictionary = engine.timeline[0].view
+		expect(not outcome.frames.is_empty() and outcome.steps < db.rules.effects_limit, "timeline " + id)
+		var first_view: Dictionary = outcome.frames[0].view
 		expect(first_view.stage.size() == 3 and first_view.hands[0].size() == 0, "independent view " + id)
-		engine.apply(mirror, m)
-		expect(mirror == t and engine.timeline.is_empty(), "dry parity " + id)
 		cards_seen[id] = true
 		for action in Dealer.choices(db, t):
 			expect(Dealer.legal(db, t, action), "legal enumeration " + id)
@@ -544,164 +526,3 @@ func all_actions() -> void:
 	t.hearts[0] = db.rules.goal - 1
 	play(t, 0)
 	expect(t.winner == 0 and Dealer.choices(db, t).is_empty() and not Dealer.legal(db, t, ["pass"]), "win on the card")
-
-
-func performance(seed_value: int) -> Show:
-	var show := Show.new(db, header(seed_value))
-	while show.table.winner < 0 and show.moves.size() < 180:
-		var m := show.plan()
-		if not show.act(m):
-			expect(false, "bot illegal")
-			break
-	return show
-
-
-func replay() -> void:
-	var g = performance(12601)
-	var ticket: Dictionary = Store.normalize(JSON.parse_string(JSON.stringify(g.ticket())))
-	var h := Show.new(db, ticket)
-	expect(h.restore(ticket) and g.table == h.table, "portable replay")
-	expect(h.best(0) == g.best(0) and h.best(1) == g.best(1), "highlights")
-	var back := h.last_play(0, true)
-	h.rewind(back)
-	expect(h.table.side == 0 and h.table.winner == -1, "reprise is a real turn")
-	for i in range(back, ticket.moves.size()):
-		expect(h.act(ticket.moves[i]), "redo " + str(i))
-	expect(h.table == g.table, "rewind and replay preserve luck")
-	var bad := ticket.duplicate(true)
-	bad.moves[1] = ["play", -1, 987654321]
-	expect(not Show.new(db, bad).restore(bad), "corrupt replay")
-	bad = ticket.duplicate(true)
-	bad.signature = "previous"
-	expect(not Show.valid_header(db, bad), "edition gate")
-	bad = ticket.duplicate(true)
-	bad.bands[1].lead = "unknown"
-	expect(not Show.valid_header(db, bad), "unknown singer")
-	for i in 10:
-		var p := Show.pairing(db, 89 + i, db.starter("rush"), "groove", "radio", 0)
-		expect(p.bands[1].lead != p.bands[0].lead, "random rivals independent")
-		p = Show.pairing(db, 100 + i, db.starter("rush"), "ace", "rush", 1, "summer")
-		expect(p.bands[1].lead == "summer", "explicit mirror")
-
-
-func computer() -> void:
-	var t := fresh(["star", "duck"], ["soda", "punk", "host", "cherry", "coin"])
-	t.beats = 4
-	for level in db.rules.rivals:
-		var actor := Show.Strategy.new(db, level)
-		var move := actor.choose(t)
-		var altered := t.duplicate(true)
-		altered.hands[1] = [{"id": "queen", "uid": 333, "bonus": 91, "less": 5}]
-		altered.decks[1] = ["prism"]
-		altered.decks[0].reverse()
-		altered.rng = 8913
-		expect(actor.choose(altered) == move, "hidden information " + level)
-		var dead := fresh([], ["soda"], "dj")
-		dead.beats = 0
-		expect(actor.choose(dead) == ["pass"], "do not spend an empty beat " + level)
-		var win := fresh([], ["fox"], "snow")
-		win.beats = 1
-		win.hearts[0] = db.rules.goal - 2
-		expect(actor.choose(win)[0] == "play", "close game " + level)
-
-
-func storage() -> void:
-	var path := "user://test_" + str(OS.get_process_id()) + "_" + str(Time.get_ticks_usec()) + ".json"
-	var model := Profile.new(db, true, path)
-	var show := performance(983)
-	var group: Dictionary = db.starter("late")
-	group.erase("preset")
-	group.name = "夜班"
-	group.lead = "snow"
-	model.bands.append(group)
-	model.selected = model.bands.size() - 1
-	model.language = "en"
-	model.soundcheck = true
-	model.wardrobe.select("festival")
-	model.wardrobe.select("mint")
-	model.rivals()
-	model.opponent = group.rid
-	model.record(show, false)
-	var legacy: Dictionary = show.ticket()
-	legacy.winner = show.table.winner
-	legacy.hearts = show.table.hearts.duplicate()
-	legacy.watching = false
-	var converted := Profile._read_summary(db, legacy)
-	expect(converted == model.shows[0] and not converted.has("moves"), "old match becomes a summary")
-	legacy.watching = true
-	expect(Profile._read_summary(db, legacy).is_empty(), "skip spectator tickets")
-	for damaged in [
-		null, {}, {"winner": 0, "hearts": [1], "leads": []}, {"winner": 1, "hearts": [1, -1], "leads": ["sun", "dj"]}
-	]:
-		expect(Profile._read_summary(db, damaged).is_empty(), "ignore damaged history")
-	model.save()
-	var a: Dictionary = show.ticket()
-	a.moves.resize(3)
-	model.ongoing = a
-	model.save()
-	var after := Profile.new(db, true, path)
-	expect(
-		(
-			after.language == "en"
-			and after.band == group
-			and after.soundcheck
-			and after.wardrobe.tickets == 4
-			and after.wardrobe.clothing().outfit == "festival"
-		),
-		"private band persisted"
-	)
-	expect(after.shows.size() == 1 and after.ongoing == a, "archive and current")
-	for i in 9:
-		after.record(show, i == 8)
-	expect(after.shows.size() == 6 and after.shows[0].online and not after.shows[1].online, "six recent results")
-	expect(after.opponent == group.rid and after.rivals()[after.opponent] == group, "rival survives restart")
-	var rival: Dictionary = after.rivals()[after.opponent]
-	var h := Show.pairing(db, 87, after.band, "groove", rival, 0, "dj")
-	expect(
-		h.bands[1].cards == group.cards and h.bands[1].lead == "snow" and group.lead == "snow",
-		"custom rival keeps a compatible lead"
-	)
-	var clone: Dictionary = group.duplicate(true)
-	clone.name = "晚场"
-	after.bands.append(clone)
-	after.rivals()
-	expect(clone.rid != rival.rid, "copy has a new reference")
-	after.opponent = clone.rid
-	after.live = false
-	after.remove_band(after.bands.size() - 2)
-	expect(after.rivals()[after.opponent] == clone, "custom rival survives earlier removal")
-	after.remove_band(after.bands.size() - 1)
-	expect(after.opponent == "", "remove selected rival")
-	DirAccess.rename_absolute(path, path + ".bak")
-	var backup := Profile.new(db, true, path)
-	expect(backup.band == group and backup.ongoing == a, "backup")
-	var broken := FileAccess.open(path, FileAccess.WRITE)
-	broken.store_string("{")
-	broken.close()
-	var recover := Profile.new(db, true, path)
-	expect(recover.band == group and recover.soundcheck, "corrupt primary uses backup")
-	recover.muted = true
-	recover.save()
-	expect(Store.read(path).muted and Store.read(path + ".bak").soundcheck, "write after recovery preserves backup")
-	var issue_list := []
-	var bom := FileAccess.open(path, FileAccess.WRITE)
-	bom.store_string('\ufeff{"count":5.0,"tempo":1.5}')
-	bom.close()
-	var config := Store.read(path, issue_list)
-	expect(config.count is int and config.tempo is float and issue_list.is_empty(), "BOM and numeric conversion")
-	expect(Store.read(path + ".missing", issue_list).is_empty() and issue_list.size() == 1, "missing content")
-	DirAccess.remove_absolute(path)
-	DirAccess.remove_absolute(path + ".bak")
-
-
-func featured() -> void:
-	var data = Store.read("res://data/feature.json")
-	expect(data is Dictionary and data.size() >= 3, "recorded games")
-	for level in data:
-		var t: Dictionary = data[level]
-		if not Show.valid_header(db, t):
-			expect(false, "invalid feature " + level)
-			continue
-		var show := Show.new(db, t)
-		expect(show.restore(t) and show.table.winner != -1, "feature " + level)
-		expect(t.start > 0 and t.start < show.moves.size() and show.history[t.start].side == 0, "takeover " + level)

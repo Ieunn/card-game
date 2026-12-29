@@ -119,7 +119,6 @@ func run() -> void:
 		printerr("Missed lock-on")
 		quit(1)
 		return
-	var bot = Boot.Show.Strategy.new(app.db, "groove")
 	var prev := -1
 	while Time.get_ticks_msec() < limit:
 		await process_frame
@@ -155,7 +154,7 @@ func run() -> void:
 		prev = app.gig.revision
 		if t.stage.size() >= 3 and t.offers.is_empty():
 			await shot("stage")
-		var move: Array = Bot.choose(bot, t)
+		var move: Array = Bot.choose(app.db, t, "groove")
 		print("REV ", prev, " S ", t.hearts, " ", move)
 		match move[0]:
 			"pass":
@@ -178,12 +177,8 @@ func run() -> void:
 		printerr("Incorrect termination: ", app.gig.cause)
 		quit(1)
 		return
-	if app.profile.shows.size() != 1 or not app.profile.ongoing.is_empty() or app.profile.shows[0].has("moves"):
-		printerr("Missing history or stale recording")
-		quit(1)
-		return
-	if app.overlay.actions.has("live.replay") or app.overlay.actions.has("highlight"):
-		printerr("Replay control in results")
+	if app.profile.shows.size() != 1 or not app.profile.ongoing.is_empty():
+		printerr("Missing result")
 		quit(1)
 		return
 	if not forfeit:

@@ -256,7 +256,7 @@ func row(i: int) -> Rect2:
 	return Rect2(1138, 227 + i * h, 400, h - 2)
 
 
-func from_recording(band: Dictionary) -> void:
+func from_match(band: Dictionary) -> void:
 	var i: int = app.profile.match_band(band)
 	if i >= 0:
 		templates = false

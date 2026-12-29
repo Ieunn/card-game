@@ -26,11 +26,6 @@ func run() -> void:
 	app.profile.music = .43
 	app.profile.selected = 2
 	var first: Dictionary = app.profile.band.duplicate(true)
-	var remix := first.duplicate(true)
-	remix.erase("preset")
-	remix.name = "返场"
-	app.profile.bands.append(remix)
-	app.profile.wardrobe.select("night")
 	await frames(50)
 	await tap("training")
 	if not check(app.screen is Boot.Lineup, "select practice"):
@@ -45,9 +40,6 @@ func run() -> void:
 		var data = Store.read(src)
 		if name == "show":
 			data.goal = goal + 3
-			data.set_limit = app.db.sets.size()
-		elif name == "shop":
-			data.packs.erase("night")
 		elif name == "zh_CN":
 			data.title = "巡演"
 		var output := FileAccess.open(path, FileAccess.WRITE)
@@ -62,10 +54,7 @@ func run() -> void:
 	check(app.db.signature != original and app.db.rules.goal == goal + 3, "activate at home")
 	check(app.db.words.zh_CN.title == "巡演", "localized text reloaded")
 	check(app.profile.soundcheck and app.profile.music == .43 and app.profile.band == first, "player preferences")
-	check(not app.profile.bands.has(remix) and app.profile.wardrobe.clothing().outfit == "", "temporarily unavailable")
-	var saved: Dictionary = app.profile.snapshot()
-	check(saved.bands.has(remix) and saved.collection.owned.has("night"), "inactive items survive a save")
-	check(app.profile.ongoing.is_empty() and not app.profile.editions[original].ongoing.is_empty(), "edition shelf")
+	check(app.profile.ongoing.is_empty(), "start fresh when the rules change")
 	var next: String = app.db.signature
 	var cache := base.path_join("session.json")
 	var settings := Boot.Gateway.settings_at(base)
@@ -87,8 +76,7 @@ func run() -> void:
 	check(versions.initial(old.release).signature == next, "restart uses the pending seat's edition")
 	check(versions.poll("gig-2", 1.1).signature == original, "returning player catches up when idle")
 	await frames(40)
-	check(app.db.signature == original and not app.profile.ongoing.is_empty(), "rollback restores practice")
-	check(app.profile.bands.has(remix) and app.profile.wardrobe.clothing().outfit == "night", "restore collection")
+	check(app.db.signature == original and app.profile.ongoing.is_empty(), "base rules restored")
 	for name in Boot.Releases.TABLES:
 		DirAccess.remove_absolute(drop.path_join(name + ".json"))
 	for path in [marker, drop, drop.get_base_dir(), base]:

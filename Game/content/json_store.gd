@@ -30,7 +30,7 @@ static func read(path: String, issues: Variant = null) -> Dictionary:
 	return {}
 
 
-static func write(path: String, data: Dictionary, backup := false) -> Error:
+static func write(path: String, data: Dictionary) -> Error:
 	var temp := path + ".tmp"
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if not file:
@@ -41,12 +41,4 @@ static func write(path: String, data: Dictionary, backup := false) -> Error:
 	file.close()
 	if error != OK:
 		return error
-	var rotate := backup and FileAccess.file_exists(path)
-	if rotate:
-		error = DirAccess.rename_absolute(path, path + ".bak")
-		if error != OK:
-			return error
-	error = DirAccess.rename_absolute(temp, path)
-	if error != OK and rotate:
-		DirAccess.rename_absolute(path + ".bak", path)
-	return error
+	return DirAccess.rename_absolute(temp, path)

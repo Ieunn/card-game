@@ -3,8 +3,6 @@ extends RefCounted
 var catalog: Dictionary
 var owned := []
 var worn := {}
-var _unavailable := []
-var _previous := {}
 var tickets := 0
 
 
@@ -14,10 +12,7 @@ func _init(shop: Dictionary, save_data: Dictionary = {}) -> void:
 	var saved = save_data.get("owned")
 	if saved is Array:
 		for key in saved:
-			if not key is String or owned.has(key) or _unavailable.has(key):
-				continue
-			if not catalog.has(key):
-				_unavailable.append(key)
+			if not catalog.has(key) or owned.has(key):
 				continue
 			owned.append(key)
 			tickets = maxi(0, tickets - catalog[key].price)
@@ -27,8 +22,6 @@ func _init(shop: Dictionary, save_data: Dictionary = {}) -> void:
 			var id = outfit[kind]
 			if owned.has(id) and catalog[id].type == kind:
 				worn[kind] = id
-			elif _unavailable.has(id):
-				_previous[kind] = id
 
 
 func select(key: String) -> bool:
@@ -40,7 +33,6 @@ func select(key: String) -> bool:
 			return false
 		tickets -= pack.price
 		owned.append(key)
-	_previous.erase(pack.type)
 	if worn.get(pack.type) == key:
 		worn.erase(pack.type)
 	else:
@@ -49,7 +41,7 @@ func select(key: String) -> bool:
 
 
 func export_data() -> Dictionary:
-	return {"owned": owned + _unavailable, "worn": _previous.merged(worn)}
+	return {"owned": owned, "worn": worn}
 
 
 func clothing() -> Dictionary:

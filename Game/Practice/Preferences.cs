@@ -1,5 +1,4 @@
 using Encore.Rules;
-using Map = Godot.Collections.Dictionary;
 
 namespace Encore.Client;
 
@@ -39,11 +38,11 @@ internal static class Preferences
         return score + 1.09 * (t.Rebate.Singer + t.Rebate.Record);
     }
 
-    public static Move.Pick Pick(MatchEngine engine, Table t, Map? variations)
+    public static Move.Pick Pick(MatchEngine engine, Table t)
     {
         var offer = t.Offers[0];
         return new(offer.Ids.MaxBy(id => offer.Kind == "talent"
-            ? Talent(engine, t, id) + (variations?[id].AsDouble() ?? 0)
+            ? Talent(engine, t, id) + Random.Shared.NextDouble() * 1.65
             : Card(engine.Book[id], Math.Max(0, engine.Book[id].Cost - offer.Less), t))!);
     }
 

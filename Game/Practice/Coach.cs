@@ -1,6 +1,4 @@
 using Encore.Rules;
-using Godot;
-using Map = Godot.Collections.Dictionary;
 
 namespace Encore.Client;
 
@@ -10,10 +8,7 @@ internal sealed class Coach(MatchEngine engine)
     RuleBook Book => engine.Book;
     Actions Actions => engine.Actions;
     Rival _spec = null!;
-    RandomNumberGenerator _noise = null!;
     int _side;
-    string _mode = "";
-    public int Calls { get; private set; }
 
     public List<int> Mulligan(Table t, int side)
     {
@@ -31,31 +26,23 @@ internal sealed class Coach(MatchEngine engine)
         return redraw;
     }
 
-    public Move? Choose(Table t, string level, long seed, Map variations, string mode)
+    public Move? Choose(Table t, string level)
     {
         _side = t.Side;
-        _mode = mode;
-        _spec = Book.Rules.Rivals.GetValueOrDefault(level, Book.Rules.Rivals[Book.Rules.Autoplay]);
+        _spec = Book.Rules.Rivals[level];
         var moves = Actions.Choices(t);
         if (moves.Count < 2) return moves.FirstOrDefault();
-        if (t.Offers.Count > 0) return Preferences.Pick(engine, t, variations);
+        if (t.Offers.Count > 0) return Preferences.Pick(engine, t);
         // Discard private opponent information and the physical order of our own draw pile.
         t.Hands[1 - _side].Clear();
         t.Decks[1 - _side].Clear();
         t.Lists[1 - _side] = [];
-        t.Decks[_side].Sort(StringComparer.Ordinal);
-        t.Rng = 0;
-        using var noise = new RandomNumberGenerator { Seed = (ulong)seed };
-        _noise = noise;
-        if (mode == "random") return moves[noise.RandiRange(0, moves.Count - 1)];
-        bool immediate = mode is "rush_now" or "efficient";
         Move best = Move.EndTurn;
-        double score = immediate ? 0 : Estimate(t, true);
+        double score = Estimate(t, true);
         foreach (var move in moves)
         {
             if (move is Move.Pass) continue;
-            double value = Search(t, move, immediate);
-            if (!immediate) value += noise.RandfRange((float)-_spec.Noise, (float)_spec.Noise);
+            double value = Search(t, move) + (2 * Random.Shared.NextDouble() - 1) * _spec.Noise;
             if (value <= score) continue;
             score = value;
             best = move;
@@ -65,36 +52,21 @@ internal sealed class Coach(MatchEngine engine)
 
     void Trial(Table t, Move move)
     {
-        t.Rng = unchecked((long)_noise.State);
-        _noise.Randi();
+        t.Rng = Random.Shared.Next();
         engine.Submit(t, move);
-        Calls++;
-        while (t.Offers.Count > 0) engine.Submit(t, Preferences.Pick(engine, t, null));
+        while (t.Offers.Count > 0) engine.Submit(t, Preferences.Pick(engine, t));
     }
 
-    double Estimate(Table t, bool ending = false) => _mode == "planner"
-        ? t.Winner == _side ? Book.Rules.Goal + 105.0 : t.Hearts[_side] - t.Hearts[1 - _side]
-        : Preferences.Estimate(Book, t, _side, ending);
+    double Estimate(Table t, bool ending = false) => Preferences.Estimate(Book, t, _side, ending);
 
-    double Search(Table start, Move move, bool immediate)
+    double Search(Table start, Move move)
     {
         double total = 0;
-        int count = immediate ? 4 : _spec.Trials;
-        for (int j = 0; j < count; j++)
+        for (int j = 0; j < _spec.Trials; j++)
         {
             var t = start.Copy();
-            var dice = new RandomStream { State = unchecked((long)_noise.State) };
-            dice.Shuffle(t.Decks[_side]);
-            _noise.State = unchecked((ulong)dice.State);
+            Random.Shared.Shuffle(t.Decks[_side]);
             Trial(t, move);
-            if (immediate)
-            {
-                double diff = t.Hearts[_side] - start.Hearts[_side] + start.Hearts[1 - _side] - t.Hearts[1 - _side];
-                if (t.Beats > start.Beats && Actions.Choices(t).Count > 1) diff += .15;
-                if (_mode == "efficient") diff /= Math.Max(.75, start.Beats - t.Beats);
-                total += t.Winner == _side ? 500 : diff;
-                continue;
-            }
             double value = Estimate(t);
             if (t.Winner < 0)
             {
@@ -109,7 +81,7 @@ internal sealed class Coach(MatchEngine engine)
             }
             total += value;
         }
-        return immediate ? total : total / count;
+        return total / _spec.Trials;
     }
 
     double Reply(Table current, List<Move> moves, int depth)

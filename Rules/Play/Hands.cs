@@ -10,9 +10,8 @@ internal sealed class Hands(Resolution r)
 
     public void Open(Move.Open move)
     {
-        for (int i = 0; i < 2; i++)
+        for (int s = 0; s < 2; s++)
         {
-            int s = i ^ T.DealFirst;
             var selected = s == 0 ? move.Left : move.Right;
             if (selected.Length == 0) continue;
             List<string> removed = [];
@@ -54,7 +53,6 @@ internal sealed class Hands(Resolution r)
     {
         if (Full) return;
         var items = r.Book.Candidates(T.Leads[Side], fx.Pool!, fx.Price ?? -1).ToList();
-        r.Random = true;
         r.Dice.Shuffle(items);
         if (items.Count == 0) return;
         T.Offers.Add(new(c.Id, items.Take(n).ToArray(), fx.Less ?? 0));
@@ -77,9 +75,8 @@ internal sealed class Hands(Resolution r)
     public void Gift(Effect fx, int n)
     {
         var pool = r.Book.Candidates(T.Leads[Side], fx.Pool!);
-        r.Random = true;
         if (pool.Count > 0)
-            for (int i = 0; i < n; i++) Give(pool[r.Dice.Index(pool.Count)]);
+            for (int i = 0; i < n; i++) Give(pool[r.Dice.Next(pool.Count)]);
     }
 
     public void Boost(Piece source, int n, int minimum)

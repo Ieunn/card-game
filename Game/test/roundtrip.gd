@@ -136,7 +136,6 @@ func play_game() -> void:
 	await stable("both")
 	await tap("close")
 	await tap("menu")
-	check(not app.screen.actions.has("watch"), "no replays on home")
 	await tap("profile")
 	await stable("profile")
 	check(not app.profile.shows[0].has("moves") and app.overlay.actions.size() == 1, "summary only")
@@ -182,7 +181,7 @@ func albums() -> void:
 
 func record_exit(reduced: bool) -> void:
 	app.profile.reduced = reduced
-	app.enter("play", {}, false, true)
+	app.enter("play", {}, true)
 	var t: Dictionary = app.gig.show.table
 	var dealer = app.gig.Show.Dealer
 	t.side = 0
@@ -195,7 +194,7 @@ func record_exit(reduced: bool) -> void:
 	if not reduced and app.screen.temp_card:
 		await snap("soda")
 	await ready_to_act()
-	check(t.beats == 3 and t.last == "soda", "soda resolved")
+	check(app.gig.show.table.beats == 3 and app.gig.show.table.last == "soda", "soda resolved")
 	await move_to(app.screen.Formation.RECORD)
 	await frames(18)
 	if not reduced:
@@ -206,7 +205,7 @@ func record_exit(reduced: bool) -> void:
 			check(c.zone != "show", "sleeve retired")
 	await click(app.screen.hand[0].center())
 	await ready_to_act()
-	check(t.beats == 2 and t.hands[0].size() == 1, "soda still repeatable")
+	check(app.gig.show.table.beats == 2 and app.gig.show.table.hands[0].size() == 1, "soda still repeatable")
 	app.home()
 
 

@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Store = preload("res://content/json_store.gd")
-const PROTOCOL := 1
+const PROTOCOL := 2
 const INPUT_LIMIT := 4096
 const OUTPUT_LIMIT := 768 * 1024
 

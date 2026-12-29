@@ -1,17 +1,11 @@
 extends RefCounted
 
 const Dealer = preload("res://core/dealer.gd")
-const Resolve = preload("res://core/resolve.gd")
-const Strategy = preload("res://core/strategy.gd")
 var db
 var header: Dictionary
 var table: Dictionary
 var history := []
-var moves := []
-var solver
-var bots := []
 var clips := []
-var tracking := true
 
 
 static func pairing(
@@ -28,106 +22,38 @@ static func pairing(
 		rival = db.starter(pick)
 	if db.rules.leads.has(rival_lead) and db.compatible(rival, rival_lead):
 		rival.lead = rival_lead
-	return {
-		"signature": db.signature,
-		"seed": seed_value,
-		"bands": [band.duplicate(true), rival],
-		"level": level,
-		"first": first
-	}
+	return {"seed": seed_value, "bands": [band.duplicate(true), rival], "level": level, "first": first}
 
 
-static func valid_header(db, t: Variant) -> bool:
-	return t is Dictionary and db.engine.ValidRecording(t)
-
-
-func _init(catalog, ticket: Dictionary, store_history := true, left := "", right := "") -> void:
+func _init(catalog, ticket: Dictionary) -> void:
 	db = catalog
-	header = {}
-	for k in ["signature", "seed", "bands", "level", "first"]:
-		header[k] = ticket[k]
-	if ticket.get("deal_first", 0) != 0:
-		header.deal_first = ticket.deal_first
-	table = db.engine.DealCards(header)
-	solver = Resolve.new(db)
-	tracking = store_history
-	bots = [
-		Strategy.new(db, left if left != "" else db.rules.autoplay),
-		Strategy.new(db, right if right != "" else header.level)
-	]
+	header = ticket.get("header", ticket)
+	table = ticket.table if ticket.has("table") else db.engine.DealCards(header.seed, header.bands, header.first)
 
 
-func ticket() -> Dictionary:
-	var t := header.duplicate(true)
-	t.moves = moves.duplicate(true)
-	return t
+func snapshot() -> Dictionary:
+	return {"header": header, "table": table}
 
 
 func plan() -> Array:
 	if table.opening:
-		return ["open", bots[0].mulligan(table, 0), bots[1].mulligan(table, 1)]
-	return bots[table.side].choose(table)
+		return ["open", db.engine.Mulligan(table, 0), db.engine.Mulligan(table, 1)]
+	return db.engine.Plan(table, db.rules.autoplay if table.side == 0 else header.level)
 
 
 func act(move: Variant, animate := false) -> bool:
-	var before := table.duplicate(true) if tracking else {}
-	if not solver.apply(table, move, animate):
+	var result: Dictionary = db.engine.Submit(table, move, animate)
+	if result.is_empty():
 		return false
-	if tracking:
-		history.append(before)
-	moves.append(move.duplicate())
-	clips = solver.timeline
+	if table.side == 0 and not table.opening:
+		var ended_turn: bool = move[0] == "pass" and not history.is_empty() and history.back().turn == table.turn
+		if not ended_turn:
+			history.append(table)
+	table = result.table
+	clips = result.frames
 	return true
 
 
-func restore(ticket_data: Dictionary, limit := -1) -> bool:
-	if not moves.is_empty() or not ticket_data.get("moves") is Array:
-		return false
-	var restored: Dictionary = db.engine.Restore(ticket_data, limit, tracking)
-	if restored.is_empty():
-		return false
-	table = restored.table
-	history = restored.history
-	moves = ticket_data.moves.slice(0, limit if limit >= 0 else ticket_data.moves.size(), 1, true)
-	return true
-
-
-func rewind(k: int) -> void:
-	if k < 0 or k >= history.size():
-		return
-	table = history[k]
-	history.resize(k)
-	moves.resize(k)
+func undo() -> void:
+	table = history.pop_back()
 	clips.clear()
-
-
-func last_play(a: int = 0, whole_turn := false) -> int:
-	var i := history.size() - 1
-	while i > 0 and history[i].side != a:
-		i -= 1
-	if i <= 0:
-		return -1
-	if whole_turn:
-		while i > 1 and history[i - 1].side == a:
-			i -= 1
-	return i
-
-
-func best(who: int) -> Dictionary:
-	var hit := {"start": 1, "end": 1, "n": -1, "id": "", "who": who}
-	var start := 1
-	var last := ""
-	for i in range(1, moves.size()):
-		var before: Dictionary = history[i]
-		var after: Dictionary = table if i + 1 == history.size() else history[i + 1]
-		if before.side == who:
-			if moves[i][0] == "play" and moves[i][1] != 0:
-				last = Dealer.card(before, moves[i][1]).id
-			var points: int = after.hearts[who] - history[start].hearts[who]
-			if points > hit.n:
-				hit = {"start": start, "end": i + 1, "n": points, "id": last, "who": who}
-		if moves[i][0] == "pass":
-			start = i + 1
-			last = ""
-	hit.n = maxi(0, hit.n)
-	return hit

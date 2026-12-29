@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace Encore.Rules;
@@ -29,7 +28,6 @@ public sealed class RuleBook
         Presets = Data.Read<Dictionary<string, Band>>(sets);
         RuleValidation.Check(this);
         _definitions = Cards.Concat(Rules.Leads).Concat(Rules.Talents).ToFrozenDictionary();
-        // Pool order controls shuffling, so never enumerate a hash index to build it.
         OpeningPool = Cards.Where(p => p.Value.Musician && p.Value.Genre == "").Select(p => p.Key).ToArray();
         var pools = new Dictionary<(string, string), string[]>();
         foreach (var lead in Rules.Leads.Keys)
@@ -41,7 +39,8 @@ public sealed class RuleBook
             pools[(lead, "spins")] = records.Where(id => !Cards[id].Does("repeat") && !Cards[id].Does("spin")).ToArray();
         }
         _pools = pools.ToFrozenDictionary();
-        Signature = Fingerprint(cards, show);
+        var gameplay = JsonSerializer.SerializeToUtf8Bytes(new { Cards, Rules }, Data.Json);
+        Signature = Convert.ToHexStringLower(SHA256.HashData(gameplay));
     }
 
     public bool Allowed(string id, string lead) =>
@@ -68,27 +67,5 @@ public sealed class RuleBook
     {
         if (!_pools.TryGetValue((lead, pool), out var keys)) return [];
         return price < 0 ? keys : keys.Where(id => Cards[id].Cost == price).ToArray();
-    }
-
-    // Keep the schema-6 edition key so existing saves and recorded games remain playable.
-    // Bump show.schema when the rules algorithm or random stream changes.
-    string Fingerprint(string cards, string show)
-    {
-        using var c = JsonDocument.Parse(cards);
-        using var r = JsonDocument.Parse(show);
-        var content = new List<object>();
-        foreach (var entries in new[] { c.RootElement, r.RootElement.GetProperty("leads"), r.RootElement.GetProperty("talents") })
-            foreach (var entry in entries.EnumerateObject())
-            {
-                var d = this[entry.Name];
-                var effects = entry.Value.GetProperty("effects").EnumerateArray()
-                    .Select(f => f.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal)
-                        .ToDictionary(p => p.Name, p => p.Value));
-                content.Add(new object[] { entry.Name, d.Cost, d.Value ?? 0, d.Target, effects, d.Genre, d.Talents });
-            }
-        content.AddRange([Rules.Schema, Rules.SoloRound, Rules.DeckSize, Rules.Copies, Rules.StageSize, Rules.StartStage,
-            Rules.Opening, Rules.HandLimit, Rules.Draw, Rules.Goal, Rules.StartBeats, Rules.Maximum, Rules.Gifts,
-            Rules.BonusDraw, Rules.EffectsLimit]);
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Data.Write(content))));
     }
 }
